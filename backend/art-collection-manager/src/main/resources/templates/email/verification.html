@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="cs">
+<head><meta charset="UTF-8"></head>
+<body>
+
+<div th:replace="~{email/layout :: layout('Ověřte svůj e-mail', ~{::main})}">
+  <main>
+    <h2 style="font-size:20px; margin:0 0 16px 0;" th:text="${subject}">Ověřte svůj e-mail</h2>
+
+    <p style="margin:0 0 8px 0;">
+      Dobrý den, <strong th:text="${firstName}">Jméno</strong>,
+    </p>
+
+    <p style="color:#475569; margin:0 0 32px 0;" th:text="${intro}">
+      Vítejte! Pro dokončení registrace ověřte svůj e-mail kliknutím na tlačítko níže.
+    </p>
+
+    <p style="margin:0 0 32px 0;">
+      <a th:href="${url}"
+         style="display:inline-block; padding:14px 28px; background:#1e293b; color:#ffffff;
+                text-decoration:none; border-radius:8px; font-weight:600; font-size:14px;">
+        Ověřit e-mail
+      </a>
+    </p>
+
+    <p style="color:#94a3b8; font-size:12px; margin:0;">
+      Odkaz je platný 24 hodin. Pokud jste si nevytvořili účet, tento e-mail ignorujte.
+    </p>
+  </main>
+</div>
+
+</body>
+</html>
