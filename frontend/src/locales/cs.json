@@ -1,0 +1,102 @@
+{
+  "auth": {
+    "login": {
+      "title": "Vítejte,",
+      "subtitle": "v systému evidence sbírek.\nProsím, přihlašte se k pokračování.",
+      "email": "E-mail",
+      "emailPlaceholder": "jmeno@galerie.cz",
+      "password": "Heslo",
+      "forgotPassword": "Zapomněli jste heslo?",
+      "submit": "Přihlásit se",
+      "submitting": "Přihlašuji...",
+      "noAccount": "Nemáte účet?",
+      "registerLink": "Registrovat se",
+      "successToast": "Přihlášení proběhlo úspěšně."
+    },
+    "logout": {
+      "successToast": "Byli jste odhlášeni."
+    },
+    "register": {
+      "title": "Vytvořit účet",
+      "subtitle": "Vyplňte údaje a vytvořte si sbírku.",
+      "firstName": "Jméno",
+      "lastName": "Příjmení",
+      "email": "E-mail",
+      "emailPlaceholder": "jmeno@galerie.cz",
+      "password": "Heslo",
+      "organizationName": "Název sbírky / organizace",
+      "organizationNamePlaceholder": "Galerie Mánes",
+      "organizationType": {
+        "label": "Typ účtu",
+        "INDIVIDUAL": "Soukromý sběratel",
+        "ORGANIZATION": "Galerie / organizace"
+      },
+      "submit": "Vytvořit účet",
+      "submitting": "Vytvářím účet...",
+      "hasAccount": "Již máte účet?",
+      "loginLink": "Přihlásit se"
+    },
+    "checkEmail": {
+      "titleVerification": "Zkontrolujte svůj e-mail",
+      "subtitleVerification": "Poslali jsme ověřovací odkaz na adresu {{email}}.\nKlikněte na odkaz v e-mailu pro aktivaci účtu.",
+      "titlePasswordReset": "Zkontrolujte svůj e-mail",
+      "subtitlePasswordReset": "Pokud e-mail existuje, poslali jsme odkaz pro obnovení hesla.",
+      "resend": "Znovu odeslat e-mail",
+      "resending": "Odesílám...",
+      "resentSuccess": "E-mail byl znovu odeslán.",
+      "backToLogin": "Zpět na přihlášení"
+    },
+    "verify": {
+      "verifying": "Ověřuji váš e-mail...",
+      "success": "E-mail byl ověřen",
+      "successSubtitle": "Přihlašuji vás...",
+      "errorTitle": "Ověření selhalo",
+      "backToLogin": "Zpět na přihlášení"
+    },
+    "forgotPassword": {
+      "title": "Zapomenuté heslo",
+      "subtitle": "Zadejte svůj e-mail a pošleme vám odkaz pro obnovení hesla.",
+      "email": "E-mail",
+      "emailPlaceholder": "jmeno@galerie.cz",
+      "submit": "Odeslat odkaz",
+      "submitting": "Odesílám...",
+      "backToLogin": "Zpět na přihlášení"
+    },
+    "resetPassword": {
+      "title": "Nové heslo",
+      "subtitle": "Zadejte nové heslo pro svůj účet.",
+      "password": "Nové heslo",
+      "passwordConfirm": "Potvrzení hesla",
+      "submit": "Změnit heslo",
+      "submitting": "Ukládám..."
+    },
+    "errors": {
+      "AUTH_CREDENTIALS_INVALID": "Nesprávné přihlašovací údaje.",
+      "AUTH_EMAIL_EXISTS": "Tento e-mail je již registrován.",
+      "AUTH_TOKEN_INVALID": "Relace vypršela, přihlaste se znovu.",
+      "AUTH_EMAIL_NOT_VERIFIED": "Nejprve ověřte svůj e-mail. Zkontrolujte doručenou poštu.",
+      "AUTH_TOKEN_EXPIRED": "Odkaz vypršel. Požádejte o nový.",
+      "AUTH_TOKEN_USED": "Tento odkaz byl již použit.",
+      "INTERNAL_SERVER_ERROR": "Chyba serveru, zkuste to prosím znovu později",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu později."
+    },
+    "validation": {
+      "firstName": { "required": "Jméno je povinné." },
+      "lastName": { "required": "Příjmení je povinné." },
+      "email": {
+        "required": "E-mail je povinný.",
+        "invalid": "Zadejte platnou e-mailovou adresu."
+      },
+      "password": {
+        "required": "Heslo je povinné.",
+        "min": "Heslo musí mít alespoň 8 znaků."
+      },
+      "passwordConfirm": {
+        "required": "Potvrzení hesla je povinné.",
+        "mismatch": "Hesla se neshodují."
+      },
+      "organizationName": { "required": "Název organizace je povinný." },
+      "organizationType": { "required": "Vyberte typ účtu." }
+    }
+  }
+}
