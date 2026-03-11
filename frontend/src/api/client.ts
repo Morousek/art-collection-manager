@@ -10,7 +10,17 @@ export const client = axios.create({
   withCredentials: true,
 })
 
-const SKIP_REFRESH_URLS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout']
+client.interceptors.request.use((config) => {
+  config.url = `/api/v1${config.url}`
+  return config
+})
+
+const SKIP_REFRESH_URLS = [
+  '/api/v1/auth/login',
+  '/api/v1/auth/register',
+  '/api/v1/auth/refresh',
+  '/api/v1/auth/logout',
+]
 
 let isRefreshing = false
 let failedQueue: Array<{ resolve: () => void; reject: (err: unknown) => void }> = []
@@ -45,7 +55,7 @@ client.interceptors.response.use(
     isRefreshing = true
 
     try {
-      await axios.post('/auth/refresh', null, { withCredentials: true })
+      await axios.post('/api/v1/auth/refresh', null, { withCredentials: true })
       processQueue(null)
       return client(originalRequest)
     } catch (refreshError) {

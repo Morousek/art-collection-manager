@@ -1,6 +1,7 @@
-import { createBrowserRouter } from 'react-router'
-import AuthSplitLayout from '../components/layouts/AuthSplitLayout'
-import AuthCardLayout from '../components/layouts/AuthCardLayout'
+import { createBrowserRouter, Navigate } from 'react-router'
+import AuthSplitLayout from '../layouts/AuthSplitLayout'
+import AuthCardLayout from '../layouts/AuthCardLayout'
+import AppLayout from '../layouts/AppLayout'
 import ProtectedRoute from './ProtectedRoute'
 import LoginPage from '../pages/auth/LoginPage'
 import RegisterPage from '../pages/auth/RegisterPage'
@@ -9,6 +10,14 @@ import VerifyEmailPage from '../pages/auth/VerifyEmailPage'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
 import DashboardPage from '../pages/dashboard/DashboardPage'
+import CollectionsPage from '../pages/collections/CollectionsPage'
+import CollectionDetailPage from '../pages/collections/CollectionDetailPage'
+import ItemsPage from '../pages/items/ItemsPage'
+import AuthorsPage from '../pages/authors/AuthorsPage'
+import GroupsPage from '../pages/groups/GroupsPage'
+import DocumentsPage from '../pages/documents/DocumentsPage'
+import LoansPage from '../pages/loans/LoansPage'
+import SettingsPage from '../pages/settings/SettingsPage'
 
 export const router = createBrowserRouter([
   {
@@ -30,7 +39,21 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
-      { path: '/', element: <DashboardPage /> },
+      {
+        element: <AppLayout />,
+        children: [
+          { index: true,            element: <Navigate to="/dashboard" replace /> },
+          { path: '/dashboard',     element: <DashboardPage /> },
+          { path: '/collections',      element: <CollectionsPage /> },
+          { path: '/collections/:id', element: <CollectionDetailPage /> },
+          { path: '/items',         element: <ItemsPage /> },
+          { path: '/authors',       element: <AuthorsPage /> },
+          { path: '/groups',        element: <GroupsPage /> },
+          { path: '/documents',     element: <DocumentsPage /> },
+          { path: '/loans',         element: <LoansPage /> },
+          { path: '/settings',      element: <SettingsPage /> },
+        ],
+      },
     ],
   },
 ])

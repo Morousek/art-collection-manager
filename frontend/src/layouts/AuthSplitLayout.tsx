@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import galleryImage from '../../assets/svatoslav_bohm_kampa.jpg'
+import galleryImage from '../assets/svatoslav_bohm_kampa.jpg'
 
 export default function AuthSplitLayout() {
   return (

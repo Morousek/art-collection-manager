@@ -1,0 +1,307 @@
+package cz.artcollectionmanager.feature.collection.service;
+
+import cz.artcollectionmanager.common.tenant.TenantContext;
+import cz.artcollectionmanager.feature.collection.dto.*;
+import cz.artcollectionmanager.feature.collection.exception.CollectionAttributeNotFoundException;
+import cz.artcollectionmanager.feature.collection.exception.CollectionDepthExceededException;
+import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundException;
+import cz.artcollectionmanager.feature.collection.exception.CollectionTypeMismatchException;
+import cz.artcollectionmanager.feature.collection.exception.DuplicateAttributeKeyException;
+import cz.artcollectionmanager.feature.collection.model.*;
+import cz.artcollectionmanager.feature.collection.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.text.Normalizer;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Manages collections and their custom attribute definitions.
+ * All operations are scoped to the current tenant via {@link TenantContext}.
+ */
+@Service
+@RequiredArgsConstructor
+public class CollectionService {
+
+    private static final int MAX_NESTING_DEPTH = 5;
+
+    private final CollectionRepository collectionRepository;
+    private final CollectionAttributeRepository attributeRepository;
+    private final CollectionAttributeOptionRepository optionRepository;
+
+    // ── Collections ───────────────────────────────────────────────────────────
+
+    /**
+     * Returns all collections (including subcollections) for the current tenant.
+     */
+    @Transactional(readOnly = true)
+    public List<CollectionResponse> getAll() {
+        return collectionRepository.findByOrganizationId(TenantContext.get())
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    /**
+     * @throws CollectionNotFoundException if the collection does not exist or belongs to a different tenant
+     */
+    @Transactional(readOnly = true)
+    public CollectionResponse getById(UUID id) {
+        return toResponse(findCollection(id));
+    }
+
+    /**
+     * Creates a root collection or a subcollection if {@code parentId} is provided.
+     *
+     * @throws CollectionNotFoundException if {@code parentId} is set but not found within the current tenant
+     */
+    @Transactional
+    public CollectionResponse create(CreateCollectionRequest request) {
+        Collection parent = null;
+        if (request.parentId() != null) {
+            parent = findCollection(request.parentId());
+            if (parent.getType() != request.type()) {
+                throw new CollectionTypeMismatchException();
+            }
+            if (calculateDepth(parent) >= MAX_NESTING_DEPTH - 1) {
+                throw new CollectionDepthExceededException();
+            }
+        }
+
+        Collection collection = Collection.builder()
+                .name(request.name())
+                .description(request.description())
+                .type(request.type())
+                .organizationId(TenantContext.get())
+                .parent(parent)
+                .build();
+
+        return toResponse(collectionRepository.save(collection));
+    }
+
+    /**
+     * @throws CollectionNotFoundException if the collection does not exist or belongs to a different tenant
+     */
+    @Transactional
+    public CollectionResponse update(UUID id, UpdateCollectionRequest request) {
+        Collection collection = findCollection(id);
+        collection.setName(request.name());
+        collection.setDescription(request.description());
+        collection.setType(request.type());
+        return toResponse(collectionRepository.save(collection));
+    }
+
+    /**
+     * Permanently deletes the collection along with all its subcollections, attributes and options.
+     *
+     * @throws CollectionNotFoundException if the collection does not exist or belongs to a different tenant
+     */
+    @Transactional
+    public void delete(UUID id) {
+        Collection collection = findCollection(id);
+        deleteRecursively(collection);
+    }
+
+    // ── Attributes ────────────────────────────────────────────────────────────
+
+    /**
+     * Returns all custom attribute definitions for the given collection, ordered by position.
+     *
+     * @throws CollectionNotFoundException if the collection does not exist or belongs to a different tenant
+     */
+    @Transactional(readOnly = true)
+    public List<CollectionAttributeResponse> getAttributes(UUID collectionId) {
+        findCollection(collectionId);
+        return attributeRepository.findByCollectionIdOrderByPosition(collectionId)
+                .stream()
+                .map(this::toAttributeResponse)
+                .toList();
+    }
+
+    /**
+     * Adds a new custom attribute to a collection. The key is auto-generated from the name
+     * and must be unique within the collection.
+     *
+     * @throws CollectionNotFoundException     if the collection does not exist or belongs to a different tenant
+     * @throws DuplicateAttributeKeyException  if a generated key already exists in this collection
+     */
+    @Transactional
+    public CollectionAttributeResponse createAttribute(UUID collectionId, CreateAttributeRequest request) {
+        Collection collection = findCollection(collectionId);
+
+        String key = generateKey(request.name());
+        if (attributeRepository.existsByCollectionIdAndKey(collectionId, key)) {
+            throw new DuplicateAttributeKeyException();
+        }
+
+        // Append to end — position equals current count (0-indexed).
+        int position = attributeRepository.countByCollectionId(collectionId);
+
+        CollectionAttribute attribute = CollectionAttribute.builder()
+                .collection(collection)
+                .name(request.name())
+                .key(key)
+                .dataType(request.dataType())
+                .required(request.required())
+                .position(position)
+                .build();
+
+        attributeRepository.save(attribute);
+        saveOptions(attribute, request.options());
+
+        return toAttributeResponse(attribute);
+    }
+
+    /**
+     * Updates the display name, required flag and (for SELECT type) the list of options.
+     * The {@code dataType} and {@code key} are immutable after creation.
+     *
+     * @throws CollectionNotFoundException          if the collection does not exist or belongs to a different tenant
+     * @throws CollectionAttributeNotFoundException if the attribute does not belong to this collection
+     */
+    @Transactional
+    public CollectionAttributeResponse updateAttribute(UUID collectionId, UUID attrId, UpdateAttributeRequest request) {
+        findCollection(collectionId);
+        CollectionAttribute attribute = findAttribute(attrId, collectionId);
+
+        attribute.setName(request.name());
+        attribute.setRequired(request.required());
+        attributeRepository.save(attribute);
+
+        // dataType is not updatable — only name, required and SELECT options can change.
+        if (attribute.getDataType() == AttributeDataType.SELECT) {
+            optionRepository.deleteByAttributeId(attrId);
+            saveOptions(attribute, request.options());
+        }
+
+        return toAttributeResponse(attribute);
+    }
+
+    /**
+     * Permanently deletes the attribute and its options.
+     * Existing JSONB values in items are not cleaned up until item management is implemented.
+     *
+     * @throws CollectionNotFoundException          if the collection does not exist or belongs to a different tenant
+     * @throws CollectionAttributeNotFoundException if the attribute does not belong to this collection
+     */
+    @Transactional
+    public void deleteAttribute(UUID collectionId, UUID attrId) {
+        findCollection(collectionId);
+        CollectionAttribute attribute = findAttribute(attrId, collectionId);
+        optionRepository.deleteByAttributeId(attrId);
+        attributeRepository.delete(attribute);
+    }
+
+    /**
+     * Updates the position of each attribute. IDs that do not belong to this collection are silently ignored.
+     *
+     * @throws CollectionNotFoundException if the collection does not exist or belongs to a different tenant
+     */
+    @Transactional
+    public void reorderAttributes(UUID collectionId, ReorderAttributesRequest request) {
+        findCollection(collectionId);
+        // Silently skips IDs that don't belong to this collection.
+        request.items().forEach(item -> {
+            attributeRepository.findByIdAndCollectionId(item.id(), collectionId).ifPresent(attr -> {
+                attr.setPosition(item.position());
+                attributeRepository.save(attr);
+            });
+        });
+    }
+
+    // ── Private ───────────────────────────────────────────────────────────────
+
+    private Collection findCollection(UUID id) {
+        return collectionRepository.findByIdAndOrganizationId(id, TenantContext.get())
+                .orElseThrow(CollectionNotFoundException::new);
+    }
+
+    private CollectionAttribute findAttribute(UUID attrId, UUID collectionId) {
+        return attributeRepository.findByIdAndCollectionId(attrId, collectionId)
+                .orElseThrow(CollectionAttributeNotFoundException::new);
+    }
+
+    // Depth-first traversal — children are deleted before their parent to satisfy FK constraints.
+    // Options must be removed before attributes for the same reason.
+    private void deleteRecursively(Collection collection) {
+        collectionRepository.findByParentId(collection.getId())
+                .forEach(this::deleteRecursively);
+        attributeRepository.findByCollectionIdOrderByPosition(collection.getId())
+                .forEach(attr -> optionRepository.deleteByAttributeId(attr.getId()));
+        attributeRepository.deleteByCollectionId(collection.getId());
+        collectionRepository.delete(collection);
+    }
+
+    private void saveOptions(CollectionAttribute attribute, List<AttributeOptionDto> options) {
+        if (options == null || attribute.getDataType() != AttributeDataType.SELECT) return;
+        for (int i = 0; i < options.size(); i++) {
+            AttributeOptionDto dto = options.get(i);
+            optionRepository.save(CollectionAttributeOption.builder()
+                    .attribute(attribute)
+                    .label(dto.label())
+                    .value(dto.value())
+                    .position(i)
+                    .build());
+        }
+    }
+
+    private CollectionResponse toResponse(Collection c) {
+        return new CollectionResponse(
+                c.getId(),
+                c.getName(),
+                c.getDescription(),
+                c.getType(),
+                c.getParent() != null ? c.getParent().getId() : null,
+                c.getParent() != null ? c.getParent().getName() : null,
+                collectionRepository.countByParentId(c.getId()),
+                0L, // placeholder until item management is implemented
+                c.getCreatedAt(),
+                c.getUpdatedAt()
+        );
+    }
+
+    private CollectionAttributeResponse toAttributeResponse(CollectionAttribute a) {
+        List<AttributeOptionDto> options = a.getDataType() == AttributeDataType.SELECT
+                ? optionRepository.findByAttributeIdOrderByPosition(a.getId())
+                    .stream()
+                    .map(o -> new AttributeOptionDto(o.getLabel(), o.getValue()))
+                    .toList()
+                : List.of();
+
+        return new CollectionAttributeResponse(
+                a.getId(),
+                a.getName(),
+                a.getKey(),
+                a.getDataType(),
+                a.isRequired(),
+                a.getPosition(),
+                options
+        );
+    }
+
+    // Counts how many ancestors the collection has (root = 0, child of root = 1, ...).
+    // Traverses up the parent chain; at most MAX_NESTING_DEPTH iterations.
+    private int calculateDepth(Collection collection) {
+        int depth = 0;
+        Collection current = collection;
+        while (current.getParent() != null) {
+            depth++;
+            UUID parentId = current.getParent().getId();
+            current = collectionRepository.findById(parentId)
+                    .orElseThrow(CollectionNotFoundException::new);
+        }
+        return depth;
+    }
+
+    // NFD decomposition separates base characters from diacritics so \p{M} can strip them.
+    // e.g. "Pojistná hodnota" → "pojistna_hodnota"
+    private static String generateKey(String name) {
+        String normalized = Normalizer.normalize(name, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        return normalized.toLowerCase()
+                .replaceAll("[^a-z0-9]+", "_")
+                .replaceAll("^_|_$", "");
+    }
+}
