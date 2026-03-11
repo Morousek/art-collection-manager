@@ -3,7 +3,9 @@ package cz.artcollectionmanager.feature.collection.service;
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.collection.dto.*;
 import cz.artcollectionmanager.feature.collection.exception.CollectionAttributeNotFoundException;
+import cz.artcollectionmanager.feature.collection.exception.CollectionDepthExceededException;
 import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundException;
+import cz.artcollectionmanager.feature.collection.exception.CollectionTypeMismatchException;
 import cz.artcollectionmanager.feature.collection.exception.DuplicateAttributeKeyException;
 import cz.artcollectionmanager.feature.collection.model.*;
 import cz.artcollectionmanager.feature.collection.repository.*;
@@ -22,6 +24,8 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class CollectionService {
+
+    private static final int MAX_NESTING_DEPTH = 5;
 
     private final CollectionRepository collectionRepository;
     private final CollectionAttributeRepository attributeRepository;
@@ -58,6 +62,12 @@ public class CollectionService {
         Collection parent = null;
         if (request.parentId() != null) {
             parent = findCollection(request.parentId());
+            if (parent.getType() != request.type()) {
+                throw new CollectionTypeMismatchException();
+            }
+            if (calculateDepth(parent) >= MAX_NESTING_DEPTH - 1) {
+                throw new CollectionDepthExceededException();
+            }
         }
 
         Collection collection = Collection.builder()
@@ -269,6 +279,20 @@ public class CollectionService {
                 a.getPosition(),
                 options
         );
+    }
+
+    // Counts how many ancestors the collection has (root = 0, child of root = 1, ...).
+    // Traverses up the parent chain; at most MAX_NESTING_DEPTH iterations.
+    private int calculateDepth(Collection collection) {
+        int depth = 0;
+        Collection current = collection;
+        while (current.getParent() != null) {
+            depth++;
+            UUID parentId = current.getParent().getId();
+            current = collectionRepository.findById(parentId)
+                    .orElseThrow(CollectionNotFoundException::new);
+        }
+        return depth;
     }
 
     // NFD decomposition separates base characters from diacritics so \p{M} can strip them.
