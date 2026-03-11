@@ -98,5 +98,78 @@
       "organizationName": { "required": "Název organizace je povinný." },
       "organizationType": { "required": "Vyberte typ účtu." }
     }
+  },
+  "app": {
+    "name": "Správce sbírek"
+  },
+  "nav": {
+    "dashboard":         "Přehled",
+    "collections":       "Sbírky",
+    "items":             "Předměty",
+    "authors":           "Autoři",
+    "groups":            "Skupiny a Štítky",
+    "documents":         "Dokumenty",
+    "loans":             "Výpůjčky",
+    "settings":          "Nastavení",
+    "logout":            "Odhlásit se",
+    "searchPlaceholder": "Hledat...",
+    "back":              "Zpět"
+  },
+  "roles": {
+    "ADMIN":  "Administrátor",
+    "OWNER":  "Vlastník",
+    "MEMBER": "Člen"
+  },
+  "collections": {
+    "allCollections":      "Všechny sbírky",
+    "new":                 "Nová sbírka",
+    "emptyTitle":          "Zatím žádné sbírky",
+    "emptySubtitle":       "Vytvořte první sbírku a začněte evidovat předměty.",
+    "emptySubcollections": "Žádné podsbírky.",
+    "addSubcollection":    "Přidat podsbírku",
+    "subcollections":      "Podsbírky",
+    "types": {
+      "ARTWORK":     "Výtvarné umění",
+      "NUMISMATICS": "Numizmatika",
+      "PHILATELY":   "Filatelie",
+      "MINERALS":    "Minerály",
+      "OTHER":       "Ostatní"
+    },
+    "fields": {
+      "name":                "Název",
+      "namePlaceholder":     "Např. Obrazy",
+      "description":         "Popis",
+      "descriptionPlaceholder": "Volitelný popis sbírky",
+      "type":                "Typ sbírky",
+      "typePlaceholder":     "Vyberte typ...",
+      "typeInherited":       "Zděděno"
+    },
+    "create": {
+      "title":        "Nová sbírka",
+      "titleSub":     "Nová podsbírka",
+      "submit":       "Vytvořit",
+      "submitting":   "Vytváření...",
+      "successToast": "Sbírka byla vytvořena."
+    },
+    "errors": {
+      "COLLECTION_MAX_DEPTH_EXCEEDED": "Nelze přidat podsbírku — dosažena maximální hloubka 5 úrovní.",
+      "COLLECTION_TYPE_MISMATCH": "Typ podsbírky musí odpovídat typu nadřazené sbírky."
+    },
+    "maxDepthReached": "Tato sbírka dosáhla maximální hloubky (5 úrovní).",
+    "validation": {
+      "name": { "required": "Název je povinný." },
+      "type": { "required": "Vyberte typ sbírky." }
+    },
+    "stats": {
+      "subcollections": "podsbírek",
+      "items":          "předmětů"
+    }
+  },
+  "common": {
+    "cancel":   "Zrušit",
+    "optional": "(volitelné)",
+    "errors": {
+      "unknown": "Něco se pokazilo, zkuste to prosím znovu."
+    }
   }
 }

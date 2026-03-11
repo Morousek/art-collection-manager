@@ -1,13 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
 import { Navigate, Outlet } from 'react-router'
-import { authApi } from '../api/auth.api'
-import { QUERY_KEYS } from '../constants/queryKeys'
+import { useMe } from '../hooks/useMe'
 
 export default function ProtectedRoute() {
-  const { data, isLoading } = useQuery({
-    queryKey: QUERY_KEYS.me,
-    queryFn: authApi.getMe,
-  })
+  const { data, isLoading } = useMe()
 
   if (isLoading) {
     return (
