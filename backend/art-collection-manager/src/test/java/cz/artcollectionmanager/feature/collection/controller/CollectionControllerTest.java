@@ -56,7 +56,7 @@ class CollectionControllerTest {
     }
 
     private CollectionAttributeResponse attributeResponse(UUID id, String name) {
-        return new CollectionAttributeResponse(id, name, "test_key", AttributeDataType.TEXT, false, 0, List.of());
+        return new CollectionAttributeResponse(id, name, "test_key", AttributeDataType.TEXT, false, 0, false, List.of());
     }
 
     // ── GET /collections ─────────────────────────────────────────────────────

@@ -2,19 +2,21 @@ package cz.artcollectionmanager.feature.collection.service;
 
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.collection.dto.*;
-import cz.artcollectionmanager.feature.collection.exception.CollectionAttributeNotFoundException;
-import cz.artcollectionmanager.feature.collection.exception.CollectionDepthExceededException;
-import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundException;
-import cz.artcollectionmanager.feature.collection.exception.CollectionTypeMismatchException;
-import cz.artcollectionmanager.feature.collection.exception.DuplicateAttributeKeyException;
+import cz.artcollectionmanager.feature.collection.exception.*;
+import cz.artcollectionmanager.feature.collection.model.SystemAttributeTemplates;
 import cz.artcollectionmanager.feature.collection.model.*;
 import cz.artcollectionmanager.feature.collection.repository.*;
+import cz.artcollectionmanager.feature.item.repository.ItemRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -30,6 +32,11 @@ public class CollectionService {
     private final CollectionRepository collectionRepository;
     private final CollectionAttributeRepository attributeRepository;
     private final CollectionAttributeOptionRepository optionRepository;
+
+    // @Lazy breaks the circular dependency: CollectionService → ItemRepository → (nothing back)
+    @Lazy
+    @Autowired
+    private ItemRepository itemRepository;
 
     // ── Collections ───────────────────────────────────────────────────────────
 
@@ -78,7 +85,13 @@ public class CollectionService {
                 .parent(parent)
                 .build();
 
-        return toResponse(collectionRepository.save(collection));
+        Collection saved = collectionRepository.save(collection);
+
+        if (request.parentId() == null) {
+            attributeRepository.saveAll(SystemAttributeTemplates.forType(saved.getType(), saved));
+        }
+
+        return toResponse(saved);
     }
 
     /**
@@ -95,12 +108,18 @@ public class CollectionService {
 
     /**
      * Permanently deletes the collection along with all its subcollections, attributes and options.
+     * Deletion is blocked if the collection or any descendant contains items.
      *
-     * @throws CollectionNotFoundException if the collection does not exist or belongs to a different tenant
+     * @throws CollectionNotFoundException  if the collection does not exist or belongs to a different tenant
+     * @throws CollectionNotEmptyException  if the collection or any descendant contains items
      */
     @Transactional
     public void delete(UUID id) {
         Collection collection = findCollection(id);
+        Set<UUID> subtreeIds = collectSubtreeIds(collection);
+        if (itemRepository.existsByCollectionIdIn(subtreeIds)) {
+            throw new CollectionNotEmptyException();
+        }
         deleteRecursively(collection);
     }
 
@@ -181,15 +200,20 @@ public class CollectionService {
 
     /**
      * Permanently deletes the attribute and its options.
+     * System attributes cannot be deleted.
      * Existing JSONB values in items are not cleaned up until item management is implemented.
      *
-     * @throws CollectionNotFoundException          if the collection does not exist or belongs to a different tenant
-     * @throws CollectionAttributeNotFoundException if the attribute does not belong to this collection
+     * @throws CollectionNotFoundException             if the collection does not exist or belongs to a different tenant
+     * @throws CollectionAttributeNotFoundException    if the attribute does not belong to this collection
+     * @throws SystemAttributeCannotBeDeletedException if the attribute is a system attribute
      */
     @Transactional
     public void deleteAttribute(UUID collectionId, UUID attrId) {
         findCollection(collectionId);
         CollectionAttribute attribute = findAttribute(attrId, collectionId);
+        if (attribute.isSystem()) {
+            throw new SystemAttributeCannotBeDeletedException();
+        }
         optionRepository.deleteByAttributeId(attrId);
         attributeRepository.delete(attribute);
     }
@@ -221,6 +245,15 @@ public class CollectionService {
     private CollectionAttribute findAttribute(UUID attrId, UUID collectionId) {
         return attributeRepository.findByIdAndCollectionId(attrId, collectionId)
                 .orElseThrow(CollectionAttributeNotFoundException::new);
+    }
+
+    // Collects IDs of the collection and all its descendants.
+    private Set<UUID> collectSubtreeIds(Collection collection) {
+        Set<UUID> ids = new HashSet<>();
+        ids.add(collection.getId());
+        collectionRepository.findByParentId(collection.getId())
+                .forEach(child -> ids.addAll(collectSubtreeIds(child)));
+        return ids;
     }
 
     // Depth-first traversal — children are deleted before their parent to satisfy FK constraints.
@@ -277,6 +310,7 @@ public class CollectionService {
                 a.getDataType(),
                 a.isRequired(),
                 a.getPosition(),
+                a.isSystem(),
                 options
         );
     }

@@ -12,5 +12,6 @@ public record CollectionAttributeResponse(
         AttributeDataType dataType,
         boolean required,
         int position,
+        boolean system,
         List<AttributeOptionDto> options
 ) {}

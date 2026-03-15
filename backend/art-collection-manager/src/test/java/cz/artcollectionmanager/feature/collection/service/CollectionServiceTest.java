@@ -6,6 +6,7 @@ import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundEx
 import cz.artcollectionmanager.feature.collection.exception.DuplicateAttributeKeyException;
 import cz.artcollectionmanager.feature.collection.model.*;
 import cz.artcollectionmanager.feature.collection.repository.*;
+import cz.artcollectionmanager.feature.item.repository.ItemRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,13 +32,17 @@ class CollectionServiceTest {
     @Mock CollectionRepository collectionRepository;
     @Mock CollectionAttributeRepository attributeRepository;
     @Mock CollectionAttributeOptionRepository optionRepository;
+    @Mock ItemRepository itemRepository;
     @InjectMocks CollectionService service;
 
     static final UUID TENANT = UUID.randomUUID();
     static final UUID COL_ID = UUID.randomUUID();
 
     @BeforeEach
-    void setTenant() { TenantContext.set(TENANT); }
+    void setTenant() {
+        TenantContext.set(TENANT);
+        ReflectionTestUtils.setField(service, "itemRepository", itemRepository);
+    }
 
     @AfterEach
     void clearTenant() { TenantContext.clear(); }
@@ -117,6 +123,7 @@ class CollectionServiceTest {
         when(collectionRepository.findByIdAndOrganizationId(COL_ID, TENANT)).thenReturn(Optional.of(c));
         when(collectionRepository.findByParentId(COL_ID)).thenReturn(List.of());
         when(attributeRepository.findByCollectionIdOrderByPosition(COL_ID)).thenReturn(List.of());
+        when(itemRepository.existsByCollectionIdIn(any())).thenReturn(false);
 
         service.delete(COL_ID);
 
@@ -133,6 +140,7 @@ class CollectionServiceTest {
         when(collectionRepository.findByParentId(COL_ID)).thenReturn(List.of(child));
         when(collectionRepository.findByParentId(childId)).thenReturn(List.of());
         when(attributeRepository.findByCollectionIdOrderByPosition(any())).thenReturn(List.of());
+        when(itemRepository.existsByCollectionIdIn(any())).thenReturn(false);
 
         service.delete(COL_ID);
 
