@@ -40,10 +40,12 @@ public class SecurityConfig {
                                 "/auth/verify", "/auth/forgot-password", "/auth/reset-password", "/auth/resend-verification"
                         ).permitAll()
                         .requestMatchers(
+                                "/docs",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/v3/api-docs.yaml",
+                                "/v3/openapi.json/**",
                                 "/webjars/**"
                         ).permitAll()
                         .anyRequest().authenticated()
