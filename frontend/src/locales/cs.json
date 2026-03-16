@@ -165,6 +165,76 @@
       "items":          "předmětů"
     }
   },
+  "attributes": {
+    "tab": "Atributy",
+    "system": {
+      "description":      "Popis",
+      "year_of_creation": "Rok vzniku",
+      "technique":        "Technika",
+      "width_mm":         "Šířka (mm)",
+      "height_mm":        "Výška (mm)",
+      "depth_mm":         "Hloubka (mm)",
+      "storage_location": "Místo uložení",
+      "year_of_issue":    "Rok vydání",
+      "mint":             "Mincovna",
+      "material":         "Materiál",
+      "country":          "Země",
+      "nominal_value":    "Nominální hodnota",
+      "mineral_type":     "Typ minerálu",
+      "locality":         "Lokalita",
+      "weight_g":         "Hmotnost (g)"
+    },
+    "systemBadge":    "Systémový",
+    "dataTypes": {
+      "TEXT":    "Text",
+      "NUMBER":  "Číslo",
+      "DATE":    "Datum",
+      "SELECT":  "Výběr",
+      "BOOLEAN": "Ano/Ne"
+    },
+    "required":           "Povinný",
+    "sectionSystem":      "Systémové atributy",
+    "sectionCustom":      "Vlastní atributy",
+    "emptyCustom":        "Žádné vlastní atributy.",
+    "emptyCustomSubtitle": "Přidejte vlastní atributy pro evidenci specifických informací o předmětech.",
+    "add":                "Přidat atribut",
+    "create": {
+      "title":        "Nový atribut",
+      "submit":       "Vytvořit",
+      "submitting":   "Vytváření...",
+      "successToast": "Atribut byl přidán."
+    },
+    "edit": {
+      "title":        "Upravit atribut",
+      "submit":       "Uložit",
+      "submitting":   "Ukládám...",
+      "successToast": "Atribut byl upraven."
+    },
+    "delete": {
+      "successToast": "Atribut byl smazán.",
+      "confirm":      "Opravdu chcete smazat tento atribut?"
+    },
+    "fields": {
+      "name":             "Název atributu",
+      "namePlaceholder":  "Např. Autor",
+      "dataType":         "Typ dat",
+      "dataTypePlaceholder": "Vyberte typ...",
+      "required":         "Povinný atribut",
+      "options":          "Možnosti výběru",
+      "optionPlaceholder": "Možnost...",
+      "addOption":        "Přidat možnost"
+    },
+    "errors": {
+      "COLLECTION_ATTRIBUTE_KEY_EXISTS":     "Atribut s tímto názvem již existuje.",
+      "SYSTEM_ATTRIBUTE_CANNOT_BE_DELETED":  "Systémové atributy nelze smazat.",
+      "SYSTEM_ATTRIBUTE_CANNOT_BE_UPDATED":  "Systémové atributy nelze upravovat.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    },
+    "validation": {
+      "name":     { "required": "Název atributu je povinný." },
+      "dataType": { "required": "Vyberte typ dat." }
+    }
+  },
   "common": {
     "cancel":   "Zrušit",
     "optional": "(volitelné)",
