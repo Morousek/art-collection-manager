@@ -52,7 +52,7 @@ class CollectionControllerTest {
     }
 
     private CollectionResponse collectionResponse(UUID id, String name) {
-        return new CollectionResponse(id, name, null, CollectionType.ARTWORK, null, null, 0L, 0L, null, null);
+        return new CollectionResponse(id, name, null, CollectionType.ARTWORK, null, null, id, 0L, 0L, null, null);
     }
 
     private CollectionAttributeResponse attributeResponse(UUID id, String name) {

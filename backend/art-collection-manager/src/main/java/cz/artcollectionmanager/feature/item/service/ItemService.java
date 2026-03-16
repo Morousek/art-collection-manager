@@ -33,12 +33,15 @@ public class ItemService {
     // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public List<ItemListItemResponse> getAll(UUID collectionId) {
-        findCollection(collectionId);
-        return itemRepository.findByCollectionIdAndOrganizationId(collectionId, TenantContext.get())
-                .stream()
-                .map(this::toListResponse)
-                .toList();
+    public List<ItemListItemResponse> getAll(UUID collectionId, boolean recursive) {
+        Collection collection = findCollection(collectionId);
+        UUID orgId = TenantContext.get();
+
+        List<Item> items = recursive
+                ? itemRepository.findByCollectionIdRecursive(collection.getId(), orgId)
+                : itemRepository.findByCollectionIdAndOrganizationId(collection.getId(), orgId);
+
+        return items.stream().map(this::toListResponse).toList();
     }
 
     @Transactional(readOnly = true)
@@ -154,12 +157,7 @@ public class ItemService {
     }
 
     private UUID findRootId(Collection collection) {
-        Collection current = collection;
-        while (current.getParent() != null) {
-            current = collectionRepository.findById(current.getParent().getId())
-                    .orElseThrow(CollectionNotFoundException::new);
-        }
-        return current.getId();
+        return collection.getRootCollectionId();
     }
 
     private ItemResponse toResponse(Item item) {

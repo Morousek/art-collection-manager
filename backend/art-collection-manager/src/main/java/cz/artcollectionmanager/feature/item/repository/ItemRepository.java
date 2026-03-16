@@ -2,6 +2,8 @@ package cz.artcollectionmanager.feature.item.repository;
 
 import cz.artcollectionmanager.feature.item.model.Item;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
@@ -10,15 +12,92 @@ import java.util.UUID;
 
 public interface ItemRepository extends JpaRepository<Item, UUID> {
 
+    /**
+     * Returns all items directly in the given collection (non-recursive) for the specified organization.
+     */
     List<Item> findByCollectionIdAndOrganizationId(UUID collectionId, UUID organizationId);
 
+    /**
+     * Recursively fetches all items in the given collection and all its descendants.
+     * Results are ordered by creation date descending.
+     */
+    @Query(value = """
+            WITH RECURSIVE subtree AS (
+                SELECT id FROM collection WHERE id = :collectionId
+                UNION ALL
+                SELECT c.id FROM collection c
+                INNER JOIN subtree s ON c.parent_id = s.id
+            )
+            SELECT i.* FROM item i
+            WHERE i.collection_id IN (SELECT id FROM subtree)
+              AND i.organization_id = :orgId
+            ORDER BY i.created_at DESC
+            """, nativeQuery = true)
+    List<Item> findByCollectionIdRecursive(@Param("collectionId") UUID collectionId,
+                                           @Param("orgId") UUID orgId);
+
+    /**
+     * Returns recursive item counts for every collection in the organization in a single query.
+     * Each count includes items in the collection itself and all its descendants.
+     * Each row contains [collection_id (UUID), item_count (Long)].
+     */
+    @Query(value = """
+            WITH RECURSIVE subtrees AS (
+                SELECT id AS root_id, id AS node_id
+                FROM collection
+                WHERE organization_id = :orgId
+                UNION ALL
+                SELECT s.root_id, c.id
+                FROM collection c
+                INNER JOIN subtrees s ON c.parent_id = s.node_id
+            )
+            SELECT s.root_id AS collection_id, COUNT(i.id) AS item_count
+            FROM subtrees s
+            LEFT JOIN item i ON i.collection_id = s.node_id
+            GROUP BY s.root_id
+            """, nativeQuery = true)
+    List<Object[]> countItemsRecursiveByOrganizationId(@Param("orgId") UUID orgId);
+
+    /**
+     * Recursively counts all items in the given collection and all its descendants (recursive).
+     */
+    @Query(value = """
+            WITH RECURSIVE subtree AS (
+                SELECT id FROM collection WHERE id = :collectionId
+                UNION ALL
+                SELECT c.id FROM collection c
+                INNER JOIN subtree s ON c.parent_id = s.id
+            )
+            SELECT COUNT(i.id) FROM item i
+            WHERE i.collection_id IN (SELECT id FROM subtree)
+              AND i.organization_id = :orgId
+            """, nativeQuery = true)
+    long countByCollectionIdRecursive(@Param("collectionId") UUID collectionId,
+                                      @Param("orgId") UUID orgId);
+
+    /**
+     * Returns the item with the given ID, scoped to the specified organization.
+     */
     Optional<Item> findByIdAndOrganizationId(UUID id, UUID organizationId);
 
+    /**
+     * Returns {@code true} if any item belongs to one of the given collection IDs (non-recursive).
+     */
     boolean existsByCollectionIdIn(Collection<UUID> collectionIds);
 
+    /**
+     * Returns {@code true} if the inventory number is already used by another item in the organization.
+     * The item identified by {@code excludeId} is excluded from the check (used for update validation).
+     */
     boolean existsByOrganizationIdAndInventoryNumberAndIdNot(UUID organizationId, String inventoryNumber, UUID excludeId);
 
+    /**
+     * Counts all items in the organization (non-recursive, across all collections).
+     */
     long countByOrganizationId(UUID organizationId);
 
+    /**
+     * Counts items directly in the given collection (non-recursive).
+     */
     long countByCollectionId(UUID collectionId);
 }

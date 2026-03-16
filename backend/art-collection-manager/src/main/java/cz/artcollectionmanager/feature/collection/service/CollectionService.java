@@ -16,8 +16,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.Normalizer;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Manages collections and their custom attribute definitions.
@@ -45,9 +47,27 @@ public class CollectionService {
      */
     @Transactional(readOnly = true)
     public List<CollectionResponse> getAll() {
-        return collectionRepository.findByOrganizationId(TenantContext.get())
+        UUID orgId = TenantContext.get();
+        List<Collection> collections = collectionRepository.findByOrganizationId(orgId);
+
+        Map<UUID, Long> itemCounts = itemRepository.countItemsRecursiveByOrganizationId(orgId)
                 .stream()
-                .map(this::toResponse)
+                .collect(Collectors.toMap(
+                        r -> (UUID) r[0],
+                        r -> ((Number) r[1]).longValue()
+                ));
+
+        Map<UUID, Long> childCounts = collectionRepository.countChildrenByOrganizationId(orgId)
+                .stream()
+                .collect(Collectors.toMap(
+                        r -> (UUID) r[0],
+                        r -> ((Number) r[1]).longValue()
+                ));
+
+        return collections.stream()
+                .map(c -> toResponse(c,
+                        itemCounts.getOrDefault(c.getId(), 0L),
+                        childCounts.getOrDefault(c.getId(), 0L)))
                 .toList();
     }
 
@@ -56,7 +76,11 @@ public class CollectionService {
      */
     @Transactional(readOnly = true)
     public CollectionResponse getById(UUID id) {
-        return toResponse(findCollection(id));
+        Collection c = findCollection(id);
+        UUID orgId = TenantContext.get();
+        long itemCount = itemRepository.countByCollectionIdRecursive(c.getId(), orgId);
+        long childCount = collectionRepository.countByParentId(c.getId());
+        return toResponse(c, itemCount, childCount);
     }
 
     /**
@@ -77,21 +101,26 @@ public class CollectionService {
             }
         }
 
+        UUID rootCollectionId = (parent != null) ? parent.getRootCollectionId() : null;
+
         Collection collection = Collection.builder()
                 .name(request.name())
                 .description(request.description())
                 .type(request.type())
                 .organizationId(TenantContext.get())
                 .parent(parent)
+                .rootCollectionId(rootCollectionId)
                 .build();
 
         Collection saved = collectionRepository.save(collection);
 
-        if (request.parentId() == null) {
+        if (parent == null) {
+            saved.setRootCollectionId(saved.getId());
+            saved = collectionRepository.save(saved);
             attributeRepository.saveAll(SystemAttributeTemplates.forType(saved.getType(), saved));
         }
 
-        return toResponse(saved);
+        return toResponse(saved, 0L, 0L);
     }
 
     /**
@@ -103,7 +132,7 @@ public class CollectionService {
         collection.setName(request.name());
         collection.setDescription(request.description());
         collection.setType(request.type());
-        return toResponse(collectionRepository.save(collection));
+        return toResponse(collectionRepository.save(collection), 0L, 0L);
     }
 
     /**
@@ -132,8 +161,8 @@ public class CollectionService {
      */
     @Transactional(readOnly = true)
     public List<CollectionAttributeResponse> getAttributes(UUID collectionId) {
-        findCollection(collectionId);
-        return attributeRepository.findByCollectionIdOrderByPosition(collectionId)
+        Collection collection = findCollection(collectionId);
+        return attributeRepository.findByCollectionIdOrderByPosition(collection.getRootCollectionId())
                 .stream()
                 .map(this::toAttributeResponse)
                 .toList();
@@ -284,7 +313,7 @@ public class CollectionService {
         }
     }
 
-    private CollectionResponse toResponse(Collection c) {
+    private CollectionResponse toResponse(Collection c, long itemCount, long childCount) {
         return new CollectionResponse(
                 c.getId(),
                 c.getName(),
@@ -292,8 +321,9 @@ public class CollectionService {
                 c.getType(),
                 c.getParent() != null ? c.getParent().getId() : null,
                 c.getParent() != null ? c.getParent().getName() : null,
-                collectionRepository.countByParentId(c.getId()),
-                0L, // placeholder until item management is implemented
+                c.getRootCollectionId(),
+                childCount,
+                itemCount,
                 c.getCreatedAt(),
                 c.getUpdatedAt()
         );
