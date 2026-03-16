@@ -46,7 +46,7 @@ public class CookieProvider {
                 .secure(secure)
                 .sameSite("Strict")
                 .maxAge(Duration.ofDays(refreshTokenExpirationDays))
-                .path("/auth/refresh")
+                .path("/api/v1/auth/refresh")
                 .build();
     }
 
@@ -66,7 +66,7 @@ public class CookieProvider {
                 .secure(secure)
                 .sameSite("Strict")
                 .maxAge(0)
-                .path("/auth/refresh")
+                .path("/api/v1/auth/refresh")
                 .build();
     }
 
