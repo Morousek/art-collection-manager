@@ -4,6 +4,11 @@ import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '../../../utils/cn'
 import type { InputProps } from './Input.types'
 
+const sizeStyles = {
+  sm: 'h-9  text-sm',
+  md: 'h-11 text-sm',
+}
+
 const variantStyles = {
   default: [
     'border-slate-300',
@@ -20,6 +25,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {
       variant = 'default',
+      size = 'md',
       label,
       helperText,
       leftIcon,
@@ -80,8 +86,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             type={resolvedType}
             disabled={disabled}
             className={cn(
-              'w-full h-11 rounded-lg border bg-white',
-              'text-sm text-slate-900 placeholder:text-slate-300',
+              'w-full rounded-lg border bg-white',
+              'text-slate-900 placeholder:text-slate-300',
+              sizeStyles[size],
               'transition-all duration-150',
               'outline-none',
               'disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed',

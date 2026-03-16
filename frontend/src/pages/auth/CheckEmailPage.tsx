@@ -21,7 +21,7 @@ export default function CheckEmailPage() {
   const { mutate: resend, isPending } = useMutation({
     mutationFn: () => authApi.resendVerification(email),
     onSuccess: () => { setResentSuccess(true); setResendError(null) },
-    onError: (error) => setResendError(getErrorMessage(error)),
+    onError: (error) => setResendError(getErrorMessage(error, 'auth.errors')),
   })
 
   return (

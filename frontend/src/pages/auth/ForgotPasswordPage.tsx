@@ -26,7 +26,7 @@ export default function ForgotPasswordPage() {
   const { mutate, isPending } = useMutation({
     mutationFn: (data: ForgotPasswordFormValues) => authApi.forgotPassword(data.email),
     onSuccess: () => navigate('/check-email?type=password-reset'),
-    onError: (error) => setServerError(getErrorMessage(error)),
+    onError: (error) => setServerError(getErrorMessage(error, 'auth.errors')),
   })
 
   return (

@@ -64,7 +64,10 @@ function TreeItem({
           ) : (
             <span className="w-4 h-4 shrink-0" />
           )}
-          <NavLink to={`/collections/${node.id}`} className="flex-1 truncate min-w-0">
+          <NavLink
+            to={`/collections/${node.id}`}
+            className="flex-1 truncate min-w-0"
+          >
             {node.name}
           </NavLink>
         </div>

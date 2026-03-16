@@ -31,7 +31,7 @@ export default function RegisterPage() {
     onSuccess: (_, variables) => {
       navigate(`/check-email?type=verification&email=${encodeURIComponent(variables.email)}`)
     },
-    onError: (error) => setServerError(getErrorMessage(error)),
+    onError: (error) => setServerError(getErrorMessage(error, 'auth.errors')),
   })
 
   return (

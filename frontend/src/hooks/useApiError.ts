@@ -5,10 +5,13 @@ import type { ErrorResponse } from '../types/auth'
 export function useApiError() {
   const { t } = useTranslation()
 
-  const getErrorMessage = (error: unknown): string => {
-    const code = (error as AxiosError<ErrorResponse>).response?.data?.code ?? 'UNKNOWN'
-    return t(`auth.errors.${code}`, { defaultValue: t('auth.errors.UNKNOWN') })
+  const getErrorCode = (error: unknown): string =>
+    (error as AxiosError<ErrorResponse>).response?.data?.code ?? 'UNKNOWN'
+
+  const getErrorMessage = (error: unknown, namespace: string): string => {
+    const code = getErrorCode(error)
+    return t(`${namespace}.${code}`, { defaultValue: t('common.errors.unknown') })
   }
 
-  return { getErrorMessage }
+  return { getErrorCode, getErrorMessage }
 }

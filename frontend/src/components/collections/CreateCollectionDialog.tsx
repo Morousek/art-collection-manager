@@ -5,8 +5,8 @@ import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { X, ChevronDown, Check } from 'lucide-react'
-import type { AxiosError } from 'axios'
 import { useCreateCollection } from '../../hooks/collections/useCreateCollection'
+import { useApiError } from '../../hooks/useApiError'
 import { Button } from '../common/Button'
 import { Input } from '../common/Input'
 import {
@@ -16,7 +16,6 @@ import {
 } from '../../schemas/collections.schemas'
 import { toast } from '../../hooks/useToast'
 import type { CollectionType } from '../../types/collections'
-import type { ErrorResponse } from '../../types/auth'
 
 interface Props {
   open: boolean
@@ -27,7 +26,7 @@ interface Props {
 
 export default function CreateCollectionDialog({ open, onOpenChange, parentId, parentType }: Props) {
   const { t } = useTranslation()
-
+  const { getErrorMessage } = useApiError()
   const schema = useMemo(() => createCollectionSchema(t), [t])
 
   const {
@@ -35,37 +34,28 @@ export default function CreateCollectionDialog({ open, onOpenChange, parentId, p
     handleSubmit,
     control,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<CreateCollectionFormValues>({
     resolver: zodResolver(schema),
     defaultValues: parentType ? { type: parentType } : undefined,
   })
 
-  const { mutate, isPending } = useCreateCollection()
+  const { mutateAsync } = useCreateCollection()
 
-  const onSubmit = (data: CreateCollectionFormValues) => {
-    mutate(
-      {
+  const onSubmit = async (data: CreateCollectionFormValues) => {
+    try {
+      await mutateAsync({
         name: data.name,
         description: data.description || undefined,
         type: parentType ?? data.type,
         parentId,
-      },
-      {
-        onSuccess: () => {
-          toast({ variant: 'success', description: t('collections.create.successToast') })
-          reset()
-          onOpenChange(false)
-        },
-        onError: (error) => {
-          const code = (error as AxiosError<ErrorResponse>).response?.data?.code
-          const message = code
-            ? t(`collections.errors.${code}`, { defaultValue: t('common.errors.unknown') })
-            : t('common.errors.unknown')
-          toast({ variant: 'error', description: message })
-        },
-      },
-    )
+      })
+      toast({ variant: 'success', description: t('collections.create.successToast') })
+      reset()
+      onOpenChange(false)
+    } catch (err) {
+      toast({ variant: 'error', description: getErrorMessage(err, 'collections.errors') })
+    }
   }
 
   const handleClose = () => {
@@ -187,8 +177,8 @@ export default function CreateCollectionDialog({ open, onOpenChange, parentId, p
               <Button type="button" variant="secondary" size="full" onClick={handleClose}>
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" size="full" isLoading={isPending}>
-                {isPending ? t('collections.create.submitting') : t('collections.create.submit')}
+              <Button type="submit" size="full" isLoading={isSubmitting}>
+                {isSubmitting ? t('collections.create.submitting') : t('collections.create.submit')}
               </Button>
             </div>
           </form>

@@ -33,7 +33,7 @@ export default function LoginPage() {
       toast({ variant: 'success', description: t('auth.login.successToast') })
       navigate('/')
     },
-    onError: (error) => setServerError(getErrorMessage(error)),
+    onError: (error) => setServerError(getErrorMessage(error, 'auth.errors')),
   })
 
   return (
