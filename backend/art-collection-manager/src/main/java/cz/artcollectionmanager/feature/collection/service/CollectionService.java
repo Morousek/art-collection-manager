@@ -185,6 +185,10 @@ public class CollectionService {
         findCollection(collectionId);
         CollectionAttribute attribute = findAttribute(attrId, collectionId);
 
+        if (attribute.isSystem()) {
+            throw new SystemAttributeCannotBeUpdatedException();
+        }
+
         attribute.setName(request.name());
         attribute.setRequired(request.required());
         attributeRepository.save(attribute);
