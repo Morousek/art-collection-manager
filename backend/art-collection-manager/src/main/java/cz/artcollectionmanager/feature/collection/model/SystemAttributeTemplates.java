@@ -27,6 +27,7 @@ public class SystemAttributeTemplates {
                     .position(i)
                     .system(true)
                     .required(false)
+                    .section(t.section())
                     .build();
 
             if (!t.options().isEmpty()) {

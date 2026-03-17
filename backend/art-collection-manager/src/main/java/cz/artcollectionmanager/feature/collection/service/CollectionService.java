@@ -3,6 +3,7 @@ package cz.artcollectionmanager.feature.collection.service;
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.collection.dto.*;
 import cz.artcollectionmanager.feature.collection.exception.*;
+import cz.artcollectionmanager.feature.collection.model.AttributeSection;
 import cz.artcollectionmanager.feature.collection.model.SystemAttributeTemplates;
 import cz.artcollectionmanager.feature.collection.model.*;
 import cz.artcollectionmanager.feature.collection.repository.*;
@@ -136,7 +137,7 @@ public class CollectionService {
     }
 
     /**
-     * Permanently deletes the collection along with all its subcollections, attributes and options.
+     * Permanently deletes the collection along with all its subcollections, attributes, and options.
      * Deletion is blocked if the collection or any descendant contains items.
      *
      * @throws CollectionNotFoundException  if the collection does not exist or belongs to a different tenant
@@ -184,7 +185,7 @@ public class CollectionService {
             throw new DuplicateAttributeKeyException();
         }
 
-        // Append to end — position equals current count (0-indexed).
+        // Append to end — position equals the current count (0-indexed).
         int position = attributeRepository.countByCollectionId(collectionId);
 
         CollectionAttribute attribute = CollectionAttribute.builder()
@@ -194,6 +195,7 @@ public class CollectionService {
                 .dataType(request.dataType())
                 .required(request.required())
                 .position(position)
+                .section(request.section() != null ? request.section() : AttributeSection.OTHER)
                 .build();
 
         attributeRepository.save(attribute);
@@ -220,6 +222,9 @@ public class CollectionService {
 
         attribute.setName(request.name());
         attribute.setRequired(request.required());
+        if (request.section() != null) {
+            attribute.setSection(request.section());
+        }
         attributeRepository.save(attribute);
 
         // dataType is not updatable — only name, required and SELECT options can change.
@@ -345,6 +350,7 @@ public class CollectionService {
                 a.isRequired(),
                 a.getPosition(),
                 a.isSystem(),
+                a.getSection(),
                 options
         );
     }

@@ -53,6 +53,11 @@ public class CollectionAttribute extends AuditableEntity {
     @Builder.Default
     private boolean system = false;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private AttributeSection section = AttributeSection.OTHER;
+
     @OneToMany(mappedBy = "attribute", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC")
     @Builder.Default
