@@ -7,7 +7,6 @@ import {
 
 export function PageHeaderProvider({ children }: { children: ReactNode }) {
   const [breadcrumbs, setBreadcrumbsRaw] = useState<BreadcrumbItem[] | null>(null)
-  const [actions, setActionsRaw] = useState<ReactNode | null>(null)
 
   const setBreadcrumbs = useCallback((v: BreadcrumbItem[] | null) => {
     setBreadcrumbsRaw((prev) =>
@@ -15,16 +14,8 @@ export function PageHeaderProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
-  const setActions = useCallback((v: ReactNode | null) => {
-    setActionsRaw(v)
-  }, [])
-
-  const setters = useMemo(
-    () => ({ setBreadcrumbs, setActions }),
-    [setBreadcrumbs, setActions],
-  )
-
-  const state = useMemo(() => ({ breadcrumbs, actions }), [breadcrumbs, actions])
+  const setters = useMemo(() => ({ setBreadcrumbs }), [setBreadcrumbs])
+  const state = useMemo(() => ({ breadcrumbs }), [breadcrumbs])
 
   return (
     <PageHeaderSettersContext.Provider value={setters}>

@@ -13,6 +13,7 @@ import DashboardPage from '../pages/dashboard/DashboardPage'
 import CollectionsPage from '../pages/collections/CollectionsPage'
 import CollectionDetailPage from '../pages/collections/CollectionDetailPage'
 import ItemsPage from '../pages/items/ItemsPage'
+import ItemDetailPage from '../pages/items/ItemDetailPage'
 import AuthorsPage from '../pages/authors/AuthorsPage'
 import GroupsPage from '../pages/groups/GroupsPage'
 import DocumentsPage from '../pages/documents/DocumentsPage'
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
           { path: '/collections',      element: <CollectionsPage /> },
           { path: '/collections/:id', element: <CollectionDetailPage /> },
           { path: '/items',         element: <ItemsPage /> },
+          { path: '/items/:id',     element: <ItemDetailPage /> },
           { path: '/authors',       element: <AuthorsPage /> },
           { path: '/groups',        element: <GroupsPage /> },
           { path: '/documents',     element: <DocumentsPage /> },

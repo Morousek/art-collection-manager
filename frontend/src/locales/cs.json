@@ -184,6 +184,12 @@
       "locality":         "Lokalita",
       "weight_g":         "Hmotnost (g)"
     },
+    "sections": {
+      "GENERAL":    "Základní informace",
+      "PARAMETERS": "Parametry",
+      "CONDITION":  "Stav a umístění",
+      "OTHER":      "Ostatní"
+    },
     "systemBadge":    "Systémový",
     "dataTypes": {
       "TEXT":    "Text",
@@ -219,6 +225,8 @@
       "namePlaceholder":  "Např. Autor",
       "dataType":         "Typ dat",
       "dataTypePlaceholder": "Vyberte typ...",
+      "section":          "Sekce",
+      "sectionPlaceholder": "Vyberte sekci...",
       "required":         "Povinný atribut",
       "options":          "Možnosti výběru",
       "optionPlaceholder": "Možnost...",
@@ -235,9 +243,74 @@
       "dataType": { "required": "Vyberte typ dat." }
     }
   },
+  "items": {
+    "tab":   "Předměty",
+    "add":   "Přidat předmět",
+    "empty": "Žádné předměty v této sbírce.",
+    "globalEmptyTitle":    "Vyberte sbírku",
+    "globalEmptySubtitle": "Přejděte do konkrétní sbírky a přidávejte předměty tam.",
+    "table": {
+      "name":            "Název",
+      "inventoryNumber": "Inv. číslo",
+      "createdAt":       "Přidáno"
+    },
+    "tabs": {
+      "info":                "Základní informace",
+      "photos":              "Fotografie",
+      "documents":           "Dokumenty",
+      "photosComingSoon":    "Správa fotografií bude brzy k dispozici.",
+      "documentsComingSoon": "Správa dokumentů bude brzy k dispozici."
+    },
+    "info": {
+      "noAttributes": "Tato sbírka nemá definované žádné atributy."
+    },
+    "sections": {
+      "identification": "Identifikace"
+    },
+    "fields": {
+      "collection":                "Sbírka",
+      "collectionPlaceholder":     "Vyberte sbírku...",
+      "name":                      "Název",
+      "namePlaceholder":           "Název předmětu",
+      "inventoryNumber":           "Inventární číslo",
+      "inventoryNumberPlaceholder": "Např. 2026-001",
+      "suggest":                   "Navrhnout"
+    },
+    "create": {
+      "title":        "Nový předmět",
+      "submit":       "Vytvořit",
+      "submitting":   "Vytváření...",
+      "successToast": "Předmět byl přidán."
+    },
+    "edit": {
+      "title":        "Upravit předmět",
+      "submit":       "Uložit",
+      "submitting":   "Ukládám...",
+      "successToast": "Předmět byl upraven."
+    },
+    "delete": {
+      "confirm":      "Opravdu chcete smazat předmět \"{{name}}\"?",
+      "successToast": "Předmět byl smazán."
+    },
+    "errors": {
+      "ITEM_NOT_FOUND":              "Předmět nebyl nalezen.",
+      "INVENTORY_NUMBER_CONFLICT":   "Předmět s tímto inventárním číslem již existuje.",
+      "COLLECTION_NOT_EMPTY":        "Sbírku nelze smazat, obsahuje předměty.",
+      "UNKNOWN":                     "Něco se pokazilo, zkuste to prosím znovu."
+    },
+    "validation": {
+      "collection": { "required": "Vyberte sbírku." },
+      "name":       { "required": "Název je povinný." }
+    }
+  },
   "common": {
-    "cancel":   "Zrušit",
-    "optional": "(volitelné)",
+    "cancel":           "Zrušit",
+    "edit":             "Upravit",
+    "delete":           "Smazat",
+    "yes":              "Ano",
+    "no":               "Ne",
+    "selectPlaceholder": "Vyberte...",
+    "optional":         "(volitelné)",
     "errors": {
       "unknown": "Něco se pokazilo, zkuste to prosím znovu."
     }

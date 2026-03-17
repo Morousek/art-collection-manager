@@ -47,7 +47,7 @@ function AppLayoutInner() {
   const queryClient = useQueryClient()
 
   const { data: user } = useMe()
-  const { breadcrumbs, actions } = usePageHeaderState()
+  const { breadcrumbs } = usePageHeaderState()
 
   const { mutate: logout, isPending } = useMutation({
     mutationFn: authApi.logout,
@@ -147,7 +147,7 @@ function AppLayoutInner() {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            {actions}
+            <div id="page-header-actions" className="flex items-center" />
             <div className="flex items-center gap-2 px-2 py-1.5 border border-slate-200 rounded-lg w-[150px]">
               <Search size={14} className="text-slate-300 shrink-0" />
               <span className="text-xs text-slate-300">{t('nav.searchPlaceholder')}</span>

@@ -5,6 +5,7 @@ import { Plus, Layers, FolderOpen } from 'lucide-react'
 import { useCollections } from '../../hooks/collections/useCollections'
 import { usePageHeader } from '../../hooks/usePageHeader'
 import { Button } from '../../components/common/Button'
+import { HeaderActions } from '../../components/common/HeaderActions'
 import CreateCollectionDialog from '../../components/collections/CreateCollectionDialog'
 
 export default function CollectionsPage() {
@@ -15,16 +16,15 @@ export default function CollectionsPage() {
   const { collections, isLoading } = useCollections()
   const rootCollections = collections.filter((c) => c.parentId === null)
 
-  usePageHeader({
-    actions: (
-      <Button leftIcon={<Plus size={14} />} size="sm" onClick={() => setDialogOpen(true)}>
-        {t('collections.new')}
-      </Button>
-    ),
-  })
+  usePageHeader({})
 
   return (
     <div>
+      <HeaderActions>
+        <Button leftIcon={<Plus size={14} />} size="sm" onClick={() => setDialogOpen(true)}>
+          {t('collections.new')}
+        </Button>
+      </HeaderActions>
       <div className="mb-6">
         <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
           {t('collections.allCollections')}

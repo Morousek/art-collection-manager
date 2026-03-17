@@ -4,5 +4,9 @@ export const QUERY_KEYS = {
     all: ['collections'] as const,
     detail: (id: string) => ['collections', id] as const,
     attributes: (id: string) => ['collections', id, 'attributes'] as const,
+    items: (id: string) => ['collections', id, 'items'] as const,
+  },
+  items: {
+    detail: (id: string) => ['items', id] as const,
   },
 } as const
