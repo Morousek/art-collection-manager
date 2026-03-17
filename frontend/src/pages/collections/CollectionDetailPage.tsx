@@ -1,19 +1,29 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Plus, Layers, FolderOpen } from 'lucide-react'
+import { Plus, Layers, FolderOpen, Package } from 'lucide-react'
+import { Tabs } from 'radix-ui'
 import { useCollection } from '../../hooks/collections/useCollection'
 import { useSubCollections } from '../../hooks/collections/useSubCollections'
 import { useCollections } from '../../hooks/collections/useCollections'
+import { useItems } from '../../hooks/items/useItems'
 import { usePageHeader } from '../../hooks/usePageHeader'
 import { Button } from '../../components/common/Button'
 import CreateCollectionDialog from '../../components/collections/CreateCollectionDialog'
 import CollectionAttributesList from '../../components/collections/attributes/CollectionAttributesList'
+import ItemsTable from '../../components/items/ItemsTable'
+import CreateItemDialog from '../../components/items/CreateItemDialog'
+import { HeaderActions } from '../../components/common/HeaderActions'
 import type { CollectionResponse } from '../../types/collections'
 
 const MAX_DEPTH = 5
 
-type Tab = 'subcollections' | 'attributes'
+type Tab = 'subcollections' | 'items' | 'attributes'
+
+const triggerClass =
+  'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors cursor-pointer outline-none ' +
+  'data-[state=active]:border-slate-900 data-[state=active]:text-slate-900 ' +
+  'data-[state=inactive]:border-transparent data-[state=inactive]:text-slate-500 data-[state=inactive]:hover:text-slate-700'
 
 function getDepth(id: string, collections: CollectionResponse[]): number {
   let depth = 0
@@ -29,12 +39,14 @@ export default function CollectionDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const [collectionDialogOpen, setCollectionDialogOpen] = useState(false)
+  const [itemDialogOpen, setItemDialogOpen] = useState(false)
   const [tab, setTab] = useState<Tab>('subcollections')
 
   const { collection, isLoading } = useCollection(id)
   const { subCollections } = useSubCollections(id)
   const { collections } = useCollections()
+  const { items, isLoading: itemsLoading } = useItems(tab === 'items' ? id : undefined, true)
 
   const depth = id ? getDepth(id, collections) : 0
   const canAddSubcollection = depth < MAX_DEPTH - 1
@@ -50,12 +62,6 @@ export default function CollectionDetailPage() {
           { label: collection.name },
         ]
       : undefined,
-    actions:
-      tab === 'subcollections' && canAddSubcollection ? (
-        <Button leftIcon={<Plus size={14} />} size="sm" onClick={() => setDialogOpen(true)}>
-          {t('collections.addSubcollection')}
-        </Button>
-      ) : undefined,
   })
 
   if (isLoading) {
@@ -75,6 +81,21 @@ export default function CollectionDetailPage() {
 
   return (
     <div>
+      {tab === 'subcollections' && canAddSubcollection && (
+        <HeaderActions>
+          <Button leftIcon={<Plus size={14} />} size="sm" onClick={() => setCollectionDialogOpen(true)}>
+            {t('collections.addSubcollection')}
+          </Button>
+        </HeaderActions>
+      )}
+      {tab === 'items' && (
+        <HeaderActions>
+          <Button leftIcon={<Plus size={14} />} size="sm" onClick={() => setItemDialogOpen(true)}>
+            {t('items.add')}
+          </Button>
+        </HeaderActions>
+      )}
+
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-xl font-bold text-slate-900 mb-2">{collection.name}</h1>
@@ -93,21 +114,22 @@ export default function CollectionDetailPage() {
         )}
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1 border-b border-slate-200 mb-6">
-        <TabButton active={tab === 'subcollections'} onClick={() => setTab('subcollections')}>
-          {t('collections.subcollections')}
-        </TabButton>
-        {isRoot && (
-          <TabButton active={tab === 'attributes'} onClick={() => setTab('attributes')}>
-            {t('attributes.tab')}
-          </TabButton>
-        )}
-      </div>
+      <Tabs.Root value={tab} onValueChange={(v) => setTab(v as Tab)}>
+        <Tabs.List className="flex gap-1 border-b border-slate-200 mb-6">
+          <Tabs.Trigger value="subcollections" className={triggerClass}>
+            {t('collections.subcollections')}
+          </Tabs.Trigger>
+          <Tabs.Trigger value="items" className={triggerClass}>
+            {t('items.tab')}
+          </Tabs.Trigger>
+          {isRoot && (
+            <Tabs.Trigger value="attributes" className={triggerClass}>
+              {t('attributes.tab')}
+            </Tabs.Trigger>
+          )}
+        </Tabs.List>
 
-      {/* Tab content */}
-      {tab === 'subcollections' && (
-        <>
+        <Tabs.Content value="subcollections" tabIndex={-1}>
           {subCollections.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed border-slate-200 rounded-xl">
               <FolderOpen size={24} className="text-slate-300 mb-2" />
@@ -138,44 +160,47 @@ export default function CollectionDetailPage() {
               ))}
             </div>
           )}
-        </>
-      )}
+        </Tabs.Content>
 
-      {tab === 'attributes' && id && (
-        <CollectionAttributesList collectionId={id} />
-      )}
+        <Tabs.Content value="items" tabIndex={-1}>
+          {itemsLoading ? (
+            <div className="space-y-2">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="h-12 rounded-lg bg-slate-100 animate-pulse" />
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed border-slate-200 rounded-xl">
+              <Package size={24} className="text-slate-300 mb-2" />
+              <p className="text-sm text-slate-400">{t('items.empty')}</p>
+            </div>
+          ) : (
+            <ItemsTable items={items} collectionId={id!} />
+          )}
+        </Tabs.Content>
+
+        {isRoot && id && (
+          <Tabs.Content value="attributes" tabIndex={-1}>
+            <CollectionAttributesList collectionId={id} />
+          </Tabs.Content>
+        )}
+      </Tabs.Root>
 
       {canAddSubcollection && (
         <CreateCollectionDialog
-          open={dialogOpen}
-          onOpenChange={setDialogOpen}
+          open={collectionDialogOpen}
+          onOpenChange={setCollectionDialogOpen}
           parentId={id}
           parentType={collection.type}
         />
       )}
-    </div>
-  )
-}
 
-function TabButton({
-  children,
-  active,
-  onClick,
-}: {
-  children: React.ReactNode
-  active: boolean
-  onClick: () => void
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors cursor-pointer ${
-        active
-          ? 'border-slate-900 text-slate-900'
-          : 'border-transparent text-slate-500 hover:text-slate-700'
-      }`}
-    >
-      {children}
-    </button>
+      <CreateItemDialog
+        open={itemDialogOpen}
+        onOpenChange={setItemDialogOpen}
+        collectionId={id}
+        collectionName={collection.name}
+      />
+    </div>
   )
 }

@@ -2,21 +2,22 @@ import { useEffect, useMemo } from 'react'
 import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
-import * as Dialog from '@radix-ui/react-dialog'
-import * as Select from '@radix-ui/react-select'
-import { ChevronDown, X } from 'lucide-react'
+import { Dialog } from 'radix-ui'
+import { X } from 'lucide-react'
 import { Button } from '../../common/Button'
 import { Input } from '../../common/Input'
+import { Select } from '../../common/Select'
+import { Checkbox } from '../../common/Checkbox'
 import AttributeOptionsEditor from './AttributeOptionsEditor'
 import { useAttributeMutations } from '../../../hooks/collections/useAttributeMutations'
 import { useApiError } from '../../../hooks/useApiError'
 import { toast } from '../../../hooks/useToast'
 import {
   createAttributeSchema,
-  ATTRIBUTE_DATA_TYPES,
   type CreateAttributeFormValues,
 } from '../../../schemas/attributes.schemas'
-import type { AttributeDataType } from '../../../types/attributes'
+import { ATTRIBUTE_DATA_TYPES, ATTRIBUTE_SECTIONS } from '../../../types/attributes'
+import type { AttributeDataType, AttributeSection } from '../../../types/attributes'
 
 interface Props {
   open: boolean
@@ -39,7 +40,7 @@ export default function CreateAttributeDialog({ open, onOpenChange, collectionId
     formState: { errors, isSubmitting },
   } = useForm<CreateAttributeFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', required: false, options: [] },
+    defaultValues: { name: '', section: 'OTHER', required: false, options: [] },
   })
 
   const { fields, append, remove } = useFieldArray({ control, name: 'options' })
@@ -54,6 +55,7 @@ export default function CreateAttributeDialog({ open, onOpenChange, collectionId
       await create.mutateAsync({
         name: values.name,
         dataType: values.dataType,
+        section: values.section,
         required: values.required,
         options: values.dataType === 'SELECT' ? values.options : [],
       })
@@ -87,61 +89,53 @@ export default function CreateAttributeDialog({ open, onOpenChange, collectionId
               {...register('name')}
             />
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-slate-700">
-                {t('attributes.fields.dataType')}
-              </label>
-              <Controller
-                control={control}
-                name="dataType"
-                render={({ field }) => (
-                  <Select.Root
-                    value={field.value}
-                    onValueChange={(v) => field.onChange(v as AttributeDataType)}
-                  >
-                    <Select.Trigger
-                      className={`flex items-center justify-between h-10 px-3 rounded-lg border text-sm outline-none focus:ring-2 focus:ring-slate-500 ${
-                        errors.dataType ? 'border-red-400' : 'border-slate-300'
-                      } ${field.value ? 'text-slate-900' : 'text-slate-400'}`}
-                    >
-                      <Select.Value placeholder={t('attributes.fields.dataTypePlaceholder')} />
-                      <Select.Icon>
-                        <ChevronDown size={14} className="text-slate-400" />
-                      </Select.Icon>
-                    </Select.Trigger>
-                    <Select.Portal>
-                      <Select.Content
-                        position="popper"
-                        sideOffset={4}
-                        className="bg-white border border-slate-200 rounded-lg shadow-lg z-50 w-[var(--radix-select-trigger-width)] overflow-hidden"
-                      >
-                        <Select.Viewport className="p-1">
-                          {ATTRIBUTE_DATA_TYPES.map((type) => (
-                            <Select.Item
-                              key={type}
-                              value={type}
-                              className="flex items-center h-9 px-3 text-sm rounded-md cursor-pointer outline-none data-[highlighted]:bg-slate-100 text-slate-700"
-                            >
-                              <Select.ItemText>
-                                {t(`attributes.dataTypes.${type}`)}
-                              </Select.ItemText>
-                            </Select.Item>
-                          ))}
-                        </Select.Viewport>
-                      </Select.Content>
-                    </Select.Portal>
-                  </Select.Root>
-                )}
-              />
-              {errors.dataType && (
-                <p className="text-xs text-red-500">{errors.dataType.message}</p>
+            <Controller
+              control={control}
+              name="dataType"
+              render={({ field }) => (
+                <Select
+                  label={t('attributes.fields.dataType')}
+                  options={ATTRIBUTE_DATA_TYPES.map((type) => ({
+                    value: type,
+                    label: t(`attributes.dataTypes.${type}`),
+                  }))}
+                  value={field.value}
+                  onValueChange={(v) => field.onChange(v as AttributeDataType)}
+                  placeholder={t('attributes.fields.dataTypePlaceholder')}
+                  error={!!errors.dataType}
+                  helperText={errors.dataType?.message}
+                />
               )}
-            </div>
+            />
 
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="rounded" {...register('required')} />
-              <span className="text-sm text-slate-700">{t('attributes.fields.required')}</span>
-            </label>
+            <Controller
+              control={control}
+              name="section"
+              render={({ field }) => (
+                <Select
+                  label={t('attributes.fields.section')}
+                  options={ATTRIBUTE_SECTIONS.map((s) => ({
+                    value: s,
+                    label: t(`attributes.sections.${s}`),
+                  }))}
+                  value={field.value}
+                  onValueChange={(v) => field.onChange(v as AttributeSection)}
+                  placeholder={t('attributes.fields.sectionPlaceholder')}
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="required"
+              render={({ field }) => (
+                <Checkbox
+                  label={t('attributes.fields.required')}
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
 
             {dataType === 'SELECT' && (
               <AttributeOptionsEditor

@@ -1,4 +1,4 @@
-import * as Toast from '@radix-ui/react-toast'
+import { Toast } from 'radix-ui'
 import { CheckCircle, Info, X, XCircle } from 'lucide-react'
 import { cn } from '../../utils/cn'
 import { useToastStore } from '../../hooks/useToast'

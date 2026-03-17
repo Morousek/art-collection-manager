@@ -1,5 +1,5 @@
 import { forwardRef, useId, useState } from 'react'
-import * as Label from '@radix-ui/react-label'
+import { Label } from 'radix-ui'
 import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '../../../utils/cn'
 import type { InputProps } from './Input.types'

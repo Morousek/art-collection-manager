@@ -1,17 +1,20 @@
 import { useEffect, useMemo } from 'react'
-import { useForm, useFieldArray } from 'react-hook-form'
+import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
-import * as Dialog from '@radix-ui/react-dialog'
+import { Dialog } from 'radix-ui'
 import { X } from 'lucide-react'
 import { Button } from '../../common/Button'
 import { Input } from '../../common/Input'
+import { Select } from '../../common/Select'
+import { Checkbox } from '../../common/Checkbox'
 import AttributeOptionsEditor from './AttributeOptionsEditor'
 import { useAttributeMutations } from '../../../hooks/collections/useAttributeMutations'
 import { useApiError } from '../../../hooks/useApiError'
 import { toast } from '../../../hooks/useToast'
 import { editAttributeSchema, type EditAttributeFormValues } from '../../../schemas/attributes.schemas'
-import type { CollectionAttribute } from '../../../types/attributes'
+import { ATTRIBUTE_SECTIONS } from '../../../types/attributes'
+import type { AttributeSection, CollectionAttribute } from '../../../types/attributes'
 
 interface Props {
   open: boolean
@@ -39,7 +42,7 @@ export default function EditAttributeDialog({ open, onOpenChange, collectionId, 
   const { fields, append, remove } = useFieldArray({ control, name: 'options' })
 
   useEffect(() => {
-    if (open) reset({ name: attribute.name, required: attribute.required, options: attribute.options })
+    if (open) reset({ name: attribute.name, section: attribute.section, required: attribute.required, options: attribute.options })
   }, [open, attribute, reset])
 
   async function onSubmit(values: EditAttributeFormValues) {
@@ -48,6 +51,7 @@ export default function EditAttributeDialog({ open, onOpenChange, collectionId, 
         attrId: attribute.id,
         data: {
           name: values.name,
+          section: values.section,
           required: values.required,
           options: attribute.dataType === 'SELECT' ? values.options : [],
         },
@@ -87,10 +91,34 @@ export default function EditAttributeDialog({ open, onOpenChange, collectionId, 
               {...register('name')}
             />
 
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="rounded" {...register('required')} />
-              <span className="text-sm text-slate-700">{t('attributes.fields.required')}</span>
-            </label>
+            <Controller
+              control={control}
+              name="section"
+              render={({ field }) => (
+                <Select
+                  label={t('attributes.fields.section')}
+                  options={ATTRIBUTE_SECTIONS.map((s) => ({
+                    value: s,
+                    label: t(`attributes.sections.${s}`),
+                  }))}
+                  value={field.value}
+                  onValueChange={(v) => field.onChange(v as AttributeSection)}
+                  placeholder={t('attributes.fields.sectionPlaceholder')}
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="required"
+              render={({ field }) => (
+                <Checkbox
+                  label={t('attributes.fields.required')}
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
 
             {attribute.dataType === 'SELECT' && (
               <AttributeOptionsEditor
