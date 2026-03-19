@@ -8,6 +8,7 @@ import { useCollection } from '../../hooks/collections/useCollection'
 import { useAttributes } from '../../hooks/collections/useAttributes'
 import { usePageHeader } from '../../hooks/usePageHeader'
 import ItemInfoTab from '../../components/items/detail/ItemInfoTab'
+import ItemPhotosTab from '../../components/items/detail/ItemPhotosTab'
 
 type Tab = 'info' | 'photos' | 'documents'
 
@@ -79,7 +80,7 @@ export default function ItemDetailPage() {
           <ItemInfoTab item={item} attributes={attributes} />
         </Tabs.Content>
         <Tabs.Content value="photos" tabIndex={-1}>
-          <PlaceholderTab label={t('items.tabs.photosComingSoon')} />
+          <ItemPhotosTab itemId={id!} />
         </Tabs.Content>
         <Tabs.Content value="documents" tabIndex={-1}>
           <PlaceholderTab label={t('items.tabs.documentsComingSoon')} />

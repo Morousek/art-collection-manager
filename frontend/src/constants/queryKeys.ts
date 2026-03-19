@@ -8,5 +8,6 @@ export const QUERY_KEYS = {
   },
   items: {
     detail: (id: string) => ['items', id] as const,
+    photos: (id: string) => ['items', id, 'photos'] as const,
   },
 } as const

@@ -258,8 +258,27 @@
       "info":                "Základní informace",
       "photos":              "Fotografie",
       "documents":           "Dokumenty",
-      "photosComingSoon":    "Správa fotografií bude brzy k dispozici.",
       "documentsComingSoon": "Správa dokumentů bude brzy k dispozici."
+    },
+    "photos": {
+      "empty":       "Zatím zde nejsou žádné fotografie.",
+      "upload":      "Nahrát fotografii",
+      "mainPhoto":   "Hlavní foto",
+      "drag":        "Přetáhnout",
+      "delete": {
+        "title":       "Smazat fotografii",
+        "description": "Tuto akci nelze vrátit zpět.",
+        "confirm":     "Smazat"
+      },
+      "errors": {
+        "UNSUPPORTED_PHOTO_TYPE": "Nepodporovaný formát souboru. Povoleny jsou JPEG, PNG a WebP.",
+        "PHOTO_TOO_LARGE":        "Soubor je příliš velký. Maximální velikost je 10 MB.",
+        "FILE_TOO_LARGE":         "Soubor je příliš velký.",
+        "INVALID_PHOTO":          "Neplatná fotografie.",
+        "UNKNOWN":                "Nahrávání se nezdařilo, zkuste to prosím znovu."
+      },
+      "uploadSuccess": "Fotografie byla nahrána.",
+      "deleteSuccess": "Fotografie byla smazána."
     },
     "info": {
       "noAttributes": "Tato sbírka nemá definované žádné atributy."
@@ -305,6 +324,7 @@
   },
   "common": {
     "cancel":           "Zrušit",
+    "confirm":          "Potvrdit",
     "edit":             "Upravit",
     "delete":           "Smazat",
     "yes":              "Ano",
