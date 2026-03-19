@@ -52,7 +52,7 @@ export default function VerifyEmailPage() {
           <h1 className="text-2xl font-bold text-slate-900 mb-2">
             {t('auth.verify.errorTitle')}
           </h1>
-          <p className="text-sm text-slate-500 mb-6">{getErrorMessage(error)}</p>
+          <p className="text-sm text-slate-500 mb-6">{getErrorMessage(error, 'auth.errors')}</p>
           <Link
             to="/login"
             className="text-sm text-indigo-500 hover:text-indigo-700 font-medium transition-colors"

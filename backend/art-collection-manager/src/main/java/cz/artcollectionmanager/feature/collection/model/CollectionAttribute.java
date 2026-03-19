@@ -4,6 +4,8 @@ import cz.artcollectionmanager.common.audit.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -46,4 +48,18 @@ public class CollectionAttribute extends AuditableEntity {
     @Column(nullable = false)
     @Builder.Default
     private int position = 0;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean system = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private AttributeSection section = AttributeSection.OTHER;
+
+    @OneToMany(mappedBy = "attribute", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    @Builder.Default
+    private List<CollectionAttributeOption> options = new ArrayList<>();
 }

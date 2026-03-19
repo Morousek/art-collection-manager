@@ -52,11 +52,11 @@ class CollectionControllerTest {
     }
 
     private CollectionResponse collectionResponse(UUID id, String name) {
-        return new CollectionResponse(id, name, null, CollectionType.ARTWORK, null, null, 0L, 0L, null, null);
+        return new CollectionResponse(id, name, null, CollectionType.ARTWORK, null, null, id, 0L, 0L, null, null);
     }
 
     private CollectionAttributeResponse attributeResponse(UUID id, String name) {
-        return new CollectionAttributeResponse(id, name, "test_key", AttributeDataType.TEXT, false, 0, List.of());
+        return new CollectionAttributeResponse(id, name, "test_key", AttributeDataType.TEXT, false, 0, false, null, List.of());
     }
 
     // ── GET /collections ─────────────────────────────────────────────────────
@@ -149,7 +149,7 @@ class CollectionControllerTest {
     @Test
     void createAttribute_returns201_whenValid() throws Exception {
         when(collectionService.createAttribute(eq(COL_ID), any())).thenReturn(attributeResponse(ATTR_ID, "Rok vzniku"));
-        var request = new CreateAttributeRequest("Rok vzniku", AttributeDataType.NUMBER, false, null);
+        var request = new CreateAttributeRequest("Rok vzniku", AttributeDataType.NUMBER, false, null, null);
 
         mockMvc.perform(post("/collections/{id}/attributes", COL_ID)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -160,7 +160,7 @@ class CollectionControllerTest {
 
     @Test
     void createAttribute_returns400_whenNameBlank() throws Exception {
-        var request = new CreateAttributeRequest("", AttributeDataType.TEXT, false, null);
+        var request = new CreateAttributeRequest("", AttributeDataType.TEXT, false, null, null);
 
         mockMvc.perform(post("/collections/{id}/attributes", COL_ID)
                         .contentType(MediaType.APPLICATION_JSON)

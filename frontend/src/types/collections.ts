@@ -7,6 +7,7 @@ export interface CollectionResponse {
   type: CollectionType
   parentId: string | null
   parentName: string | null
+  rootCollectionId: string
   childCount: number
   itemCount: number
   createdAt: string

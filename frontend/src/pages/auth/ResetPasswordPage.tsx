@@ -33,7 +33,7 @@ export default function ResetPasswordPage() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.me })
       navigate('/')
     },
-    onError: (error) => setServerError(getErrorMessage(error)),
+    onError: (error) => setServerError(getErrorMessage(error, 'auth.errors')),
   })
 
   return (

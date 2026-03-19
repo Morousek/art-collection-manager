@@ -35,4 +35,8 @@ public class Collection extends AuditableEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")
     private Collection parent;
+
+    // nullable at DB level — always set by CollectionService before transaction commits
+    @Column
+    private UUID rootCollectionId;
 }

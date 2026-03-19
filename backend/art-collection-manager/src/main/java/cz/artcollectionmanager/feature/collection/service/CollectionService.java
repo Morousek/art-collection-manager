@@ -2,20 +2,25 @@ package cz.artcollectionmanager.feature.collection.service;
 
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.collection.dto.*;
-import cz.artcollectionmanager.feature.collection.exception.CollectionAttributeNotFoundException;
-import cz.artcollectionmanager.feature.collection.exception.CollectionDepthExceededException;
-import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundException;
-import cz.artcollectionmanager.feature.collection.exception.CollectionTypeMismatchException;
-import cz.artcollectionmanager.feature.collection.exception.DuplicateAttributeKeyException;
+import cz.artcollectionmanager.feature.collection.exception.*;
+import cz.artcollectionmanager.feature.collection.model.AttributeSection;
+import cz.artcollectionmanager.feature.collection.model.SystemAttributeTemplates;
 import cz.artcollectionmanager.feature.collection.model.*;
 import cz.artcollectionmanager.feature.collection.repository.*;
+import cz.artcollectionmanager.feature.item.repository.ItemRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Manages collections and their custom attribute definitions.
@@ -31,6 +36,11 @@ public class CollectionService {
     private final CollectionAttributeRepository attributeRepository;
     private final CollectionAttributeOptionRepository optionRepository;
 
+    // @Lazy breaks the circular dependency: CollectionService → ItemRepository → (nothing back)
+    @Lazy
+    @Autowired
+    private ItemRepository itemRepository;
+
     // ── Collections ───────────────────────────────────────────────────────────
 
     /**
@@ -38,9 +48,27 @@ public class CollectionService {
      */
     @Transactional(readOnly = true)
     public List<CollectionResponse> getAll() {
-        return collectionRepository.findByOrganizationId(TenantContext.get())
+        UUID orgId = TenantContext.get();
+        List<Collection> collections = collectionRepository.findByOrganizationId(orgId);
+
+        Map<UUID, Long> itemCounts = itemRepository.countItemsRecursiveByOrganizationId(orgId)
                 .stream()
-                .map(this::toResponse)
+                .collect(Collectors.toMap(
+                        r -> (UUID) r[0],
+                        r -> ((Number) r[1]).longValue()
+                ));
+
+        Map<UUID, Long> childCounts = collectionRepository.countChildrenByOrganizationId(orgId)
+                .stream()
+                .collect(Collectors.toMap(
+                        r -> (UUID) r[0],
+                        r -> ((Number) r[1]).longValue()
+                ));
+
+        return collections.stream()
+                .map(c -> toResponse(c,
+                        itemCounts.getOrDefault(c.getId(), 0L),
+                        childCounts.getOrDefault(c.getId(), 0L)))
                 .toList();
     }
 
@@ -49,7 +77,11 @@ public class CollectionService {
      */
     @Transactional(readOnly = true)
     public CollectionResponse getById(UUID id) {
-        return toResponse(findCollection(id));
+        Collection c = findCollection(id);
+        UUID orgId = TenantContext.get();
+        long itemCount = itemRepository.countByCollectionIdRecursive(c.getId(), orgId);
+        long childCount = collectionRepository.countByParentId(c.getId());
+        return toResponse(c, itemCount, childCount);
     }
 
     /**
@@ -70,15 +102,26 @@ public class CollectionService {
             }
         }
 
+        UUID rootCollectionId = (parent != null) ? parent.getRootCollectionId() : null;
+
         Collection collection = Collection.builder()
                 .name(request.name())
                 .description(request.description())
                 .type(request.type())
                 .organizationId(TenantContext.get())
                 .parent(parent)
+                .rootCollectionId(rootCollectionId)
                 .build();
 
-        return toResponse(collectionRepository.save(collection));
+        Collection saved = collectionRepository.save(collection);
+
+        if (parent == null) {
+            saved.setRootCollectionId(saved.getId());
+            saved = collectionRepository.save(saved);
+            attributeRepository.saveAll(SystemAttributeTemplates.forType(saved.getType(), saved));
+        }
+
+        return toResponse(saved, 0L, 0L);
     }
 
     /**
@@ -90,17 +133,23 @@ public class CollectionService {
         collection.setName(request.name());
         collection.setDescription(request.description());
         collection.setType(request.type());
-        return toResponse(collectionRepository.save(collection));
+        return toResponse(collectionRepository.save(collection), 0L, 0L);
     }
 
     /**
-     * Permanently deletes the collection along with all its subcollections, attributes and options.
+     * Permanently deletes the collection along with all its subcollections, attributes, and options.
+     * Deletion is blocked if the collection or any descendant contains items.
      *
-     * @throws CollectionNotFoundException if the collection does not exist or belongs to a different tenant
+     * @throws CollectionNotFoundException  if the collection does not exist or belongs to a different tenant
+     * @throws CollectionNotEmptyException  if the collection or any descendant contains items
      */
     @Transactional
     public void delete(UUID id) {
         Collection collection = findCollection(id);
+        Set<UUID> subtreeIds = collectSubtreeIds(collection);
+        if (itemRepository.existsByCollectionIdIn(subtreeIds)) {
+            throw new CollectionNotEmptyException();
+        }
         deleteRecursively(collection);
     }
 
@@ -113,8 +162,8 @@ public class CollectionService {
      */
     @Transactional(readOnly = true)
     public List<CollectionAttributeResponse> getAttributes(UUID collectionId) {
-        findCollection(collectionId);
-        return attributeRepository.findByCollectionIdOrderByPosition(collectionId)
+        Collection collection = findCollection(collectionId);
+        return attributeRepository.findByCollectionIdOrderByPosition(collection.getRootCollectionId())
                 .stream()
                 .map(this::toAttributeResponse)
                 .toList();
@@ -136,7 +185,7 @@ public class CollectionService {
             throw new DuplicateAttributeKeyException();
         }
 
-        // Append to end — position equals current count (0-indexed).
+        // Append to end — position equals the current count (0-indexed).
         int position = attributeRepository.countByCollectionId(collectionId);
 
         CollectionAttribute attribute = CollectionAttribute.builder()
@@ -146,6 +195,7 @@ public class CollectionService {
                 .dataType(request.dataType())
                 .required(request.required())
                 .position(position)
+                .section(request.section() != null ? request.section() : AttributeSection.OTHER)
                 .build();
 
         attributeRepository.save(attribute);
@@ -166,8 +216,15 @@ public class CollectionService {
         findCollection(collectionId);
         CollectionAttribute attribute = findAttribute(attrId, collectionId);
 
+        if (attribute.isSystem()) {
+            throw new SystemAttributeCannotBeUpdatedException();
+        }
+
         attribute.setName(request.name());
         attribute.setRequired(request.required());
+        if (request.section() != null) {
+            attribute.setSection(request.section());
+        }
         attributeRepository.save(attribute);
 
         // dataType is not updatable — only name, required and SELECT options can change.
@@ -181,15 +238,20 @@ public class CollectionService {
 
     /**
      * Permanently deletes the attribute and its options.
+     * System attributes cannot be deleted.
      * Existing JSONB values in items are not cleaned up until item management is implemented.
      *
-     * @throws CollectionNotFoundException          if the collection does not exist or belongs to a different tenant
-     * @throws CollectionAttributeNotFoundException if the attribute does not belong to this collection
+     * @throws CollectionNotFoundException             if the collection does not exist or belongs to a different tenant
+     * @throws CollectionAttributeNotFoundException    if the attribute does not belong to this collection
+     * @throws SystemAttributeCannotBeDeletedException if the attribute is a system attribute
      */
     @Transactional
     public void deleteAttribute(UUID collectionId, UUID attrId) {
         findCollection(collectionId);
         CollectionAttribute attribute = findAttribute(attrId, collectionId);
+        if (attribute.isSystem()) {
+            throw new SystemAttributeCannotBeDeletedException();
+        }
         optionRepository.deleteByAttributeId(attrId);
         attributeRepository.delete(attribute);
     }
@@ -223,6 +285,15 @@ public class CollectionService {
                 .orElseThrow(CollectionAttributeNotFoundException::new);
     }
 
+    // Collects IDs of the collection and all its descendants.
+    private Set<UUID> collectSubtreeIds(Collection collection) {
+        Set<UUID> ids = new HashSet<>();
+        ids.add(collection.getId());
+        collectionRepository.findByParentId(collection.getId())
+                .forEach(child -> ids.addAll(collectSubtreeIds(child)));
+        return ids;
+    }
+
     // Depth-first traversal — children are deleted before their parent to satisfy FK constraints.
     // Options must be removed before attributes for the same reason.
     private void deleteRecursively(Collection collection) {
@@ -247,7 +318,7 @@ public class CollectionService {
         }
     }
 
-    private CollectionResponse toResponse(Collection c) {
+    private CollectionResponse toResponse(Collection c, long itemCount, long childCount) {
         return new CollectionResponse(
                 c.getId(),
                 c.getName(),
@@ -255,8 +326,9 @@ public class CollectionService {
                 c.getType(),
                 c.getParent() != null ? c.getParent().getId() : null,
                 c.getParent() != null ? c.getParent().getName() : null,
-                collectionRepository.countByParentId(c.getId()),
-                0L, // placeholder until item management is implemented
+                c.getRootCollectionId(),
+                childCount,
+                itemCount,
                 c.getCreatedAt(),
                 c.getUpdatedAt()
         );
@@ -277,6 +349,8 @@ public class CollectionService {
                 a.getDataType(),
                 a.isRequired(),
                 a.getPosition(),
+                a.isSystem(),
+                a.getSection(),
                 options
         );
     }

@@ -6,6 +6,7 @@ import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundEx
 import cz.artcollectionmanager.feature.collection.exception.DuplicateAttributeKeyException;
 import cz.artcollectionmanager.feature.collection.model.*;
 import cz.artcollectionmanager.feature.collection.repository.*;
+import cz.artcollectionmanager.feature.item.repository.ItemRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,13 +32,17 @@ class CollectionServiceTest {
     @Mock CollectionRepository collectionRepository;
     @Mock CollectionAttributeRepository attributeRepository;
     @Mock CollectionAttributeOptionRepository optionRepository;
+    @Mock ItemRepository itemRepository;
     @InjectMocks CollectionService service;
 
     static final UUID TENANT = UUID.randomUUID();
     static final UUID COL_ID = UUID.randomUUID();
 
     @BeforeEach
-    void setTenant() { TenantContext.set(TENANT); }
+    void setTenant() {
+        TenantContext.set(TENANT);
+        ReflectionTestUtils.setField(service, "itemRepository", itemRepository);
+    }
 
     @AfterEach
     void clearTenant() { TenantContext.clear(); }
@@ -76,13 +82,13 @@ class CollectionServiceTest {
     @Test
     void create_createsRootCollection_whenNoParentId() {
         when(collectionRepository.save(any())).thenReturn(col(COL_ID));
-        when(collectionRepository.countByParentId(any())).thenReturn(0L);
 
         service.create(new CreateCollectionRequest("Obrazy", null, CollectionType.ARTWORK, null));
 
         // Parent lookup must not happen when parentId is null.
         verify(collectionRepository, never()).findByIdAndOrganizationId(any(), any());
-        verify(collectionRepository).save(argThat(c -> c.getParent() == null));
+        // Two saves for root: initial + set rootCollectionId.
+        verify(collectionRepository, atLeastOnce()).save(argThat(c -> c.getParent() == null));
     }
 
     @Test
@@ -93,7 +99,6 @@ class CollectionServiceTest {
         Collection saved = col(COL_ID);
         saved.setParent(parent);
         when(collectionRepository.save(any())).thenReturn(saved);
-        when(collectionRepository.countByParentId(any())).thenReturn(0L);
 
         CollectionResponse response = service.create(new CreateCollectionRequest("Sub", null, CollectionType.ARTWORK, parentId));
 
@@ -117,6 +122,7 @@ class CollectionServiceTest {
         when(collectionRepository.findByIdAndOrganizationId(COL_ID, TENANT)).thenReturn(Optional.of(c));
         when(collectionRepository.findByParentId(COL_ID)).thenReturn(List.of());
         when(attributeRepository.findByCollectionIdOrderByPosition(COL_ID)).thenReturn(List.of());
+        when(itemRepository.existsByCollectionIdIn(any())).thenReturn(false);
 
         service.delete(COL_ID);
 
@@ -133,6 +139,7 @@ class CollectionServiceTest {
         when(collectionRepository.findByParentId(COL_ID)).thenReturn(List.of(child));
         when(collectionRepository.findByParentId(childId)).thenReturn(List.of());
         when(attributeRepository.findByCollectionIdOrderByPosition(any())).thenReturn(List.of());
+        when(itemRepository.existsByCollectionIdIn(any())).thenReturn(false);
 
         service.delete(COL_ID);
 
@@ -159,7 +166,7 @@ class CollectionServiceTest {
         when(attributeRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         CollectionAttributeResponse response = service.createAttribute(COL_ID,
-                new CreateAttributeRequest("Pojistná hodnota", AttributeDataType.NUMBER, false, null));
+                new CreateAttributeRequest("Pojistná hodnota", AttributeDataType.NUMBER, false, null, null));
 
         assertThat(response.key()).isEqualTo("pojistna_hodnota");
     }
@@ -170,7 +177,7 @@ class CollectionServiceTest {
         when(attributeRepository.existsByCollectionIdAndKey(COL_ID, "nazev")).thenReturn(true);
 
         assertThatThrownBy(() -> service.createAttribute(COL_ID,
-                new CreateAttributeRequest("Název", AttributeDataType.TEXT, false, null)))
+                new CreateAttributeRequest("Název", AttributeDataType.TEXT, false, null, null)))
                 .isInstanceOf(DuplicateAttributeKeyException.class);
         verify(attributeRepository, never()).save(any());
     }
@@ -183,7 +190,7 @@ class CollectionServiceTest {
         ArgumentCaptor<CollectionAttribute> captor = ArgumentCaptor.forClass(CollectionAttribute.class);
         when(attributeRepository.save(captor.capture())).thenAnswer(inv -> inv.getArgument(0));
 
-        service.createAttribute(COL_ID, new CreateAttributeRequest("Rok vzniku", AttributeDataType.NUMBER, false, null));
+        service.createAttribute(COL_ID, new CreateAttributeRequest("Rok vzniku", AttributeDataType.NUMBER, false, null, null));
 
         assertThat(captor.getValue().getPosition()).isEqualTo(3);
     }
@@ -196,7 +203,7 @@ class CollectionServiceTest {
         when(attributeRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         service.createAttribute(COL_ID, new CreateAttributeRequest("Technika", AttributeDataType.TEXT, false,
-                List.of(new AttributeOptionDto("Olej", "oil"))));
+                List.of(new AttributeOptionDto("Olej", "oil")), null));
 
         verify(optionRepository, never()).save(any());
     }
@@ -210,7 +217,7 @@ class CollectionServiceTest {
         when(optionRepository.findByAttributeIdOrderByPosition(any())).thenReturn(List.of());
 
         service.createAttribute(COL_ID, new CreateAttributeRequest("Technika", AttributeDataType.SELECT, false,
-                List.of(new AttributeOptionDto("Olej", "oil"), new AttributeOptionDto("Akvarel", "watercolor"))));
+                List.of(new AttributeOptionDto("Olej", "oil"), new AttributeOptionDto("Akvarel", "watercolor")), null));
 
         verify(optionRepository, times(2)).save(any());
     }
@@ -228,7 +235,7 @@ class CollectionServiceTest {
         when(optionRepository.findByAttributeIdOrderByPosition(attrId)).thenReturn(List.of());
 
         service.updateAttribute(COL_ID, attrId, new UpdateAttributeRequest("Technika", false,
-                List.of(new AttributeOptionDto("Olej", "oil"))));
+                List.of(new AttributeOptionDto("Olej", "oil")), null));
 
         verify(optionRepository).deleteByAttributeId(attrId);
         verify(optionRepository).save(any());
@@ -243,7 +250,7 @@ class CollectionServiceTest {
         when(collectionRepository.findByIdAndOrganizationId(COL_ID, TENANT)).thenReturn(Optional.of(c));
         when(attributeRepository.findByIdAndCollectionId(attrId, COL_ID)).thenReturn(Optional.of(attr));
 
-        service.updateAttribute(COL_ID, attrId, new UpdateAttributeRequest("Rok vzniku", true, null));
+        service.updateAttribute(COL_ID, attrId, new UpdateAttributeRequest("Rok vzniku", true, null, null));
 
         verify(optionRepository, never()).deleteByAttributeId(any());
         verify(optionRepository, never()).save(any());
