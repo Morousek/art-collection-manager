@@ -47,7 +47,7 @@ test-frontend:
   script:
     - cd frontend
     - npm ci
-    - npx tsc --noEmit
+    - npx tsc -b
 
 # ── Build: Backend ────────────────────────────────────────────────────────────
 # Compiles and packages the Spring Boot fat JAR.

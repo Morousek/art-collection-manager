@@ -14,7 +14,7 @@ interface PhotoGridProps {
 }
 
 export function PhotoGrid({ photos, isUploading, onUpload, onDelete, onReorder }: PhotoGridProps) {
-  function handleDragEnd(event: DragEndEvent) {
+  function handleDragEnd(event: Parameters<DragEndEvent>[0]) {
     if (event.canceled) return
     const reordered = move(photos, event)
     if (reordered === photos) return
