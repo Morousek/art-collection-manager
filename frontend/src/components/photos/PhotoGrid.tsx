@@ -23,7 +23,7 @@ export function PhotoGrid({ photos, isUploading, onUpload, onDelete, onReorder }
 
   return (
     <DragDropProvider onDragEnd={handleDragEnd}>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
         <PhotoUploadSlot onFileSelected={onUpload} isPending={isUploading} />
         {photos.map((photo, index) => (
           <PhotoCard key={photo.id} photo={photo} index={index} onDelete={onDelete} />
