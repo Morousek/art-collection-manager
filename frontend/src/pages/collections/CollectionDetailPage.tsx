@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Plus, Layers, FolderOpen, Package } from 'lucide-react'
+import { Plus, Layers, FolderOpen } from 'lucide-react'
 import { Tabs } from 'radix-ui'
 import { useCollection } from '../../hooks/collections/useCollection'
 import { useSubCollections } from '../../hooks/collections/useSubCollections'
 import { useCollections } from '../../hooks/collections/useCollections'
 import { useItems } from '../../hooks/items/useItems'
+import Pagination from '../../components/common/Pagination'
 import { usePageHeader } from '../../hooks/usePageHeader'
 import { Button } from '../../components/common/Button'
 import CreateCollectionDialog from '../../components/collections/CreateCollectionDialog'
@@ -42,11 +43,15 @@ export default function CollectionDetailPage() {
   const [collectionDialogOpen, setCollectionDialogOpen] = useState(false)
   const [itemDialogOpen, setItemDialogOpen] = useState(false)
   const [tab, setTab] = useState<Tab>('subcollections')
+  const [itemsPage, setItemsPage] = useState(0)
 
   const { collection, isLoading } = useCollection(id)
   const { subCollections } = useSubCollections(id)
   const { collections } = useCollections()
-  const { items, isLoading: itemsLoading } = useItems(tab === 'items' ? id : undefined, true)
+  const { data: itemsData, isLoading: itemsLoading } = useItems(
+    tab === 'items' ? id : undefined,
+    { recursive: true, page: itemsPage, size: 20 },
+  )
 
   const depth = id ? getDepth(id, collections) : 0
   const canAddSubcollection = depth < MAX_DEPTH - 1
@@ -163,19 +168,17 @@ export default function CollectionDetailPage() {
         </Tabs.Content>
 
         <Tabs.Content value="items" tabIndex={-1}>
-          {itemsLoading ? (
-            <div className="space-y-2">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="h-12 rounded-lg bg-slate-100 animate-pulse" />
-              ))}
-            </div>
-          ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed border-slate-200 rounded-xl">
-              <Package size={24} className="text-slate-300 mb-2" />
-              <p className="text-sm text-slate-400">{t('items.empty')}</p>
-            </div>
-          ) : (
-            <ItemsTable items={items} collectionId={id!} />
+          <ItemsTable
+            items={itemsData?.content ?? []}
+            isLoading={itemsLoading}
+          />
+          {itemsData && (
+            <Pagination
+              page={itemsData.page}
+              totalPages={itemsData.totalPages}
+              totalElements={itemsData.totalElements}
+              onPageChange={setItemsPage}
+            />
           )}
         </Tabs.Content>
 

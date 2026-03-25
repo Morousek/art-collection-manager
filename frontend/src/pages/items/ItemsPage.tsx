@@ -1,27 +1,45 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus, Package } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { usePageHeader } from '../../hooks/usePageHeader'
+import { useAllItems } from '../../hooks/items/useItems'
 import { Button } from '../../components/common/Button'
 import { HeaderActions } from '../../components/common/HeaderActions'
+import ItemsTable from '../../components/items/ItemsTable'
+import Pagination from '../../components/common/Pagination'
 import CreateItemDialog from '../../components/items/CreateItemDialog'
 
 export default function ItemsPage() {
   const { t } = useTranslation()
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [page, setPage] = useState(0)
 
   usePageHeader({ breadcrumbs: [{ label: t('nav.items') }] })
 
+  const { data, isLoading } = useAllItems({ page, size: 20 })
+
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-center">
+    <div>
       <HeaderActions>
         <Button leftIcon={<Plus size={14} />} size="sm" onClick={() => setDialogOpen(true)}>
           {t('items.add')}
         </Button>
       </HeaderActions>
-      <Package size={32} className="text-slate-300 mb-3" />
-      <p className="text-sm font-medium text-slate-500 mb-1">{t('items.globalEmptyTitle')}</p>
-      <p className="text-xs text-slate-400 max-w-xs">{t('items.globalEmptySubtitle')}</p>
+
+      <ItemsTable
+        items={data?.content ?? []}
+        showCollection
+        isLoading={isLoading}
+      />
+
+      {data && (
+        <Pagination
+          page={data.page}
+          totalPages={data.totalPages}
+          totalElements={data.totalElements}
+          onPageChange={setPage}
+        />
+      )}
 
       <CreateItemDialog open={dialogOpen} onOpenChange={setDialogOpen} />
     </div>

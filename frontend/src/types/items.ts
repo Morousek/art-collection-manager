@@ -1,8 +1,16 @@
+export interface ItemPhotoSummary {
+  id: string
+  variants: Record<string, string>
+}
+
 export interface ItemListResponse {
   id: string
   name: string
   inventoryNumber: string | null
+  collectionId: string
+  collectionName: string
   createdAt: string
+  mainPhoto: ItemPhotoSummary | null
 }
 
 export interface ItemResponse {

@@ -1,10 +1,21 @@
 import { client } from './client'
 import type { CreateItemRequest, ItemListResponse, ItemResponse, UpdateItemRequest } from '../types/items'
+import type { PageResponse } from '../types/pagination'
 
 export const itemsApi = {
-  getAll: (collectionId: string, recursive = false): Promise<ItemListResponse[]> =>
+  getAll: (params: { page?: number; size?: number } = {}): Promise<PageResponse<ItemListResponse>> =>
     client
-      .get<ItemListResponse[]>(`/collections/${collectionId}/items`, { params: { recursive } })
+      .get<PageResponse<ItemListResponse>>('/items', { params: { page: params.page ?? 0, size: params.size ?? 20 } })
+      .then((r) => r.data),
+
+  getByCollection: (
+    collectionId: string,
+    params: { recursive?: boolean; page?: number; size?: number } = {},
+  ): Promise<PageResponse<ItemListResponse>> =>
+    client
+      .get<PageResponse<ItemListResponse>>(`/collections/${collectionId}/items`, {
+        params: { recursive: params.recursive ?? false, page: params.page ?? 0, size: params.size ?? 20 },
+      })
       .then((r) => r.data),
 
   getById: (id: string): Promise<ItemResponse> =>
