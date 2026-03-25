@@ -27,4 +27,11 @@ public interface ItemPhotoRepository extends JpaRepository<ItemPhoto, UUID> {
      */
     @Query("SELECT MAX(p.position) FROM ItemPhoto p WHERE p.itemId = :itemId")
     Integer findMaxPositionByItemId(@Param("itemId") UUID itemId);
+
+    /**
+     * Returns the main photo (position = 0) for each of the given item IDs.
+     * Used to populate thumbnail URLs in list responses without N+1 queries.
+     */
+    @Query("SELECT p FROM ItemPhoto p WHERE p.itemId IN :itemIds AND p.position = 0")
+    List<ItemPhoto> findMainPhotosByItemIds(@Param("itemIds") List<UUID> itemIds);
 }

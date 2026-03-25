@@ -7,6 +7,7 @@ export function usePhotoMutations(itemId: string) {
 
   function invalidatePhotos() {
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.items.photos(itemId) })
+    queryClient.invalidateQueries({ queryKey: ['items'] })
   }
 
   const upload = useMutation({

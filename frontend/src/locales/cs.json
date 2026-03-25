@@ -250,9 +250,11 @@
     "globalEmptyTitle":    "Vyberte sbírku",
     "globalEmptySubtitle": "Přejděte do konkrétní sbírky a přidávejte předměty tam.",
     "table": {
-      "name":            "Název",
-      "inventoryNumber": "Inv. číslo",
-      "createdAt":       "Přidáno"
+      "name":                   "Název",
+      "inventoryNumber":        "Inv. číslo",
+      "collection":             "Sbírka",
+      "createdAt":              "Přidáno",
+      "missingInventoryNumber": "Chybí"
     },
     "tabs": {
       "info":                "Základní informace",
@@ -321,6 +323,11 @@
       "collection": { "required": "Vyberte sbírku." },
       "name":       { "required": "Název je povinný." }
     }
+  },
+  "pagination": {
+    "prev":  "Předchozí",
+    "next":  "Další",
+    "total": "{{count}} předmětů"
   },
   "common": {
     "cancel":           "Zrušit",

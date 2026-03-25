@@ -51,6 +51,10 @@ public class CollectionService {
         UUID orgId = TenantContext.get();
         List<Collection> collections = collectionRepository.findByOrganizationId(orgId);
 
+        // TODO: itemCount a childCount jsou zbytečné na přehledu kolekcí — počty patří jen
+        //       na detail kolekce (GET /collections/:id). Odebrat z tohoto endpointu,
+        //       odstranit countItemsRecursiveByOrganizationId a countChildrenByOrganizationId
+        //       a upravit CollectionResponse + frontend CollectionsPage.
         Map<UUID, Long> itemCounts = itemRepository.countItemsRecursiveByOrganizationId(orgId)
                 .stream()
                 .collect(Collectors.toMap(

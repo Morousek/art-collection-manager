@@ -1,6 +1,8 @@
 package cz.artcollectionmanager.feature.item.repository;
 
 import cz.artcollectionmanager.feature.item.model.Item;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,6 +18,12 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
      * Returns all items directly in the given collection (non-recursive) for the specified organization.
      */
     List<Item> findByCollectionIdAndOrganizationId(UUID collectionId, UUID organizationId);
+
+    /**
+     * Paginated version — returns items directly in the given collection, ordered by the given pageable.
+     * Spring Data generates the COUNT query automatically from the method signature.
+     */
+    Page<Item> findByCollectionIdAndOrganizationId(UUID collectionId, UUID organizationId, Pageable pageable);
 
     /**
      * Recursively fetches all items in the given collection and all its descendants.
@@ -35,6 +43,40 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
             """, nativeQuery = true)
     List<Item> findByCollectionIdRecursive(@Param("collectionId") UUID collectionId,
                                            @Param("orgId") UUID orgId);
+
+    /**
+     * Paginated recursive fetch. Spring cannot derive the COUNT query from a native CTE,
+     * so it must be provided explicitly via {@code countQuery}.
+     */
+    @Query(
+            value = """
+                    WITH RECURSIVE subtree AS (
+                        SELECT id FROM collection WHERE id = :collectionId
+                        UNION ALL
+                        SELECT c.id FROM collection c
+                        INNER JOIN subtree s ON c.parent_id = s.id
+                    )
+                    SELECT i.* FROM item i
+                    WHERE i.collection_id IN (SELECT id FROM subtree)
+                      AND i.organization_id = :orgId
+                    ORDER BY i.created_at DESC
+                    """,
+            countQuery = """
+                    WITH RECURSIVE subtree AS (
+                        SELECT id FROM collection WHERE id = :collectionId
+                        UNION ALL
+                        SELECT c.id FROM collection c
+                        INNER JOIN subtree s ON c.parent_id = s.id
+                    )
+                    SELECT COUNT(i.id) FROM item i
+                    WHERE i.collection_id IN (SELECT id FROM subtree)
+                      AND i.organization_id = :orgId
+                    """,
+            nativeQuery = true
+    )
+    Page<Item> findByCollectionIdRecursive(@Param("collectionId") UUID collectionId,
+                                           @Param("orgId") UUID orgId,
+                                           Pageable pageable);
 
     /**
      * Returns recursive item counts for every collection in the organization in a single query.
@@ -74,6 +116,18 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
             """, nativeQuery = true)
     long countByCollectionIdRecursive(@Param("collectionId") UUID collectionId,
                                       @Param("orgId") UUID orgId);
+
+    /**
+     * Returns all items across all collections for the given organization,
+     * ordered by creation date descending. Used for the global items overview.
+     */
+    List<Item> findByOrganizationIdOrderByCreatedAtDesc(UUID organizationId);
+
+    /**
+     * Paginated version of the global items overview.
+     * Spring Data generates the COUNT query automatically.
+     */
+    Page<Item> findByOrganizationId(UUID organizationId, Pageable pageable);
 
     /**
      * Returns the item with the given ID, scoped to the specified organization.
