@@ -103,6 +103,13 @@ public class ItemPhotoService {
         storageService.deleteWithVariants(photo.getStorageKey(), variantNames);
 
         photoRepository.delete(photo);
+        photoRepository.flush();
+
+        // Reindex remaining photos so positions are always contiguous starting from 0.
+        List<ItemPhoto> remaining = photoRepository.findByItemIdAndOrganizationIdOrderByPosition(itemId, orgId);
+        for (int i = 0; i < remaining.size(); i++) {
+            remaining.get(i).setPosition(i);
+        }
     }
 
     @Transactional
