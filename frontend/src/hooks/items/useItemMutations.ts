@@ -3,32 +3,31 @@ import { itemsApi } from '../../api/items.api'
 import { QUERY_KEYS } from '../../constants/queryKeys'
 import type { CreateItemRequest, UpdateItemRequest } from '../../types/items'
 
-export function useItemMutations(collectionId?: string) {
+export function useItemMutations() {
   const queryClient = useQueryClient()
 
-  function invalidateList(cId: string) {
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.items.byCollection(cId) })
+  function invalidateItems() {
     queryClient.invalidateQueries({ queryKey: ['items'] })
   }
 
   const create = useMutation({
     mutationFn: ({ cId, data }: { cId: string; data: CreateItemRequest }) =>
       itemsApi.create(cId, data),
-    onSuccess: (_, { cId }) => invalidateList(cId),
+    onSuccess: invalidateItems,
   })
 
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateItemRequest }) =>
       itemsApi.update(id, data),
     onSuccess: (item) => {
-      invalidateList(item.collectionId)
+      invalidateItems()
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.items.detail(item.id) })
     },
   })
 
   const remove = useMutation({
-    mutationFn: ({ id }: { id: string; collectionId: string }) => itemsApi.delete(id),
-    onSuccess: (_, { collectionId: cId }) => invalidateList(cId),
+    mutationFn: (id: string) => itemsApi.delete(id),
+    onSuccess: invalidateItems,
   })
 
   return { create, update, remove }

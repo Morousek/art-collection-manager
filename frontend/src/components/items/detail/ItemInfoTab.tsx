@@ -27,7 +27,7 @@ export default function ItemInfoTab({ item, attributes }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { getErrorMessage } = useApiError()
-  const { update, remove } = useItemMutations(item.collectionId)
+  const { update, remove } = useItemMutations()
   const [isEditMode, setIsEditMode] = useState(false)
   const [isSuggesting, setIsSuggesting] = useState(false)
 

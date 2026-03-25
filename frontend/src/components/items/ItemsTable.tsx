@@ -26,7 +26,7 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
     e.stopPropagation()
     if (!window.confirm(t('items.delete.confirm', { name: item.name }))) return
     try {
-      await remove.mutateAsync({ id: item.id, collectionId: item.collectionId })
+      await remove.mutateAsync(item.id)
       toast({ description: t('items.delete.successToast'), variant: 'success' })
     } catch (err) {
       toast({ description: getErrorMessage(err, 'items.errors'), variant: 'error' })
