@@ -1,0 +1,145 @@
+stages:
+  - test
+  - build
+  - package
+  - deploy
+
+variables:
+  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:latest
+  NGINX_IMAGE:   $CI_REGISTRY_IMAGE/nginx:latest
+
+# ── Test: Backend ─────────────────────────────────────────────────────────────
+# Runs tests against a real PostgreSQL instance.
+# Flyway is disabled — schema is managed by Hibernate (create-drop) for tests.
+test-backend:
+  stage: test
+  image: gradle:8.12-jdk21
+  services:
+    - name: postgres:17-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: test_db
+    POSTGRES_USER: test_user
+    POSTGRES_PASSWORD: test_pass
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/test_db
+    SPRING_DATASOURCE_USERNAME: test_user
+    SPRING_DATASOURCE_PASSWORD: test_pass
+    SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+    SPRING_FLYWAY_ENABLED: "false"
+    # Dummy S3 values — storage is not exercised in tests.
+    APP_STORAGE_ENDPOINT: http://localhost:9000
+    APP_STORAGE_BUCKET: test
+    APP_STORAGE_ACCESS_KEY: test
+    APP_STORAGE_SECRET_KEY: test
+  script:
+    - cd backend/art-collection-manager
+    - ./gradlew test --no-daemon
+  artifacts:
+    when: always
+    reports:
+      junit: backend/art-collection-manager/build/test-results/test/*.xml
+
+# ── Test: Frontend ────────────────────────────────────────────────────────────
+# TypeScript type-check — catches type errors without running the full build.
+test-frontend:
+  stage: test
+  image: node:22-alpine
+  script:
+    - cd frontend
+    - npm ci
+    - npx tsc -b
+
+# ── Build: Backend ────────────────────────────────────────────────────────────
+# Compiles and packages the Spring Boot fat JAR.
+# -x test — tests already ran in the test stage.
+build-backend:
+  stage: build
+  image: gradle:8.12-jdk21
+  script:
+    - cd backend/art-collection-manager
+    - ./gradlew bootJar -x test --no-daemon
+    - find build/libs -name "*.jar" ! -name "*-plain.jar" -exec cp {} app.jar \;
+  artifacts:
+    paths:
+      - backend/art-collection-manager/app.jar
+    expire_in: 1 hour
+
+# ── Build: Frontend ───────────────────────────────────────────────────────────
+# Produces the static production bundle in frontend/dist/.
+build-frontend:
+  stage: build
+  image: node:22-alpine
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist/
+    expire_in: 1 hour
+
+# ── Package: Backend ──────────────────────────────────────────────────────────
+# Builds the backend Docker image from the pre-built JAR and pushes it to the
+# GitLab Container Registry using buildah.
+package-backend:
+  stage: package
+  image: $CI_REGISTRY/ict/images/buildah:latest
+  variables:
+    BUILDAH_ISOLATION: chroot
+  needs:
+    - job: build-backend
+      artifacts: true
+  before_script:
+    - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - buildah build --tag backend:latest ./backend/art-collection-manager
+    - buildah push --retry 3 backend:latest $BACKEND_IMAGE
+
+# ── Package: Nginx + Frontend ─────────────────────────────────────────────────
+# Assembles a build context from the pre-built dist/ and nginx config, then
+# builds the nginx image and pushes it to the GitLab Container Registry.
+package-nginx:
+  stage: package
+  image: $CI_REGISTRY/ict/images/buildah:latest
+  variables:
+    BUILDAH_ISOLATION: chroot
+  needs:
+    - job: build-frontend
+      artifacts: true
+  before_script:
+    - buildah login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - mkdir -p nginx_ctx
+    - cp frontend/Dockerfile nginx_ctx/Dockerfile
+    - cp -r frontend/dist nginx_ctx/dist
+    - cp -r nginx/conf.d nginx_ctx/conf.d
+    - buildah build --tag nginx:latest nginx_ctx
+    - buildah push --retry 3 nginx:latest $NGINX_IMAGE
+
+# ── Deploy ────────────────────────────────────────────────────────────────────
+# Copies compose file and nginx config to the server, pulls new images and
+# restarts containers. Runs on main and feature/devops branches.
+# Required CI/CD variables: SSH_PRIVATE_KEY, SERVER_HOST.
+deploy:
+  stage: deploy
+  image: $CI_REGISTRY/ict/images/alpine/ci:latest
+  needs:
+    - package-backend
+    - package-nginx
+  before_script:
+    - eval $(ssh-agent -s)
+    - echo "$DEPLOY_SSH_KEY" | base64 -d | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - ssh-keyscan $SERVER_HOST >> ~/.ssh/known_hosts
+  script:
+    - scp docker-compose.yml deploy@$SERVER_HOST:~/app/
+    - scp -r nginx deploy@$SERVER_HOST:~/app/
+    - ssh deploy@$SERVER_HOST "
+        cd ~/app &&
+        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY &&
+        BACKEND_IMAGE=$BACKEND_IMAGE NGINX_IMAGE=$NGINX_IMAGE docker compose pull &&
+        BACKEND_IMAGE=$BACKEND_IMAGE NGINX_IMAGE=$NGINX_IMAGE docker compose up -d --remove-orphans
+      "
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "feature/devops"

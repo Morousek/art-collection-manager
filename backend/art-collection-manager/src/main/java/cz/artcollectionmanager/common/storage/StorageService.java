@@ -102,6 +102,6 @@ public class StorageService {
     }
 
     private String publicUrl(String key) {
-        return props.getPublicUrl() + "/" + props.getBucket() + "/" + key;
+        return props.getPublicUrl() + "/" + key;
     }
 }
