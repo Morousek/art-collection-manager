@@ -19,7 +19,7 @@
 set -e
 
 DOMAIN="artcollection.marianbohm.dev"
-EMAIL="marian@marianbohm.dev"
+EMAIL="bohm.marian71@gmail.com"
 LIVE_DIR="./certbot/conf/live/$DOMAIN"
 
 # ── Sanity check ──────────────────────────────────────────────────────────────
@@ -57,7 +57,7 @@ sleep 3
 # ── 3. Obtain the real certificate ───────────────────────────────────────────
 
 echo "### Requesting certificate from Let's Encrypt ..."
-docker compose run --rm certbot certonly \
+docker compose run --rm --entrypoint certbot certbot certonly \
   --webroot \
   --webroot-path /var/www/certbot \
   --email "$EMAIL" \
