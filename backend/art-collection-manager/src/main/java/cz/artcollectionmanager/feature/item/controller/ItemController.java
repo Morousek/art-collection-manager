@@ -1,5 +1,6 @@
 package cz.artcollectionmanager.feature.item.controller;
 
+import cz.artcollectionmanager.common.dto.PageResponse;
 import cz.artcollectionmanager.feature.item.dto.*;
 import cz.artcollectionmanager.feature.item.service.ItemService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,10 +10,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -28,17 +31,26 @@ public class ItemController {
 
     // ── Items ─────────────────────────────────────────────────────────────────
 
+    @Operation(summary = "List all items across all collections for the current organization.")
+    @ApiResponse(responseCode = "200", description = "Items returned.")
+    @GetMapping("/items")
+    public PageResponse<ItemListItemResponse> getAll(
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return itemService.getAll(pageable);
+    }
+
     @Operation(summary = "List items in a collection.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Items returned."),
             @ApiResponse(responseCode = "404", description = "Collection not found.")
     })
     @GetMapping("/collections/{collectionId}/items")
-    public List<ItemListItemResponse> getAll(
+    public PageResponse<ItemListItemResponse> getByCollection(
             @Parameter(description = "Collection ID.") @PathVariable UUID collectionId,
             @Parameter(description = "When true, returns items from all descendant subcollections as well.")
-            @RequestParam(defaultValue = "false") boolean recursive) {
-        return itemService.getAll(collectionId, recursive);
+            @RequestParam(defaultValue = "false") boolean recursive,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return itemService.getByCollection(collectionId, recursive, pageable);
     }
 
     @Operation(summary = "Get an item by ID.")

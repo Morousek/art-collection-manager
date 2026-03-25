@@ -9,8 +9,13 @@ import cz.artcollectionmanager.feature.item.dto.*;
 import cz.artcollectionmanager.feature.item.exception.InventoryNumberConflictException;
 import cz.artcollectionmanager.feature.item.exception.ItemNotFoundException;
 import cz.artcollectionmanager.feature.item.model.Item;
+import cz.artcollectionmanager.common.dto.PageResponse;
+import cz.artcollectionmanager.feature.item.repository.ItemPhotoRepository;
 import cz.artcollectionmanager.feature.item.repository.ItemRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,19 +34,32 @@ public class ItemService {
     private final ItemRepository itemRepository;
     private final CollectionRepository collectionRepository;
     private final CollectionAttributeRepository attributeRepository;
+    private final ItemPhotoRepository photoRepository;
 
     // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public List<ItemListItemResponse> getAll(UUID collectionId, boolean recursive) {
+    public PageResponse<ItemListItemResponse> getAll(Pageable pageable) {
+        UUID orgId = TenantContext.get();
+        Page<Item> page = itemRepository.findByOrganizationId(orgId, pageable);
+        Map<UUID, ItemListItemResponse.MainPhotoSummary> mainPhotos = loadMainPhotos(page.getContent());
+        return PageResponse.of(page.map(item -> toListResponse(item, mainPhotos)));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<ItemListItemResponse> getByCollection(UUID collectionId, boolean recursive, Pageable pageable) {
         Collection collection = findCollection(collectionId);
         UUID orgId = TenantContext.get();
 
-        List<Item> items = recursive
-                ? itemRepository.findByCollectionIdRecursive(collection.getId(), orgId)
-                : itemRepository.findByCollectionIdAndOrganizationId(collection.getId(), orgId);
+        // Native CTE query does not support Pageable sort (Spring appends Java field names, not SQL columns).
+        // ORDER BY is hardcoded in the query itself, so we strip sort from Pageable here.
+        Page<Item> page = recursive
+                ? itemRepository.findByCollectionIdRecursive(collection.getId(), orgId,
+                        PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()))
+                : itemRepository.findByCollectionIdAndOrganizationId(collection.getId(), orgId, pageable);
 
-        return items.stream().map(this::toListResponse).toList();
+        Map<UUID, ItemListItemResponse.MainPhotoSummary> mainPhotos = loadMainPhotos(page.getContent());
+        return PageResponse.of(page.map(item -> toListResponse(item, mainPhotos)));
     }
 
     @Transactional(readOnly = true)
@@ -172,12 +190,25 @@ public class ItemService {
         );
     }
 
-    private ItemListItemResponse toListResponse(Item item) {
+    private Map<UUID, ItemListItemResponse.MainPhotoSummary> loadMainPhotos(List<Item> items) {
+        if (items.isEmpty()) return Map.of();
+        List<UUID> itemIds = items.stream().map(Item::getId).toList();
+        return photoRepository.findMainPhotosByItemIds(itemIds).stream()
+                .collect(Collectors.toMap(
+                        p -> p.getItemId(),
+                        p -> new ItemListItemResponse.MainPhotoSummary(p.getId(), p.getVariants())
+                ));
+    }
+
+    private ItemListItemResponse toListResponse(Item item, Map<UUID, ItemListItemResponse.MainPhotoSummary> mainPhotos) {
         return new ItemListItemResponse(
                 item.getId(),
                 item.getName(),
                 item.getInventoryNumber(),
-                item.getCreatedAt()
+                item.getCreatedAt(),
+                item.getCollection().getId(),
+                item.getCollection().getName(),
+                mainPhotos.get(item.getId())
         );
     }
 }
