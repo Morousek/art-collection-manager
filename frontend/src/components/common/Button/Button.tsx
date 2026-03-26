@@ -31,6 +31,13 @@ const variantStyles = {
     'active:bg-slate-200',
     'disabled:text-slate-500',
   ].join(' '),
+
+  destructive: [
+    'bg-red-500 text-white',
+    'hover:bg-red-600',
+    'active:bg-red-700',
+    'disabled:bg-red-300 disabled:text-white',
+  ].join(' '),
 }
 
 const sizeStyles: Record<string, string> = {

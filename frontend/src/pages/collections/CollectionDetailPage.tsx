@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
+import { useTabParam } from '../../hooks/useTabParam'
 import { useTranslation } from 'react-i18next'
 import { Plus, Layers, FolderOpen } from 'lucide-react'
 import { Tabs } from 'radix-ui'
@@ -42,7 +43,7 @@ export default function CollectionDetailPage() {
   const navigate = useNavigate()
   const [collectionDialogOpen, setCollectionDialogOpen] = useState(false)
   const [itemDialogOpen, setItemDialogOpen] = useState(false)
-  const [tab, setTab] = useState<Tab>('subcollections')
+  const [tab, setTab] = useTabParam<Tab>('subcollections')
   const [itemsPage, setItemsPage] = useState(0)
 
   const { collection, isLoading } = useCollection(id)

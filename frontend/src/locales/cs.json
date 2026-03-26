@@ -324,12 +324,58 @@
       "name":       { "required": "Název je povinný." }
     }
   },
+  "groups": {
+    "new": "Nová skupina",
+    "emptyTitle": "Žádné skupiny",
+    "emptySubtitle": "Vytvořte skupinu a organizujte předměty napříč sbírkami.",
+    "stats": {
+      "items": "předmětů"
+    },
+    "fields": {
+      "name": "Název",
+      "namePlaceholder": "např. Výstava březen 2025",
+      "description": "Popis",
+      "descriptionPlaceholder": "Volitelný popis skupiny"
+    },
+    "create": {
+      "title": "Nová skupina",
+      "submit": "Vytvořit",
+      "submitting": "Vytváření...",
+      "successToast": "Skupina byla vytvořena."
+    },
+    "delete": {
+      "button": "Smazat skupinu",
+      "confirm": "Opravdu chcete smazat skupinu \"{{name}}\"?",
+      "successToast": "Skupina byla smazána."
+    },
+    "addItem": {
+      "button": "Přidat předmět",
+      "title": "Přidat předmět do skupiny",
+      "searchPlaceholder": "Hledat podle názvu nebo inventárního čísla...",
+      "noResults": "Žádné předměty nenalezeny.",
+      "add": "Přidat",
+      "successToast": "Předmět \"{{name}}\" byl přidán do skupiny."
+    },
+    "removeItem": {
+      "confirm": "Opravdu chcete odebrat předmět \"{{name}}\" ze skupiny?",
+      "successToast": "Předmět \"{{name}}\" byl odebrán ze skupiny."
+    },
+    "validation": {
+      "name": { "required": "Název je povinný.", "maxLength": "Název může mít nejvýše 255 znaků." }
+    },
+    "errors": {
+      "GROUP_NOT_FOUND": "Skupina nebyla nalezena.",
+      "ITEM_ALREADY_IN_GROUP": "Předmět je již v této skupině.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    }
+  },
   "pagination": {
     "prev":  "Předchozí",
     "next":  "Další",
     "total": "{{count}} předmětů"
   },
   "common": {
+    "close":            "Zavřít",
     "cancel":           "Zrušit",
     "confirm":          "Potvrdit",
     "edit":             "Upravit",

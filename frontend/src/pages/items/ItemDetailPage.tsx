@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { useParams } from 'react-router'
+import { useTabParam } from '../../hooks/useTabParam'
 import { useTranslation } from 'react-i18next'
 import { Camera, FileText, Info } from 'lucide-react'
 import { Tabs } from 'radix-ui'
@@ -20,7 +20,7 @@ const triggerClass =
 export default function ItemDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { t } = useTranslation()
-  const [tab, setTab] = useState<Tab>('info')
+  const [tab, setTab] = useTabParam<Tab>('info')
 
   const { item, isLoading } = useItem(id)
   const { collection } = useCollection(item?.collectionId)
