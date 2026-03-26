@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { groupsApi } from '../../api/groups.api'
-import { QUERY_KEYS } from '../../constants/queryKeys'
 import type { CreateGroupRequest, UpdateGroupRequest } from '../../types/groups'
 
 export function useGroupMutations() {
