@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Lock, Pencil, Plus, Settings2, Trash2 } from 'lucide-react'
 import { Button } from '../../common/Button'
+import { AlertDialog } from '../../common/AlertDialog/AlertDialog'
 import CreateAttributeDialog from './CreateAttributeDialog'
 import EditAttributeDialog from './EditAttributeDialog'
 import { useAttributes } from '../../../hooks/collections/useAttributes'
@@ -23,15 +24,17 @@ export default function CollectionAttributesList({ collectionId }: Props) {
 
   const [createOpen, setCreateOpen] = useState(false)
   const [editTarget, setEditTarget] = useState<CollectionAttribute | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<CollectionAttribute | null>(null)
 
   const systemAttrs = attributes.filter((a) => a.system)
   const customAttrs = attributes.filter((a) => !a.system)
 
-  async function handleDelete(attr: CollectionAttribute) {
-    if (!window.confirm(t('attributes.delete.confirm'))) return
+  async function handleDelete() {
+    if (!deleteTarget) return
     try {
-      await remove.mutateAsync(attr.id)
+      await remove.mutateAsync(deleteTarget.id)
       toast({ description: t('attributes.delete.successToast'), variant: 'success' })
+      setDeleteTarget(null)
     } catch (err) {
       toast({ description: getErrorMessage(err, 'attributes.errors'), variant: 'error' })
     }
@@ -61,7 +64,7 @@ export default function CollectionAttributesList({ collectionId }: Props) {
                 attr={attr}
                 name={t(`attributes.system.${attr.key}`, { defaultValue: attr.name })}
                 onEdit={() => setEditTarget(attr)}
-                onDelete={() => handleDelete(attr)}
+                onDelete={() => setDeleteTarget(attr)}
               />
             ))}
           </div>
@@ -92,7 +95,7 @@ export default function CollectionAttributesList({ collectionId }: Props) {
                 attr={attr}
                 name={attr.name}
                 onEdit={() => setEditTarget(attr)}
-                onDelete={() => handleDelete(attr)}
+                onDelete={() => setDeleteTarget(attr)}
               />
             ))}
           </div>
@@ -113,6 +116,15 @@ export default function CollectionAttributesList({ collectionId }: Props) {
           attribute={editTarget}
         />
       )}
+
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
+        title={t('attributes.delete.confirm')}
+        onConfirm={handleDelete}
+        isConfirming={remove.isPending}
+        variant="destructive"
+      />
     </div>
   )
 }

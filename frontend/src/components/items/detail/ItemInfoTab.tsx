@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AlertDialog } from '../../common/AlertDialog/AlertDialog'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +31,7 @@ export default function ItemInfoTab({ item, attributes }: Props) {
   const { update, remove } = useItemMutations()
   const [isEditMode, setIsEditMode] = useState(false)
   const [isSuggesting, setIsSuggesting] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   const schema = useMemo(() => editItemSchema(t), [t])
   const {
@@ -93,7 +95,6 @@ export default function ItemInfoTab({ item, attributes }: Props) {
   }
 
   async function handleDelete() {
-    if (!window.confirm(t('items.delete.confirm', { name: item.name }))) return
     try {
       await remove.mutateAsync(item.id)
       toast({ description: t('items.delete.successToast'), variant: 'success' })
@@ -129,7 +130,7 @@ export default function ItemInfoTab({ item, attributes }: Props) {
               variant="outline"
               size="sm"
               leftIcon={<Trash2 size={13} />}
-              onClick={handleDelete}
+              onClick={() => setDeleteOpen(true)}
               className="text-red-500 hover:text-red-700 border-red-200 hover:border-red-300 hover:bg-red-50"
             >
               {t('common.delete')}
@@ -196,6 +197,15 @@ export default function ItemInfoTab({ item, attributes }: Props) {
           <p className="text-sm text-slate-400">{t('items.info.noAttributes')}</p>
         )}
       </div>
+
+      <AlertDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={t('items.delete.confirm', { name: item.name })}
+        onConfirm={handleDelete}
+        isConfirming={remove.isPending}
+        variant="destructive"
+      />
     </>
   )
 }

@@ -118,7 +118,7 @@ package-nginx:
 
 # ── Deploy ────────────────────────────────────────────────────────────────────
 # Copies compose file and nginx config to the server, pulls new images and
-# restarts containers. Runs on main and feature/devops branches.
+# restarts containers. Runs on main and develop branches.
 # Required CI/CD variables: SSH_PRIVATE_KEY, SERVER_HOST.
 deploy:
   stage: deploy
@@ -143,4 +143,3 @@ deploy:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_COMMIT_BRANCH == "develop"
-    - if: $CI_COMMIT_BRANCH == "feature/devops"

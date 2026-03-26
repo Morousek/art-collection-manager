@@ -39,20 +39,14 @@ export function AlertDialog({
               </Button>
             </RadixAlertDialog.Cancel>
 
-            <RadixAlertDialog.Action asChild>
-              <Button
-                size="full"
-                isLoading={isConfirming}
-                onClick={onConfirm}
-                className={
-                  variant === 'destructive'
-                    ? 'bg-red-500 text-white hover:bg-red-600 active:bg-red-700'
-                    : undefined
-                }
-              >
-                {confirmLabel ?? t('common.confirm')}
-              </Button>
-            </RadixAlertDialog.Action>
+            <Button
+              size="full"
+              variant={variant === 'destructive' ? 'destructive' : 'primary'}
+              isLoading={isConfirming}
+              onClick={onConfirm}
+            >
+              {confirmLabel ?? t('common.confirm')}
+            </Button>
           </div>
         </RadixAlertDialog.Content>
       </RadixAlertDialog.Portal>

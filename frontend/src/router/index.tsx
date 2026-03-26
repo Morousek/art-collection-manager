@@ -16,6 +16,7 @@ import ItemsPage from '../pages/items/ItemsPage'
 import ItemDetailPage from '../pages/items/ItemDetailPage'
 import AuthorsPage from '../pages/authors/AuthorsPage'
 import GroupsPage from '../pages/groups/GroupsPage'
+import GroupDetailPage from '../pages/groups/GroupDetailPage'
 import DocumentsPage from '../pages/documents/DocumentsPage'
 import LoansPage from '../pages/loans/LoansPage'
 import SettingsPage from '../pages/settings/SettingsPage'
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
           { path: '/items/:id',     element: <ItemDetailPage /> },
           { path: '/authors',       element: <AuthorsPage /> },
           { path: '/groups',        element: <GroupsPage /> },
+          { path: '/groups/:id',    element: <GroupDetailPage /> },
           { path: '/documents',     element: <DocumentsPage /> },
           { path: '/loans',         element: <LoansPage /> },
           { path: '/settings',      element: <SettingsPage /> },

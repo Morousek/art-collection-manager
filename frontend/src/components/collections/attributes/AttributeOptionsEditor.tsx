@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus, Trash2 } from 'lucide-react'
 import { Input } from '../../common/Input'
+import { Button } from '../../common/Button'
 
 interface AttributeOption {
   label: string
@@ -64,14 +65,15 @@ export default function AttributeOptionsEditor({ fields, onAppend, onRemove }: P
           placeholder={t('attributes.fields.optionPlaceholder')}
           className="flex-1"
         />
-        <button
+        <Button
           type="button"
+          size="sm"
+          variant="outline"
+          leftIcon={<Plus size={14} />}
           onClick={addOption}
-          className="flex items-center gap-1 px-3 h-9 text-sm text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
         >
-          <Plus size={14} />
           {t('attributes.fields.addOption')}
-        </button>
+        </Button>
       </div>
     </div>
   )

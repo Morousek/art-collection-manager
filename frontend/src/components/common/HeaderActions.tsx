@@ -8,5 +8,8 @@ import type { ReactNode } from 'react'
 export function HeaderActions({ children }: { children: ReactNode }) {
   const target = document.getElementById('page-header-actions')
   if (!target) return null
-  return createPortal(children, target)
+  return createPortal(
+    <div className="flex items-center gap-2">{children}</div>,
+    target
+  )
 }
