@@ -1,6 +1,8 @@
 package cz.artcollectionmanager.feature.item.controller;
 
 import cz.artcollectionmanager.common.dto.PageResponse;
+import cz.artcollectionmanager.feature.group.dto.GroupSummaryResponse;
+import cz.artcollectionmanager.feature.group.service.GroupService;
 import cz.artcollectionmanager.feature.item.dto.*;
 import cz.artcollectionmanager.feature.item.service.ItemService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,6 +18,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -28,6 +31,7 @@ import java.util.UUID;
 public class ItemController {
 
     private final ItemService itemService;
+    private final GroupService groupService;
 
     // ── Items ─────────────────────────────────────────────────────────────────
 
@@ -126,5 +130,18 @@ public class ItemController {
             @Parameter(description = "Item ID.") @PathVariable UUID id,
             @Valid @RequestBody TransferItemRequest request) {
         return itemService.transfer(id, request);
+    }
+
+    // ── Groups ────────────────────────────────────────────────────────────────
+
+    @Operation(summary = "List groups this item belongs to.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Groups returned."),
+            @ApiResponse(responseCode = "404", description = "Item not found.")
+    })
+    @GetMapping("/items/{id}/groups")
+    public List<GroupSummaryResponse> getGroups(
+            @Parameter(description = "Item ID.") @PathVariable UUID id) {
+        return groupService.getGroupsForItem(id);
     }
 }
