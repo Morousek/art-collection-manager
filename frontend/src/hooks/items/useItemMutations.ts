@@ -27,7 +27,10 @@ export function useItemMutations() {
 
   const remove = useMutation({
     mutationFn: (id: string) => itemsApi.delete(id),
-    onSuccess: invalidateItems,
+    onSuccess: () => {
+      invalidateItems()
+      queryClient.invalidateQueries({ queryKey: ['groups'] })
+    },
   })
 
   return { create, update, remove }

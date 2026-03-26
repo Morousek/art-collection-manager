@@ -1,10 +1,18 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Camera, Trash2 } from 'lucide-react'
 import { useItemMutations } from '../../hooks/items/useItemMutations'
 import { useApiError } from '../../hooks/useApiError'
 import { toast } from '../../hooks/useToast'
+import { AlertDialog } from '../common/AlertDialog/AlertDialog'
 import type { ItemListResponse } from '../../types/items'
+
+interface RemoveConfig {
+  onRemove: (item: ItemListResponse) => Promise<void>
+  confirmTitle: (item: ItemListResponse) => string
+  successToast: (item: ItemListResponse) => string
+}
 
 interface Props {
   items: ItemListResponse[]
@@ -14,22 +22,39 @@ interface Props {
    */
   showCollection?: boolean
   isLoading?: boolean
+  /** When provided, replaces the default delete-item action (e.g. remove from group). */
+  removeConfig?: RemoveConfig
 }
 
-export default function ItemsTable({ items, showCollection = false, isLoading = false }: Props) {
+export default function ItemsTable({ items, showCollection = false, isLoading = false, removeConfig }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { getErrorMessage } = useApiError()
   const { remove } = useItemMutations()
+  const [confirmItem, setConfirmItem] = useState<ItemListResponse | null>(null)
+  const [isRemoving, setIsRemoving] = useState(false)
 
-  async function handleDelete(item: ItemListResponse, e: React.MouseEvent) {
+  function openConfirm(item: ItemListResponse, e: React.MouseEvent) {
     e.stopPropagation()
-    if (!window.confirm(t('items.delete.confirm', { name: item.name }))) return
+    setConfirmItem(item)
+  }
+
+  async function handleConfirm() {
+    if (!confirmItem) return
+    setIsRemoving(true)
     try {
-      await remove.mutateAsync(item.id)
-      toast({ description: t('items.delete.successToast'), variant: 'success' })
+      if (removeConfig) {
+        await removeConfig.onRemove(confirmItem)
+        toast({ description: removeConfig.successToast(confirmItem), variant: 'success' })
+      } else {
+        await remove.mutateAsync(confirmItem.id)
+        toast({ description: t('items.delete.successToast'), variant: 'success' })
+      }
+      setConfirmItem(null)
     } catch (err) {
       toast({ description: getErrorMessage(err, 'items.errors'), variant: 'error' })
+    } finally {
+      setIsRemoving(false)
     }
   }
 
@@ -148,10 +173,10 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
                   {new Date(item.createdAt).toLocaleDateString('cs-CZ')}
                 </td>
 
-                {/* Smazat */}
+                {/* Action */}
                 <td className="px-3 py-3">
                   <button
-                    onClick={(e) => handleDelete(item, e)}
+                    onClick={(e) => openConfirm(item, e)}
                     className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-500 cursor-pointer rounded transition-opacity"
                   >
                     <Trash2 size={14} />
@@ -162,6 +187,21 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
           )}
         </tbody>
       </table>
+
+      <AlertDialog
+        open={!!confirmItem}
+        onOpenChange={(open) => { if (!open) setConfirmItem(null) }}
+        title={
+          confirmItem
+            ? removeConfig
+              ? removeConfig.confirmTitle(confirmItem)
+              : t('items.delete.confirm', { name: confirmItem.name })
+            : ''
+        }
+        onConfirm={handleConfirm}
+        isConfirming={isRemoving}
+        variant="destructive"
+      />
     </div>
   )
 }
