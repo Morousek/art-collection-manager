@@ -15,7 +15,6 @@ import cz.artcollectionmanager.feature.item.exception.ItemNotFoundException;
 import cz.artcollectionmanager.feature.item.model.Item;
 import cz.artcollectionmanager.feature.item.repository.ItemPhotoRepository;
 import cz.artcollectionmanager.feature.item.repository.ItemRepository;
-import cz.artcollectionmanager.feature.item.service.ItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -149,7 +148,7 @@ public class GroupService {
         List<UUID> itemIds = items.stream().map(Item::getId).toList();
         return photoRepository.findMainPhotosByItemIds(itemIds).stream()
                 .collect(Collectors.toMap(
-                        p -> p.getItemId(),
+                        p -> p.getItem().getId(),
                         p -> new ItemListItemResponse.MainPhotoSummary(p.getId(), p.getVariants())
                 ));
     }
