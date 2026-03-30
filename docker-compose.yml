@@ -14,7 +14,13 @@ services:
     image: ${BACKEND_IMAGE}
     restart: unless-stopped
     env_file: .env
-    # No ports exposed — backend is reachable only from nginx via the internal
+    # No ports exposed — backend is reachable only from nginx via the internal network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     depends_on:
       - postgres
 

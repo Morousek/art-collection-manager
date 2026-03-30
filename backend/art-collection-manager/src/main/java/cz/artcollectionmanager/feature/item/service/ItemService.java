@@ -195,7 +195,7 @@ public class ItemService {
         List<UUID> itemIds = items.stream().map(Item::getId).toList();
         return photoRepository.findMainPhotosByItemIds(itemIds).stream()
                 .collect(Collectors.toMap(
-                        p -> p.getItemId(),
+                        p -> p.getItem().getId(),
                         p -> new ItemListItemResponse.MainPhotoSummary(p.getId(), p.getVariants())
                 ));
     }

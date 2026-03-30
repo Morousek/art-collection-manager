@@ -1,6 +1,6 @@
 package cz.artcollectionmanager.feature.group.dto;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 public record GroupResponse(
@@ -8,6 +8,6 @@ public record GroupResponse(
         String name,
         String description,
         long itemCount,
-        LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        Instant createdAt,
+        Instant updatedAt
 ) {}

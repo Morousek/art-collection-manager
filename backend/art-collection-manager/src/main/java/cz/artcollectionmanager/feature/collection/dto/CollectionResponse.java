@@ -3,7 +3,7 @@ package cz.artcollectionmanager.feature.collection.dto;
 import cz.artcollectionmanager.feature.collection.model.CollectionType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 @Schema(description = "Represents a collection with aggregated counts.")
@@ -36,8 +36,8 @@ public record CollectionResponse(
         long itemCount,
 
         @Schema(description = "Timestamp when the collection was created.")
-        LocalDateTime createdAt,
+        Instant createdAt,
 
         @Schema(description = "Timestamp of the last update.")
-        LocalDateTime updatedAt
+        Instant updatedAt
 ) {}
