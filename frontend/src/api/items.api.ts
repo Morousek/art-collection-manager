@@ -1,12 +1,17 @@
 import { client } from './client'
-import type { CreateItemRequest, ItemListResponse, ItemResponse, UpdateItemRequest } from '../types/items'
+import type { CreateItemRequest, ItemListResponse, ItemResponse, ItemSuggestResponse, UpdateItemRequest } from '../types/items'
 import type { PageResponse } from '../types/pagination'
 
 export const itemsApi = {
-  getAll: (params: { page?: number; size?: number } = {}): Promise<PageResponse<ItemListResponse>> =>
+  getAll: (params: { query?: string; page?: number; size?: number } = {}): Promise<PageResponse<ItemListResponse>> =>
     client
-      .get<PageResponse<ItemListResponse>>('/items', { params: { page: params.page ?? 0, size: params.size ?? 20 } })
+      .get<PageResponse<ItemListResponse>>('/items', {
+        params: { query: params.query || undefined, page: params.page ?? 0, size: params.size ?? 20 },
+      })
       .then((r) => r.data),
+
+  suggest: (query: string): Promise<ItemSuggestResponse[]> =>
+    client.get<ItemSuggestResponse[]>('/items/suggest', { params: { query } }).then((r) => r.data),
 
   getByCollection: (
     collectionId: string,

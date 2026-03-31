@@ -4,11 +4,12 @@ import { Dialog } from 'radix-ui'
 import { X, Search } from 'lucide-react'
 import { Button } from '../common/Button'
 import { Input } from '../common/Input'
-import { useAllItems } from '../../hooks/items/useItems'
+import { useItemSuggest } from '../../hooks/items/useItems'
 import { useGroupMutations } from '../../hooks/groups/useGroupMutations'
 import { useApiError } from '../../hooks/useApiError'
 import { toast } from '../../hooks/useToast'
-import type { ItemListResponse } from '../../types/items'
+import { useDebounce } from '../../hooks/useDebounce'
+import type { ItemSuggestResponse } from '../../types/items'
 
 interface Props {
   groupId: string
@@ -24,16 +25,11 @@ export default function AddItemToGroupDialog({ groupId, open, onOpenChange }: Pr
   const [addingId, setAddingId] = useState<string | null>(null)
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set())
 
-  // TODO: nahradit backend search endpointem až bude vyhledávání implementováno
-  const { data } = useAllItems({ size: 100 })
-  const items = (data?.content ?? []).filter(
-    (item) =>
-      !addedIds.has(item.id) &&
-      (item.name.toLowerCase().includes(search.toLowerCase()) ||
-        (item.inventoryNumber ?? '').toLowerCase().includes(search.toLowerCase())),
-  )
+  const debouncedSearch = useDebounce(search.trim(), 300)
+  const { data: suggestions = [] } = useItemSuggest(debouncedSearch)
+  const items = suggestions.filter((item) => !addedIds.has(item.id))
 
-  async function handleAdd(item: ItemListResponse) {
+  async function handleAdd(item: ItemSuggestResponse) {
     setAddingId(item.id)
     try {
       await addItem.mutateAsync({ groupId, itemId: item.id })

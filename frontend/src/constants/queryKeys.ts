@@ -6,7 +6,8 @@ export const QUERY_KEYS = {
     attributes: (id: string) => ['collections', id, 'attributes'] as const,
   },
   items: {
-    all: (page: number, size: number) => ['items', { page, size }] as const,
+    all: (page: number, size: number, query?: string) => ['items', { page, size, query }] as const,
+    suggest: (query: string) => ['items', 'suggest', query] as const,
     byCollection: (collectionId: string) => ['items', 'collection', collectionId] as const,
     detail: (id: string) => ['items', id] as const,
     photos: (id: string) => ['items', id, 'photos'] as const,

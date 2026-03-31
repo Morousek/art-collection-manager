@@ -154,4 +154,56 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
      * Counts items directly in the given collection (non-recursive).
      */
     long countByCollectionId(UUID collectionId);
+
+    /**
+     * Returns up to 5 items matching the query, ordered by similarity score.
+     * Used for the global search suggest dropdown.
+     */
+    @Query(value = """
+            SELECT i.* FROM item i
+            WHERE i.organization_id = :orgId
+              AND (
+                f_unaccent(lower(i.name)) % f_unaccent(lower(:query))
+                OR f_unaccent(lower(i.name)) ILIKE '%' || f_unaccent(lower(:query)) || '%'
+                OR f_unaccent(lower(i.inventory_number)) ILIKE '%' || f_unaccent(lower(:query)) || '%'
+              )
+            ORDER BY similarity(f_unaccent(lower(i.name)), f_unaccent(lower(:query))) DESC
+            LIMIT 5
+            """, nativeQuery = true)
+    List<Item> suggest(@Param("orgId") UUID orgId, @Param("query") String query);
+
+    /**
+     * Paginated search by name or inventory number.
+     * When query is null, returns all items ordered by creation date.
+     * When query is provided, results are ordered by similarity score descending.
+     */
+    @Query(
+            value = """
+                    SELECT i.* FROM item i
+                    WHERE i.organization_id = :orgId
+                      AND (
+                        :query IS NULL
+                        OR f_unaccent(lower(i.name)) % f_unaccent(lower(:query))
+                        OR f_unaccent(lower(i.name)) ILIKE '%' || f_unaccent(lower(:query)) || '%'
+                        OR f_unaccent(lower(i.inventory_number)) ILIKE '%' || f_unaccent(lower(:query)) || '%'
+                      )
+                    ORDER BY
+                      CASE WHEN :query IS NOT NULL
+                           THEN similarity(f_unaccent(lower(i.name)), f_unaccent(lower(:query)))
+                      END DESC NULLS LAST,
+                      i.created_at DESC
+                    """,
+            countQuery = """
+                    SELECT COUNT(i.id) FROM item i
+                    WHERE i.organization_id = :orgId
+                      AND (
+                        :query IS NULL
+                        OR f_unaccent(lower(i.name)) % f_unaccent(lower(:query))
+                        OR f_unaccent(lower(i.name)) ILIKE '%' || f_unaccent(lower(:query)) || '%'
+                        OR f_unaccent(lower(i.inventory_number)) ILIKE '%' || f_unaccent(lower(:query)) || '%'
+                      )
+                    """,
+            nativeQuery = true
+    )
+    Page<Item> search(@Param("orgId") UUID orgId, @Param("query") String query, Pageable pageable);
 }
