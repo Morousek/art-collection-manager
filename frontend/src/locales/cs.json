@@ -246,6 +246,7 @@
   "items": {
     "tab":   "Předměty",
     "add":   "Přidat předmět",
+    "searchPlaceholder": "Hledat podle názvu nebo inv. čísla...",
     "empty": "Žádné předměty v této sbírce.",
     "globalEmptyTitle":    "Vyberte sbírku",
     "globalEmptySubtitle": "Přejděte do konkrétní sbírky a přidávejte předměty tam.",

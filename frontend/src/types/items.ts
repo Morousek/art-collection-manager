@@ -23,6 +23,14 @@ export interface ItemResponse {
   updatedAt: string
 }
 
+export interface ItemSuggestResponse {
+  id: string
+  name: string
+  inventoryNumber: string | null
+  collectionName: string
+  thumbnailUrl: string | null
+}
+
 export interface CreateItemRequest {
   name: string
   inventoryNumber?: string | null

@@ -15,11 +15,19 @@ export function useItems(
   return { ...query, data: query.data }
 }
 
-export function useAllItems(options: { page?: number; size?: number } = {}) {
-  const { page = 0, size = 20 } = options
-  const query = useQuery({
-    queryKey: QUERY_KEYS.items.all(page, size),
-    queryFn: () => itemsApi.getAll({ page, size }),
+export function useAllItems(options: { query?: string; page?: number; size?: number } = {}) {
+  const { query: searchQuery, page = 0, size = 20 } = options
+  const result = useQuery({
+    queryKey: QUERY_KEYS.items.all(page, size, searchQuery),
+    queryFn: () => itemsApi.getAll({ query: searchQuery, page, size }),
   })
-  return { ...query, data: query.data }
+  return { ...result, data: result.data }
+}
+
+export function useItemSuggest(query: string) {
+  return useQuery({
+    queryKey: QUERY_KEYS.items.suggest(query),
+    queryFn: () => itemsApi.suggest(query),
+    enabled: query.length >= 2,
+  })
 }

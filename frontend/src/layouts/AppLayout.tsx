@@ -12,7 +12,6 @@ import {
   Settings,
   User,
   LogOut,
-  Search,
   ChevronRight,
 } from 'lucide-react'
 import { authApi } from '../api/auth.api'
@@ -22,6 +21,7 @@ import { useMe } from '../hooks/useMe'
 import { usePageHeaderState } from '../contexts/pageHeaderContext'
 import { PageHeaderProvider } from '../contexts/PageHeaderContext.tsx'
 import CollectionsSidebarTree from '../components/collections/CollectionsSidebarTree'
+import GlobalSearch from '../components/common/GlobalSearch'
 
 const NAV_ITEMS = [
   { to: '/dashboard',   labelKey: 'nav.dashboard',   icon: LayoutDashboard },
@@ -148,10 +148,7 @@ function AppLayoutInner() {
 
           <div className="flex items-center gap-3 shrink-0">
             <div id="page-header-actions" className="flex items-center" />
-            <div className="flex items-center gap-2 px-2 py-1.5 border border-slate-200 rounded-lg w-[150px]">
-              <Search size={14} className="text-slate-300 shrink-0" />
-              <span className="text-xs text-slate-300">{t('nav.searchPlaceholder')}</span>
-            </div>
+            <GlobalSearch />
           </div>
         </header>
 
