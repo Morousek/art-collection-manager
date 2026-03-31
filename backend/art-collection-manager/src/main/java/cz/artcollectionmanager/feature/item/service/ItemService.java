@@ -39,11 +39,23 @@ public class ItemService {
     // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public PageResponse<ItemListItemResponse> getAll(Pageable pageable) {
+    public PageResponse<ItemListItemResponse> getAll(ItemSearchParams params, Pageable pageable) {
         UUID orgId = TenantContext.get();
-        Page<Item> page = itemRepository.findByOrganizationId(orgId, pageable);
+        String query = params.normalizedQuery();
+        Page<Item> page = params.hasQuery()
+                ? itemRepository.search(orgId, query, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()))
+                : itemRepository.findByOrganizationId(orgId, pageable);
         Map<UUID, ItemListItemResponse.MainPhotoSummary> mainPhotos = loadMainPhotos(page.getContent());
         return PageResponse.of(page.map(item -> toListResponse(item, mainPhotos)));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ItemSuggestResponse> suggest(String query) {
+        if (query == null || query.isBlank()) return List.of();
+        UUID orgId = TenantContext.get();
+        List<Item> items = itemRepository.suggest(orgId, query.strip());
+        Map<UUID, ItemListItemResponse.MainPhotoSummary> photos = loadMainPhotos(items);
+        return items.stream().map(item -> toSuggestResponse(item, photos)).toList();
     }
 
     @Transactional(readOnly = true)
@@ -209,6 +221,18 @@ public class ItemService {
                 item.getCollection().getId(),
                 item.getCollection().getName(),
                 mainPhotos.get(item.getId())
+        );
+    }
+
+    private ItemSuggestResponse toSuggestResponse(Item item, Map<UUID, ItemListItemResponse.MainPhotoSummary> photos) {
+        ItemListItemResponse.MainPhotoSummary photo = photos.get(item.getId());
+        String thumbnailUrl = photo != null ? photo.variants().get("thumb") : null;
+        return new ItemSuggestResponse(
+                item.getId(),
+                item.getName(),
+                item.getInventoryNumber(),
+                item.getCollection().getName(),
+                thumbnailUrl
         );
     }
 }

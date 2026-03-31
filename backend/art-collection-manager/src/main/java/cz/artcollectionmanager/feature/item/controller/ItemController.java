@@ -39,8 +39,17 @@ public class ItemController {
     @ApiResponse(responseCode = "200", description = "Items returned.")
     @GetMapping("/items")
     public PageResponse<ItemListItemResponse> getAll(
+            @Parameter(description = "Search query (name or inventory number).") @RequestParam(required = false) String query,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        return itemService.getAll(pageable);
+        return itemService.getAll(new ItemSearchParams(query, null), pageable);
+    }
+
+    @Operation(summary = "Suggest items matching a search query (max 5 results).")
+    @ApiResponse(responseCode = "200", description = "Suggestions returned.")
+    @GetMapping("/items/suggest")
+    public List<ItemSuggestResponse> suggest(
+            @Parameter(description = "Search query (name or inventory number).") @RequestParam String query) {
+        return itemService.suggest(query);
     }
 
     @Operation(summary = "List items in a collection.")
