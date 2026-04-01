@@ -137,6 +137,8 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
     /**
      * Returns {@code true} if any item belongs to one of the given collection IDs (non-recursive).
      */
+    boolean existsByIdAndOrganizationId(UUID id, UUID organizationId);
+
     boolean existsByCollectionIdIn(Collection<UUID> collectionIds);
 
     /**

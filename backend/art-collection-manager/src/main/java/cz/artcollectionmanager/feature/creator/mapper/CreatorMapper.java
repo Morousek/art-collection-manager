@@ -2,7 +2,9 @@ package cz.artcollectionmanager.feature.creator.mapper;
 
 import cz.artcollectionmanager.feature.creator.dto.CreatorResponse;
 import cz.artcollectionmanager.feature.creator.dto.CreatorSuggestResponse;
+import cz.artcollectionmanager.feature.creator.dto.ItemCreatorResponse;
 import cz.artcollectionmanager.feature.creator.model.Creator;
+import cz.artcollectionmanager.feature.creator.model.ItemCreator;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -29,6 +31,15 @@ public class CreatorMapper {
                 creator.getId(),
                 creator.getName(),
                 creator.getType()
+        );
+    }
+
+    public ItemCreatorResponse toItemCreatorResponse(ItemCreator ic) {
+        return new ItemCreatorResponse(
+                ic.getCreator().getId(),
+                ic.getCreator().getName(),
+                ic.getCreator().getType(),
+                ic.getRole()
         );
     }
 }

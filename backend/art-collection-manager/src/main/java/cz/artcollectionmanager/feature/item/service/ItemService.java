@@ -3,9 +3,11 @@ package cz.artcollectionmanager.feature.item.service;
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundException;
 import cz.artcollectionmanager.feature.collection.model.Collection;
+import cz.artcollectionmanager.feature.collection.model.CollectionAttribute;
 import cz.artcollectionmanager.feature.collection.repository.CollectionAttributeRepository;
 import cz.artcollectionmanager.feature.collection.repository.CollectionRepository;
 import cz.artcollectionmanager.feature.creator.dto.CreatorSummary;
+import cz.artcollectionmanager.feature.creator.dto.ItemCreatorResponse;
 import cz.artcollectionmanager.feature.creator.repository.ItemCreatorRepository;
 import cz.artcollectionmanager.feature.item.dto.*;
 import cz.artcollectionmanager.feature.item.exception.InventoryNumberConflictException;
@@ -87,8 +89,9 @@ public class ItemService {
     @Transactional(readOnly = true)
     public ItemResponse getById(UUID id) {
         Item item = findItem(id);
-        Map<UUID, List<CreatorSummary>> creators = loadCreators(List.of(item));
-        return itemMapper.toResponse(item, creators.getOrDefault(item.getId(), List.of()));
+        List<ItemCreatorResponse> creators = itemMapper.toItemCreatorResponses(
+                itemCreatorRepository.findByItemIdWithCreator(item.getId()));
+        return itemMapper.toResponse(item, creators);
     }
 
     // ── Commands ──────────────────────────────────────────────────────────────
@@ -121,8 +124,9 @@ public class ItemService {
         }
 
         Item saved = itemRepository.save(item);
-        Map<UUID, List<CreatorSummary>> creators = loadCreators(List.of(saved));
-        return itemMapper.toResponse(saved, creators.getOrDefault(saved.getId(), List.of()));
+        List<ItemCreatorResponse> creators = itemMapper.toItemCreatorResponses(
+                itemCreatorRepository.findByItemIdWithCreator(saved.getId()));
+        return itemMapper.toResponse(saved, creators);
     }
 
     @Transactional

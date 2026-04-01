@@ -1,6 +1,6 @@
 package cz.artcollectionmanager.feature.item.dto;
 
-import cz.artcollectionmanager.feature.creator.dto.CreatorSummary;
+import cz.artcollectionmanager.feature.creator.dto.ItemCreatorResponse;
 
 import java.time.Instant;
 import java.util.List;
@@ -13,7 +13,7 @@ public record ItemResponse(
         String inventoryNumber,
         UUID collectionId,
         Map<String, Object> customValues,
-        List<CreatorSummary> creators,
+        List<ItemCreatorResponse> creators,
         Instant createdAt,
         Instant updatedAt
 ) {}

@@ -1,7 +1,8 @@
 package cz.artcollectionmanager.feature.item.mapper;
 
-import cz.artcollectionmanager.feature.creator.model.ItemCreator;
 import cz.artcollectionmanager.feature.creator.dto.CreatorSummary;
+import cz.artcollectionmanager.feature.creator.dto.ItemCreatorResponse;
+import cz.artcollectionmanager.feature.creator.model.ItemCreator;
 import cz.artcollectionmanager.feature.item.dto.ItemListItemResponse;
 import cz.artcollectionmanager.feature.item.dto.ItemResponse;
 import cz.artcollectionmanager.feature.item.dto.ItemSuggestResponse;
@@ -17,7 +18,7 @@ import java.util.stream.Collectors;
 @Component
 public class ItemMapper {
 
-    public ItemResponse toResponse(Item item, List<CreatorSummary> creators) {
+    public ItemResponse toResponse(Item item, List<ItemCreatorResponse> creators) {
         return new ItemResponse(
                 item.getId(),
                 item.getName(),
@@ -28,6 +29,17 @@ public class ItemMapper {
                 item.getCreatedAt(),
                 item.getUpdatedAt()
         );
+    }
+
+    public List<ItemCreatorResponse> toItemCreatorResponses(List<ItemCreator> itemCreators) {
+        return itemCreators.stream()
+                .map(ic -> new ItemCreatorResponse(
+                        ic.getCreator().getId(),
+                        ic.getCreator().getName(),
+                        ic.getCreator().getType(),
+                        ic.getRole()
+                ))
+                .toList();
     }
 
     public ItemListItemResponse toListResponse(Item item,

@@ -3,8 +3,6 @@ package cz.artcollectionmanager.feature.collection.service;
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.collection.dto.*;
 import cz.artcollectionmanager.feature.collection.exception.*;
-import cz.artcollectionmanager.feature.collection.model.AttributeSection;
-import cz.artcollectionmanager.feature.collection.model.SystemAttributeTemplates;
 import cz.artcollectionmanager.feature.collection.model.*;
 import cz.artcollectionmanager.feature.collection.mapper.CollectionMapper;
 import cz.artcollectionmanager.feature.collection.repository.*;
