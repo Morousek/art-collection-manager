@@ -13,7 +13,7 @@ public record CreatorResponse(
         Integer yearFrom,
         Integer yearTo,
         String country,
-        String note,
+        String biography,
         Instant createdAt,
         Instant updatedAt
 ) {}

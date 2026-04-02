@@ -36,5 +36,5 @@ public class Creator extends AuditableEntity {
     private Integer yearTo;
 
     private String country;
-    private String note;
+    private String biography;
 }

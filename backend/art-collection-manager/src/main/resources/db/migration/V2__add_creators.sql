@@ -15,7 +15,7 @@ create table creator
     year_to         integer,
 
     country         varchar(255),
-    note            text
+    biography       text
 );
 
 create index creator_organization_idx on creator(organization_id);

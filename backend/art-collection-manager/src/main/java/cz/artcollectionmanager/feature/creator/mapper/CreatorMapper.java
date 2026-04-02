@@ -20,7 +20,7 @@ public class CreatorMapper {
                 creator.getYearFrom(),
                 creator.getYearTo(),
                 creator.getCountry(),
-                creator.getNote(),
+                creator.getBiography(),
                 creator.getCreatedAt(),
                 creator.getUpdatedAt()
         );

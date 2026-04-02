@@ -58,16 +58,17 @@ public class CreatorService {
     @Transactional
     public CreatorResponse create(CreateCreatorRequest request) {
         String name = buildDisplayName(request.type(), request.firstName(), request.lastName(), request.name());
+        boolean isIndividual = request.type() == CreatorType.INDIVIDUAL;
         Creator creator = Creator.builder()
                 .organizationId(TenantContext.get())
                 .type(request.type())
-                .firstName(request.firstName())
-                .lastName(request.lastName())
+                .firstName(isIndividual ? request.firstName() : null)
+                .lastName(isIndividual ? request.lastName() : null)
                 .name(name)
                 .yearFrom(request.yearFrom())
                 .yearTo(request.yearTo())
                 .country(request.country())
-                .note(request.note())
+                .biography(request.biography())
                 .build();
 
         return creatorMapper.toResponse(creatorRepository.save(creator));
@@ -77,14 +78,15 @@ public class CreatorService {
     public CreatorResponse update(UUID id, UpdateCreatorRequest request) {
         Creator creator = findCreator(id);
 
+        boolean isIndividual = request.type() == CreatorType.INDIVIDUAL;
         creator.setType(request.type());
-        creator.setFirstName(request.firstName());
-        creator.setLastName(request.lastName());
+        creator.setFirstName(isIndividual ? request.firstName() : null);
+        creator.setLastName(isIndividual ? request.lastName() : null);
         creator.setName(buildDisplayName(request.type(), request.firstName(), request.lastName(), request.name()));
         creator.setYearFrom(request.yearFrom());
         creator.setYearTo(request.yearTo());
         creator.setCountry(request.country());
-        creator.setNote(request.note());
+        creator.setBiography(request.biography());
 
         return creatorMapper.toResponse(creatorRepository.save(creator));
     }

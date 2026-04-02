@@ -17,5 +17,5 @@ public record CreateCreatorRequest(
         Integer yearFrom,
         Integer yearTo,
         String country,
-        String note
+        String biography
 ) {}

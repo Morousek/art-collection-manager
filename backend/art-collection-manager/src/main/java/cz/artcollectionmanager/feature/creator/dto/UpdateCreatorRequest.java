@@ -11,5 +11,5 @@ public record UpdateCreatorRequest(
         Integer yearFrom,
         Integer yearTo,
         String country,
-        String note
+        String biography
 ) {}
