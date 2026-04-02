@@ -9,6 +9,7 @@ import { Button } from '../../common/Button'
 import { Input } from '../../common/Input'
 import { HeaderActions } from '../../common/HeaderActions'
 import ItemAttributeSection from './ItemAttributeSection'
+import ItemCreatorsSection from './ItemCreatorsSection'
 import { useItemMutations } from '../../../hooks/items/useItemMutations'
 import { useApiError } from '../../../hooks/useApiError'
 import { toast } from '../../../hooks/useToast'
@@ -180,6 +181,9 @@ export default function ItemInfoTab({ item, attributes }: Props) {
             </div>
           </section>
         )}
+
+        {/* Creators section */}
+        <ItemCreatorsSection itemId={item.id} creators={item.creators} />
 
         {/* Attribute sections grouped by section enum */}
         {SECTION_ORDER.map((section) => (

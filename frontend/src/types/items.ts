@@ -11,6 +11,7 @@ export interface ItemListResponse {
   collectionName: string
   createdAt: string
   mainPhoto: ItemPhotoSummary | null
+  creators: import('./creators').CreatorSummary[]
 }
 
 export interface ItemResponse {
@@ -19,6 +20,7 @@ export interface ItemResponse {
   inventoryNumber: string | null
   collectionId: string
   customValues: Record<string, unknown>
+  creators: import('./creators').ItemCreatorResponse[]
   createdAt: string
   updatedAt: string
 }
