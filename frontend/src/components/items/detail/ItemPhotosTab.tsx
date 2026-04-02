@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { usePhotos } from '../../../hooks/items/usePhotos'
 import { usePhotoMutations } from '../../../hooks/items/usePhotoMutations'
 import { toast } from '../../../hooks/useToast'
+import { useApiError } from '../../../hooks/useApiError'
 import { AlertDialog } from '../../common/AlertDialog'
 import { Button } from '../../common/Button'
 import { PhotoGrid } from '../../photos/PhotoGrid'
@@ -17,6 +18,7 @@ export default function ItemPhotosTab({ itemId }: ItemPhotosTabProps) {
   const uploadInputRef = useRef<HTMLInputElement>(null)
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
 
+  const { getErrorMessage } = useApiError()
   const { photos, isLoading } = usePhotos(itemId)
   const { upload, remove, reorder } = usePhotoMutations(itemId)
 
@@ -24,11 +26,8 @@ export default function ItemPhotosTab({ itemId }: ItemPhotosTabProps) {
     try {
       await upload.mutateAsync(file)
       toast({ variant: 'success', description: t('items.photos.uploadSuccess') })
-    } catch (err: unknown) {
-      const code = (err as { response?: { data?: { code?: string } } })?.response?.data?.code
-      const messageKey = `items.photos.errors.${code}`
-      const message = t(messageKey, { defaultValue: t('items.photos.errors.UNKNOWN') })
-      toast({ variant: 'error', description: message })
+    } catch (err) {
+      toast({ variant: 'error', description: getErrorMessage(err, 'items.photos.errors') })
     }
   }
 

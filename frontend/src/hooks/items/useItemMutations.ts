@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { itemsApi } from '../../api/items.api'
-import { QUERY_KEYS } from '../../constants/queryKeys'
 import type { CreateItemRequest, UpdateItemRequest } from '../../types/items'
 
 export function useItemMutations() {
@@ -19,10 +18,7 @@ export function useItemMutations() {
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateItemRequest }) =>
       itemsApi.update(id, data),
-    onSuccess: (item) => {
-      invalidateItems()
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.items.detail(item.id) })
-    },
+    onSuccess: invalidateItems,
   })
 
   const remove = useMutation({
