@@ -5,6 +5,8 @@ import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
+
 /**
  * Binds all properties prefixed with "app.storage" from application.properties
  * into this class. Spring Boot's relaxed binding automatically maps kebab-case
@@ -19,5 +21,7 @@ public class StorageProperties {
     private String bucket;
     private String accessKey;
     private String secretKey;
-    private String publicUrl;
+    private Duration photoUrlExpiry;
+    private Duration documentUrlExpiry;
+    private boolean pathStyleAccess = false;
 }

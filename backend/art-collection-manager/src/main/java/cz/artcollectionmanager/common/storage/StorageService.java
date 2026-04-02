@@ -1,6 +1,7 @@
 package cz.artcollectionmanager.common.storage;
 
 import cz.artcollectionmanager.config.StorageProperties;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.stereotype.Service;
@@ -8,12 +9,14 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.LinkedHashMap;
+import java.time.Duration;
 import java.util.Map;
 
 @Service
@@ -21,6 +24,8 @@ import java.util.Map;
 public class StorageService {
 
     private final S3Client s3Client;
+    private final S3Presigner s3Presigner;
+    @Getter
     private final StorageProperties props;
 
     /**
@@ -34,9 +39,8 @@ public class StorageService {
      * @param input       raw input stream of the uploaded file
      * @param contentType MIME type of the uploaded file
      * @param variants    map of variant name → max dimension in pixels, e.g. {"thumb": 300, "md": 800}
-     * @return map of variant name → full public URL, including an "original" entry
      */
-    public Map<String, String> uploadWithVariants(
+    public void uploadWithVariants(
             String baseKey,
             InputStream input,
             String contentType,
@@ -44,11 +48,7 @@ public class StorageService {
     ) throws IOException {
         byte[] originalBytes = input.readAllBytes();
 
-        String originalKey = baseKey + "/original";
-        upload(originalKey, originalBytes, contentType);
-
-        Map<String, String> result = new LinkedHashMap<>();
-        result.put("original", publicUrl(originalKey));
+        upload(baseKey + "/original", originalBytes, contentType);
 
         for (Map.Entry<String, Integer> entry : variants.entrySet()) {
             String variantName = entry.getKey();
@@ -62,12 +62,8 @@ public class StorageService {
                     .outputFormat("jpg")
                     .toOutputStream(out);
 
-            String variantKey = baseKey + "/variants/" + variantName;
-            upload(variantKey, out.toByteArray(), "image/jpeg");
-            result.put(variantName, publicUrl(variantKey));
+            upload(baseKey + "/variants/" + variantName, out.toByteArray(), "image/jpeg");
         }
-
-        return result;
     }
 
     /**
@@ -78,6 +74,42 @@ public class StorageService {
         for (String variant : variantNames) {
             delete(baseKey + "/variants/" + variant);
         }
+    }
+
+    /**
+     * Uploads a single file (no variants). Sets Content-Disposition so presigned URLs
+     * instruct the browser to download the file under the given fileName.
+     */
+    public void uploadFile(String key, InputStream input, String contentType, String fileName) throws IOException {
+        byte[] bytes = input.readAllBytes();
+        s3Client.putObject(
+                PutObjectRequest.builder()
+                        .bucket(props.getBucket())
+                        .key(key)
+                        .contentType(contentType)
+                        .contentDisposition("attachment; filename=\"" + fileName + "\"")
+                        .contentLength((long) bytes.length)
+                        .build(),
+                RequestBody.fromBytes(bytes)
+        );
+    }
+
+    /**
+     * Deletes a single file. Used for documents.
+     */
+    public void deleteFile(String key) {
+        delete(key);
+    }
+
+    /**
+     * Generates a time-limited presigned GET URL for a private S3 object.
+     */
+    public String generatePresignedUrl(String key, Duration expiry) {
+        GetObjectPresignRequest request = GetObjectPresignRequest.builder()
+                .signatureDuration(expiry)
+                .getObjectRequest(r -> r.bucket(props.getBucket()).key(key))
+                .build();
+        return s3Presigner.presignGetObject(request).url().toString();
     }
 
     private void upload(String key, byte[] bytes, String contentType) {
@@ -99,9 +131,5 @@ public class StorageService {
                         .key(key)
                         .build()
         );
-    }
-
-    private String publicUrl(String key) {
-        return props.getPublicUrl() + "/" + key;
     }
 }

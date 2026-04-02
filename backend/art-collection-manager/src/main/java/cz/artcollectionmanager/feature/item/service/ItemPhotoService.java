@@ -21,7 +21,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -81,7 +87,7 @@ public class ItemPhotoService {
                 .collect(Collectors.toMap(PhotoVariant::getKey, PhotoVariant::getMaxDimension,
                         (a, b) -> a, LinkedHashMap::new));
 
-        Map<String, String> variants = storageService.uploadWithVariants(
+        storageService.uploadWithVariants(
                 baseKey,
                 file.getInputStream(),
                 file.getContentType(),
@@ -90,7 +96,6 @@ public class ItemPhotoService {
 
         // Update managed entity — dirty checking produces a single UPDATE on commit.
         photo.setStorageKey(baseKey);
-        photo.setVariants(variants);
 
         return itemPhotoMapper.toResponse(photo);
     }

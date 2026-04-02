@@ -259,10 +259,42 @@
       "missingInventoryNumber": "Chybí"
     },
     "tabs": {
-      "info":                "Základní informace",
-      "photos":              "Fotografie",
-      "documents":           "Dokumenty",
-      "documentsComingSoon": "Správa dokumentů bude brzy k dispozici."
+      "info":      "Základní informace",
+      "photos":    "Fotografie",
+      "documents": "Dokumenty"
+    },
+    "documents": {
+      "empty":         "Zatím zde nejsou žádné dokumenty.",
+      "upload":        "Nahrát dokument",
+      "uploadSuccess": "Dokument byl nahrán.",
+      "deleteSuccess": "Dokument byl smazán.",
+      "uploadDialog": {
+        "title":            "Nahrát dokument",
+        "titleLabel":       "Název",
+        "noteLabel":        "Poznámka",
+        "notePlaceholder":  "Volitelná poznámka...",
+        "confirm":          "Nahrát"
+      },
+      "delete": {
+        "title":       "Smazat dokument",
+        "description": "Tuto akci nelze vrátit zpět.",
+        "confirm":     "Smazat"
+      },
+      "errors": {
+        "UNSUPPORTED_DOCUMENT_TYPE": "Nepodporovaný formát souboru.",
+        "DOCUMENT_TOO_LARGE":        "Soubor je příliš velký. Maximální velikost je 25 MB.",
+        "FILE_TOO_LARGE":            "Soubor je příliš velký.",
+        "UNKNOWN":                   "Nahrávání se nezdařilo, zkuste to prosím znovu."
+      },
+      "validation": {
+        "title": {
+          "required":  "Název je povinný.",
+          "maxLength": "Název může mít nejvýše 80 znaků."
+        },
+        "note": {
+          "maxLength": "Poznámka může mít nejvýše 200 znaků."
+        }
+      }
     },
     "photos": {
       "empty":       "Zatím zde nejsou žádné fotografie.",
@@ -398,6 +430,7 @@
     "confirm":          "Potvrdit",
     "edit":             "Upravit",
     "delete":           "Smazat",
+    "download":         "Stáhnout",
     "remove":           "Odebrat",
     "yes":              "Ano",
     "no":               "Ne",
