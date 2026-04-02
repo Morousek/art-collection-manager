@@ -11,6 +11,7 @@ export const QUERY_KEYS = {
     byCollection: (collectionId: string) => ['items', 'collection', collectionId] as const,
     detail: (id: string) => ['items', id] as const,
     photos: (id: string) => ['items', id, 'photos'] as const,
+    documents: (id: string) => ['items', id, 'documents'] as const,
   },
   groups: {
     all: (page: number, size: number) => ['groups', { page, size }] as const,

@@ -9,6 +9,7 @@ import { useAttributes } from '../../hooks/collections/useAttributes'
 import { usePageHeader } from '../../hooks/usePageHeader'
 import ItemInfoTab from '../../components/items/detail/ItemInfoTab'
 import ItemPhotosTab from '../../components/items/detail/ItemPhotosTab'
+import ItemDocumentsTab from '../../components/items/detail/ItemDocumentsTab'
 
 type Tab = 'info' | 'photos' | 'documents'
 
@@ -83,17 +84,9 @@ export default function ItemDetailPage() {
           <ItemPhotosTab itemId={id!} />
         </Tabs.Content>
         <Tabs.Content value="documents" tabIndex={-1}>
-          <PlaceholderTab label={t('items.tabs.documentsComingSoon')} />
+          <ItemDocumentsTab itemId={id!} />
         </Tabs.Content>
       </Tabs.Root>
-    </div>
-  )
-}
-
-function PlaceholderTab({ label }: { label: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-16 border border-dashed border-slate-200 rounded-xl">
-      <p className="text-sm text-slate-400">{label}</p>
     </div>
   )
 }
