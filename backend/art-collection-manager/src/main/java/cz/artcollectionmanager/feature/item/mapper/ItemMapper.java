@@ -8,6 +8,7 @@ import cz.artcollectionmanager.feature.item.dto.ItemResponse;
 import cz.artcollectionmanager.feature.item.dto.ItemSuggestResponse;
 import cz.artcollectionmanager.feature.item.model.Item;
 import cz.artcollectionmanager.feature.item.model.ItemPhoto;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -16,7 +17,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
+@RequiredArgsConstructor
 public class ItemMapper {
+
+    private final ItemPhotoMapper itemPhotoMapper;
 
     public ItemResponse toResponse(Item item, List<ItemCreatorResponse> creators) {
         return new ItemResponse(
@@ -72,7 +76,7 @@ public class ItemMapper {
     public Map<UUID, ItemListItemResponse.MainPhotoSummary> buildPhotoMap(List<ItemPhoto> photos) {
         return photos.stream().collect(Collectors.toMap(
                 p -> p.getItem().getId(),
-                p -> new ItemListItemResponse.MainPhotoSummary(p.getId(), p.getVariants())
+                p -> new ItemListItemResponse.MainPhotoSummary(p.getId(), itemPhotoMapper.toResponse(p).variants())
         ));
     }
 
