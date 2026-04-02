@@ -5,6 +5,7 @@ import cz.artcollectionmanager.feature.collection.dto.*;
 import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundException;
 import cz.artcollectionmanager.feature.collection.exception.DuplicateAttributeKeyException;
 import cz.artcollectionmanager.feature.collection.model.*;
+import cz.artcollectionmanager.feature.collection.mapper.CollectionMapper;
 import cz.artcollectionmanager.feature.collection.repository.*;
 import cz.artcollectionmanager.feature.item.repository.ItemRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -15,8 +16,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +33,7 @@ class CollectionServiceTest {
     @Mock CollectionRepository collectionRepository;
     @Mock CollectionAttributeRepository attributeRepository;
     @Mock CollectionAttributeOptionRepository optionRepository;
+    @Spy  CollectionMapper collectionMapper;
     @Mock ItemRepository itemRepository;
     @InjectMocks CollectionService service;
 
@@ -41,7 +43,6 @@ class CollectionServiceTest {
     @BeforeEach
     void setTenant() {
         TenantContext.set(TENANT);
-        ReflectionTestUtils.setField(service, "itemRepository", itemRepository);
     }
 
     @AfterEach
