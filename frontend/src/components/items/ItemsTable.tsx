@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Camera, Trash2 } from 'lucide-react'
+import { Table } from '../common/Table'
+import { AlertDialog } from '../common/AlertDialog/AlertDialog'
 import { useItemMutations } from '../../hooks/items/useItemMutations'
 import { useApiError } from '../../hooks/useApiError'
 import { toast } from '../../hooks/useToast'
-import { AlertDialog } from '../common/AlertDialog/AlertDialog'
 import type { ItemListResponse } from '../../types/items'
 
 interface RemoveConfig {
@@ -26,6 +27,25 @@ interface Props {
   removeConfig?: RemoveConfig
 }
 
+const SKELETON_COLS_WITH_COLLECTION = [
+  { type: 'square' as const },
+  { type: 'text' as const },
+  { type: 'text' as const },
+  { type: 'text' as const },
+  { type: 'text' as const },
+  { type: 'text' as const },
+  { type: 'action' as const },
+]
+
+const SKELETON_COLS_WITHOUT_COLLECTION = [
+  { type: 'square' as const },
+  { type: 'text' as const },
+  { type: 'text' as const },
+  { type: 'text' as const },
+  { type: 'text' as const },
+  { type: 'action' as const },
+]
+
 export default function ItemsTable({ items, showCollection = false, isLoading = false, removeConfig }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -33,6 +53,8 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
   const { remove } = useItemMutations()
   const [confirmItem, setConfirmItem] = useState<ItemListResponse | null>(null)
   const [isRemoving, setIsRemoving] = useState(false)
+
+  const colSpan = showCollection ? 7 : 6
 
   function openConfirm(item: ItemListResponse, e: React.MouseEvent) {
     e.stopPropagation()
@@ -59,83 +81,37 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
   }
 
   return (
-    <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-slate-200">
-            {/* Foto */}
-            <th className="w-14 px-3 py-2.5" />
-            {/* Název */}
-            <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
-              {t('items.table.name')}
-            </th>
-            {/* Inventární číslo */}
-            <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wide w-44">
-              {t('items.table.inventoryNumber')}
-            </th>
-            {/* Sbírka — jen na /items */}
-            {showCollection && (
-              <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wide w-48">
-                {t('items.table.collection')}
-              </th>
-            )}
-            {/* Datum */}
-            <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wide w-28">
-              {t('items.table.createdAt')}
-            </th>
-            {/* Akce */}
-            <th className="w-10" />
-          </tr>
-        </thead>
+    <>
+      <Table>
+        <Table.Header>
+          <Table.HeaderCell className="w-14 px-3" />
+          <Table.HeaderCell>{t('items.table.name')}</Table.HeaderCell>
+          <Table.HeaderCell className="w-44">{t('items.table.inventoryNumber')}</Table.HeaderCell>
+          {showCollection && (
+            <Table.HeaderCell className="w-48">{t('items.table.collection')}</Table.HeaderCell>
+          )}
+          <Table.HeaderCell className="w-48">{t('items.table.creators')}</Table.HeaderCell>
+          <Table.HeaderCell className="w-28">{t('items.table.createdAt')}</Table.HeaderCell>
+          <Table.HeaderCell className="w-10" />
+        </Table.Header>
 
-        <tbody className="divide-y divide-slate-100">
+        <Table.Body>
           {isLoading ? (
-            // ── Skeleton ──────────────────────────────────────────────────────
-            Array.from({ length: 5 }).map((_, i) => (
-              <tr key={i}>
-                <td className="px-3 py-3">
-                  <div className="w-9 h-9 rounded-md bg-slate-100 animate-pulse" />
-                </td>
-                <td className="px-3 py-3">
-                  <div
-                    className="h-3.5 rounded bg-slate-100 animate-pulse"
-                    style={{ width: `${60 + (i % 3) * 15}%` }}
-                  />
-                </td>
-                <td className="px-3 py-3">
-                  <div className="h-3 w-24 rounded bg-slate-100 animate-pulse" />
-                </td>
-                {showCollection && (
-                  <td className="px-3 py-3">
-                    <div className="h-3 w-32 rounded bg-slate-100 animate-pulse" />
-                  </td>
-                )}
-                <td className="px-3 py-3">
-                  <div className="h-3 w-16 rounded bg-slate-100 animate-pulse" />
-                </td>
-                <td />
-              </tr>
-            ))
+            <Table.Skeleton
+              rows={5}
+              cols={showCollection ? SKELETON_COLS_WITH_COLLECTION : SKELETON_COLS_WITHOUT_COLLECTION}
+            />
           ) : items.length === 0 ? (
-            // ── Prázdný stav ──────────────────────────────────────────────────
-            <tr>
-              <td colSpan={showCollection ? 6 : 5}>
-                <div className="flex flex-col items-center justify-center py-16 gap-2">
-                  <Camera size={24} strokeWidth={1.5} className="text-slate-300" />
-                  <p className="text-sm text-slate-400">{t('items.empty')}</p>
-                </div>
-              </td>
-            </tr>
+            <Table.Empty
+              icon={<Camera size={24} strokeWidth={1.5} />}
+              text={t('items.empty')}
+              colSpan={colSpan}
+            />
           ) : (
-            // ── Data ──────────────────────────────────────────────────────────
             items.map((item) => (
-              <tr
-                key={item.id}
-                onClick={() => navigate(`/items/${item.id}`)}
-                className="hover:bg-slate-50 cursor-pointer group transition-colors"
-              >
+              <Table.Row key={item.id} onClick={() => navigate(`/items/${item.id}`)}>
                 {/* Foto thumbnail */}
-                <td className="px-3 py-3">
+                <Table.Cell className="w-14 px-3">
                   {item.mainPhoto ? (
                     <img
                       src={item.mainPhoto.variants['thumb'] ?? item.mainPhoto.variants['original']}
@@ -147,13 +123,13 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
                       <Camera size={14} className="text-slate-300" />
                     </div>
                   )}
-                </td>
+                </Table.Cell>
 
                 {/* Název */}
-                <td className="px-3 py-3 font-medium text-slate-900">{item.name}</td>
+                <Table.Cell className="font-medium text-slate-900">{item.name}</Table.Cell>
 
                 {/* Inventární číslo */}
-                <td className="px-3 py-3">
+                <Table.Cell>
                   {item.inventoryNumber ? (
                     <span className="font-mono text-xs text-slate-500">{item.inventoryNumber}</span>
                   ) : (
@@ -161,32 +137,54 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
                       {t('items.table.missingInventoryNumber')}
                     </span>
                   )}
-                </td>
+                </Table.Cell>
 
                 {/* Sbírka */}
                 {showCollection && (
-                  <td className="px-3 py-3 text-xs text-slate-400">{item.collectionName ?? '—'}</td>
+                  <Table.Cell className="text-xs text-slate-400">{item.collectionName ?? '—'}</Table.Cell>
                 )}
 
-                {/* Datum */}
-                <td className="px-3 py-3 text-xs text-slate-400">
-                  {new Date(item.createdAt).toLocaleDateString('cs-CZ')}
-                </td>
+                {/* Autoři */}
+                <Table.Cell>
+                  {item.creators.length === 0 ? (
+                    <span className="text-xs text-slate-300">—</span>
+                  ) : (
+                    <div className="flex flex-wrap gap-x-1 gap-y-0.5">
+                      {item.creators.map((creator, i) => (
+                        <span key={creator.id} className="text-xs text-slate-500">
+                          <Link
+                            to={`/authors/${creator.id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="hover:text-slate-900 hover:underline"
+                          >
+                            {creator.name}
+                          </Link>
+                          {i < item.creators.length - 1 && ','}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </Table.Cell>
 
-                {/* Action */}
-                <td className="px-3 py-3">
+                {/* Datum */}
+                <Table.Cell className="text-xs text-slate-400">
+                  {new Date(item.createdAt).toLocaleDateString('cs-CZ')}
+                </Table.Cell>
+
+                {/* Akce */}
+                <Table.Cell>
                   <button
                     onClick={(e) => openConfirm(item, e)}
                     className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-500 cursor-pointer rounded transition-opacity"
                   >
                     <Trash2 size={14} />
                   </button>
-                </td>
-              </tr>
+                </Table.Cell>
+              </Table.Row>
             ))
           )}
-        </tbody>
-      </table>
+        </Table.Body>
+      </Table>
 
       <AlertDialog
         open={!!confirmItem}
@@ -202,6 +200,6 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
         isConfirming={isRemoving}
         variant="destructive"
       />
-    </div>
+    </>
   )
 }

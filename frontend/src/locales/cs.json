@@ -254,6 +254,7 @@
       "name":                   "Název",
       "inventoryNumber":        "Inv. číslo",
       "collection":             "Sbírka",
+      "creators":               "Autoři",
       "createdAt":              "Přidáno",
       "missingInventoryNumber": "Chybí"
     },
@@ -287,7 +288,23 @@
       "noAttributes": "Tato sbírka nemá definované žádné atributy."
     },
     "sections": {
-      "identification": "Identifikace"
+      "identification": "Identifikace",
+      "creators": "Autoři"
+    },
+    "creators": {
+      "add": "Přidat autora",
+      "noCreators": "Žádní autoři nejsou přiřazeni.",
+      "addDialog": {
+        "title": "Přidat autora",
+        "searchPlaceholder": "Hledat podle jména...",
+        "typeToSearch": "Zadejte alespoň 2 znaky pro vyhledání.",
+        "noResults": "Žádné výsledky.",
+        "add": "Přidat",
+        "successToast": "Autor {{name}} byl přiřazen."
+      },
+      "remove": {
+        "successToast": "Autor byl odebrán."
+      }
     },
     "fields": {
       "collection":                "Sbírka",
@@ -381,12 +398,78 @@
     "confirm":          "Potvrdit",
     "edit":             "Upravit",
     "delete":           "Smazat",
+    "remove":           "Odebrat",
     "yes":              "Ano",
     "no":               "Ne",
     "selectPlaceholder": "Vyberte...",
     "optional":         "(volitelné)",
     "errors": {
       "unknown": "Něco se pokazilo, zkuste to prosím znovu."
+    }
+  },
+  "creators": {
+    "new": "Nový autor",
+    "searchPlaceholder": "Hledat podle jména...",
+    "emptyTitle": "Žádní autoři",
+    "emptySubtitle": "Přidejte autora a přiřaďte jej k předmětům.",
+    "types": {
+      "INDIVIDUAL": "Fyzická osoba",
+      "ORGANIZATION": "Organizace"
+    },
+    "fields": {
+      "type": "Typ",
+      "firstName": "Jméno",
+      "firstNamePlaceholder": "Jméno autora",
+      "lastName": "Příjmení",
+      "lastNamePlaceholder": "Příjmení autora",
+      "name": "Název",
+      "namePlaceholder": "Název organizace",
+      "years": "Roky života",
+      "yearsOrg": "Roky existence",
+      "yearFrom": "Rok narození / vzniku",
+      "yearFromPlaceholder": "např. 1850",
+      "yearTo": "Rok úmrtí / zániku",
+      "yearToPlaceholder": "např. 1920",
+      "country": "Země",
+      "countryPlaceholder": "např. CZ",
+      "biography": "Biografie",
+      "biographyPlaceholder": "Životopis autora nebo popis instituce"
+    },
+    "table": {
+      "name": "Jméno / Název",
+      "type": "Typ",
+      "country": "Země",
+      "years": "Roky"
+    },
+    "sections": {
+      "identification": "Identifikace"
+    },
+    "create": {
+      "title": "Nový autor",
+      "submit": "Vytvořit",
+      "submitting": "Vytváření...",
+      "successToast": "Autor byl přidán."
+    },
+    "edit": {
+      "save": "Uložit změny",
+      "saving": "Ukládám...",
+      "successToast": "Autor byl upraven."
+    },
+    "delete": {
+      "confirm": "Opravdu chcete smazat autora \"{{name}}\"?",
+      "successToast": "Autor byl smazán."
+    },
+    "validation": {
+      "lastName": {
+        "required": "Příjmení je povinné."
+      },
+      "name": {
+        "required": "Název je povinný."
+      }
+    },
+    "errors": {
+      "CREATOR_NOT_FOUND": "Autor nebyl nalezen.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
     }
   }
 }

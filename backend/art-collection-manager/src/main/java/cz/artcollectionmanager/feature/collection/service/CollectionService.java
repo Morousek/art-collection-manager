@@ -3,14 +3,11 @@ package cz.artcollectionmanager.feature.collection.service;
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.collection.dto.*;
 import cz.artcollectionmanager.feature.collection.exception.*;
-import cz.artcollectionmanager.feature.collection.model.AttributeSection;
-import cz.artcollectionmanager.feature.collection.model.SystemAttributeTemplates;
 import cz.artcollectionmanager.feature.collection.model.*;
+import cz.artcollectionmanager.feature.collection.mapper.CollectionMapper;
 import cz.artcollectionmanager.feature.collection.repository.*;
 import cz.artcollectionmanager.feature.item.repository.ItemRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,11 +32,8 @@ public class CollectionService {
     private final CollectionRepository collectionRepository;
     private final CollectionAttributeRepository attributeRepository;
     private final CollectionAttributeOptionRepository optionRepository;
-
-    // @Lazy breaks the circular dependency: CollectionService → ItemRepository → (nothing back)
-    @Lazy
-    @Autowired
-    private ItemRepository itemRepository;
+    private final CollectionMapper collectionMapper;
+    private final ItemRepository itemRepository;
 
     // ── Collections ───────────────────────────────────────────────────────────
 
@@ -70,7 +64,7 @@ public class CollectionService {
                 ));
 
         return collections.stream()
-                .map(c -> toResponse(c,
+                .map(c -> collectionMapper.toResponse(c,
                         itemCounts.getOrDefault(c.getId(), 0L),
                         childCounts.getOrDefault(c.getId(), 0L)))
                 .toList();
@@ -85,7 +79,7 @@ public class CollectionService {
         UUID orgId = TenantContext.get();
         long itemCount = itemRepository.countByCollectionIdRecursive(c.getId(), orgId);
         long childCount = collectionRepository.countByParentId(c.getId());
-        return toResponse(c, itemCount, childCount);
+        return collectionMapper.toResponse(c, itemCount, childCount);
     }
 
     /**
@@ -125,7 +119,7 @@ public class CollectionService {
             attributeRepository.saveAll(SystemAttributeTemplates.forType(saved.getType(), saved));
         }
 
-        return toResponse(saved, 0L, 0L);
+        return collectionMapper.toResponse(saved, 0L, 0L);
     }
 
     /**
@@ -137,7 +131,7 @@ public class CollectionService {
         collection.setName(request.name());
         collection.setDescription(request.description());
         collection.setType(request.type());
-        return toResponse(collectionRepository.save(collection), 0L, 0L);
+        return collectionMapper.toResponse(collectionRepository.save(collection), 0L, 0L);
     }
 
     /**
@@ -169,7 +163,7 @@ public class CollectionService {
         Collection collection = findCollection(collectionId);
         return attributeRepository.findByCollectionIdOrderByPosition(collection.getRootCollectionId())
                 .stream()
-                .map(this::toAttributeResponse)
+                .map(this::mapAttribute)
                 .toList();
     }
 
@@ -205,7 +199,7 @@ public class CollectionService {
         attributeRepository.save(attribute);
         saveOptions(attribute, request.options());
 
-        return toAttributeResponse(attribute);
+        return mapAttribute(attribute);
     }
 
     /**
@@ -237,7 +231,7 @@ public class CollectionService {
             saveOptions(attribute, request.options());
         }
 
-        return toAttributeResponse(attribute);
+        return mapAttribute(attribute);
     }
 
     /**
@@ -322,41 +316,14 @@ public class CollectionService {
         }
     }
 
-    private CollectionResponse toResponse(Collection c, long itemCount, long childCount) {
-        return new CollectionResponse(
-                c.getId(),
-                c.getName(),
-                c.getDescription(),
-                c.getType(),
-                c.getParent() != null ? c.getParent().getId() : null,
-                c.getParent() != null ? c.getParent().getName() : null,
-                c.getRootCollectionId(),
-                childCount,
-                itemCount,
-                c.getCreatedAt(),
-                c.getUpdatedAt()
-        );
-    }
-
-    private CollectionAttributeResponse toAttributeResponse(CollectionAttribute a) {
+    private CollectionAttributeResponse mapAttribute(CollectionAttribute a) {
         List<AttributeOptionDto> options = a.getDataType() == AttributeDataType.SELECT
                 ? optionRepository.findByAttributeIdOrderByPosition(a.getId())
-                    .stream()
-                    .map(o -> new AttributeOptionDto(o.getLabel(), o.getValue()))
-                    .toList()
+                        .stream()
+                        .map(o -> new AttributeOptionDto(o.getLabel(), o.getValue()))
+                        .toList()
                 : List.of();
-
-        return new CollectionAttributeResponse(
-                a.getId(),
-                a.getName(),
-                a.getKey(),
-                a.getDataType(),
-                a.isRequired(),
-                a.getPosition(),
-                a.isSystem(),
-                a.getSection(),
-                options
-        );
+        return collectionMapper.toAttributeResponse(a, options);
     }
 
     // Counts how many ancestors the collection has (root = 0, child of root = 1, ...).

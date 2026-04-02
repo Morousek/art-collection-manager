@@ -4,6 +4,7 @@ import cz.artcollectionmanager.common.storage.StorageService;
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.item.dto.ItemPhotoResponse;
 import cz.artcollectionmanager.feature.item.dto.ReorderPhotosRequest;
+import cz.artcollectionmanager.feature.item.mapper.ItemPhotoMapper;
 import cz.artcollectionmanager.feature.item.exception.InvalidPhotoException;
 import cz.artcollectionmanager.feature.item.exception.ItemNotFoundException;
 import cz.artcollectionmanager.feature.item.exception.ItemPhotoNotFoundException;
@@ -39,6 +40,7 @@ public class ItemPhotoService {
     private final ItemPhotoRepository photoRepository;
     private final ItemRepository itemRepository;
     private final StorageService storageService;
+    private final ItemPhotoMapper itemPhotoMapper;
 
     // ── Queries ───────────────────────────────────────────────────────────────
 
@@ -47,7 +49,7 @@ public class ItemPhotoService {
         UUID orgId = TenantContext.get();
         validateItemExists(itemId, orgId);
         return photoRepository.findByItemIdAndOrganizationIdOrderByPosition(itemId, orgId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(itemPhotoMapper::toResponse).toList();
     }
 
     // ── Commands ──────────────────────────────────────────────────────────────
@@ -90,7 +92,7 @@ public class ItemPhotoService {
         photo.setStorageKey(baseKey);
         photo.setVariants(variants);
 
-        return toResponse(photo);
+        return itemPhotoMapper.toResponse(photo);
     }
 
     @Transactional
@@ -132,7 +134,7 @@ public class ItemPhotoService {
         }
 
         // Managed entities — Hibernate flushes dirty changes automatically on commit.
-        return photoIds.stream().map(id -> toResponse(byId.get(id))).toList();
+        return photoIds.stream().map(id -> itemPhotoMapper.toResponse(byId.get(id))).toList();
     }
 
     // ── Private ───────────────────────────────────────────────────────────────
@@ -155,14 +157,4 @@ public class ItemPhotoService {
         }
     }
 
-    private ItemPhotoResponse toResponse(ItemPhoto photo) {
-        return new ItemPhotoResponse(
-                photo.getId(),
-                photo.getOriginalName(),
-                photo.getContentType(),
-                photo.getSizeBytes(),
-                photo.getPosition(),
-                photo.getVariants()
-        );
-    }
 }

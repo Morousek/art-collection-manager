@@ -3,11 +3,16 @@ package cz.artcollectionmanager.feature.item.service;
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundException;
 import cz.artcollectionmanager.feature.collection.model.Collection;
+import cz.artcollectionmanager.feature.collection.model.CollectionAttribute;
 import cz.artcollectionmanager.feature.collection.repository.CollectionAttributeRepository;
 import cz.artcollectionmanager.feature.collection.repository.CollectionRepository;
+import cz.artcollectionmanager.feature.creator.dto.CreatorSummary;
+import cz.artcollectionmanager.feature.creator.dto.ItemCreatorResponse;
+import cz.artcollectionmanager.feature.creator.repository.ItemCreatorRepository;
 import cz.artcollectionmanager.feature.item.dto.*;
 import cz.artcollectionmanager.feature.item.exception.InventoryNumberConflictException;
 import cz.artcollectionmanager.feature.item.exception.ItemNotFoundException;
+import cz.artcollectionmanager.feature.item.mapper.ItemMapper;
 import cz.artcollectionmanager.feature.item.model.Item;
 import cz.artcollectionmanager.common.dto.PageResponse;
 import cz.artcollectionmanager.feature.item.repository.ItemPhotoRepository;
@@ -35,6 +40,8 @@ public class ItemService {
     private final CollectionRepository collectionRepository;
     private final CollectionAttributeRepository attributeRepository;
     private final ItemPhotoRepository photoRepository;
+    private final ItemCreatorRepository itemCreatorRepository;
+    private final ItemMapper itemMapper;
 
     // ── Queries ───────────────────────────────────────────────────────────────
 
@@ -45,8 +52,12 @@ public class ItemService {
         Page<Item> page = params.hasQuery()
                 ? itemRepository.search(orgId, query, PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()))
                 : itemRepository.findByOrganizationId(orgId, pageable);
-        Map<UUID, ItemListItemResponse.MainPhotoSummary> mainPhotos = loadMainPhotos(page.getContent());
-        return PageResponse.of(page.map(item -> toListResponse(item, mainPhotos)));
+
+        List<Item> items = page.getContent();
+        Map<UUID, ItemListItemResponse.MainPhotoSummary> mainPhotos = loadMainPhotos(items);
+        Map<UUID, List<CreatorSummary>> creators = loadCreators(items);
+
+        return PageResponse.of(page.map(item -> itemMapper.toListResponse(item, mainPhotos, creators)));
     }
 
     @Transactional(readOnly = true)
@@ -55,7 +66,7 @@ public class ItemService {
         UUID orgId = TenantContext.get();
         List<Item> items = itemRepository.suggest(orgId, query.strip());
         Map<UUID, ItemListItemResponse.MainPhotoSummary> photos = loadMainPhotos(items);
-        return items.stream().map(item -> toSuggestResponse(item, photos)).toList();
+        return items.stream().map(item -> itemMapper.toSuggestResponse(item, photos)).toList();
     }
 
     @Transactional(readOnly = true)
@@ -63,20 +74,24 @@ public class ItemService {
         Collection collection = findCollection(collectionId);
         UUID orgId = TenantContext.get();
 
-        // Native CTE query does not support Pageable sort (Spring appends Java field names, not SQL columns).
-        // ORDER BY is hardcoded in the query itself, so we strip sort from Pageable here.
         Page<Item> page = recursive
                 ? itemRepository.findByCollectionIdRecursive(collection.getId(), orgId,
                         PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()))
                 : itemRepository.findByCollectionIdAndOrganizationId(collection.getId(), orgId, pageable);
 
-        Map<UUID, ItemListItemResponse.MainPhotoSummary> mainPhotos = loadMainPhotos(page.getContent());
-        return PageResponse.of(page.map(item -> toListResponse(item, mainPhotos)));
+        List<Item> items = page.getContent();
+        Map<UUID, ItemListItemResponse.MainPhotoSummary> mainPhotos = loadMainPhotos(items);
+        Map<UUID, List<CreatorSummary>> creators = loadCreators(items);
+
+        return PageResponse.of(page.map(item -> itemMapper.toListResponse(item, mainPhotos, creators)));
     }
 
     @Transactional(readOnly = true)
     public ItemResponse getById(UUID id) {
-        return toResponse(findItem(id));
+        Item item = findItem(id);
+        List<ItemCreatorResponse> creators = itemMapper.toItemCreatorResponses(
+                itemCreatorRepository.findByItemIdWithCreator(item.getId()));
+        return itemMapper.toResponse(item, creators);
     }
 
     // ── Commands ──────────────────────────────────────────────────────────────
@@ -94,7 +109,7 @@ public class ItemService {
                 .customValues(request.customValues() != null ? request.customValues() : new HashMap<>())
                 .build();
 
-        return toResponse(itemRepository.save(item));
+        return itemMapper.toResponse(itemRepository.save(item), List.of());
     }
 
     @Transactional
@@ -108,7 +123,10 @@ public class ItemService {
             item.setCustomValues(request.customValues());
         }
 
-        return toResponse(itemRepository.save(item));
+        Item saved = itemRepository.save(item);
+        List<ItemCreatorResponse> creators = itemMapper.toItemCreatorResponses(
+                itemCreatorRepository.findByItemIdWithCreator(saved.getId()));
+        return itemMapper.toResponse(saved, creators);
     }
 
     @Transactional
@@ -141,8 +159,8 @@ public class ItemService {
 
         List<String> warnings = new ArrayList<>();
 
-        UUID sourceRoot = findRootId(item.getCollection());
-        UUID targetRoot = findRootId(target);
+        UUID sourceRoot = item.getCollection().getRootCollectionId();
+        UUID targetRoot = target.getRootCollectionId();
 
         if (!sourceRoot.equals(targetRoot)) {
             Set<String> targetKeys = attributeRepository
@@ -186,53 +204,15 @@ public class ItemService {
         }
     }
 
-    private UUID findRootId(Collection collection) {
-        return collection.getRootCollectionId();
-    }
-
-    private ItemResponse toResponse(Item item) {
-        return new ItemResponse(
-                item.getId(),
-                item.getName(),
-                item.getInventoryNumber(),
-                item.getCollection().getId(),
-                item.getCustomValues(),
-                item.getCreatedAt(),
-                item.getUpdatedAt()
-        );
-    }
-
     private Map<UUID, ItemListItemResponse.MainPhotoSummary> loadMainPhotos(List<Item> items) {
         if (items.isEmpty()) return Map.of();
         List<UUID> itemIds = items.stream().map(Item::getId).toList();
-        return photoRepository.findMainPhotosByItemIds(itemIds).stream()
-                .collect(Collectors.toMap(
-                        p -> p.getItem().getId(),
-                        p -> new ItemListItemResponse.MainPhotoSummary(p.getId(), p.getVariants())
-                ));
+        return itemMapper.buildPhotoMap(photoRepository.findMainPhotosByItemIds(itemIds));
     }
 
-    private ItemListItemResponse toListResponse(Item item, Map<UUID, ItemListItemResponse.MainPhotoSummary> mainPhotos) {
-        return new ItemListItemResponse(
-                item.getId(),
-                item.getName(),
-                item.getInventoryNumber(),
-                item.getCreatedAt(),
-                item.getCollection().getId(),
-                item.getCollection().getName(),
-                mainPhotos.get(item.getId())
-        );
-    }
-
-    private ItemSuggestResponse toSuggestResponse(Item item, Map<UUID, ItemListItemResponse.MainPhotoSummary> photos) {
-        ItemListItemResponse.MainPhotoSummary photo = photos.get(item.getId());
-        String thumbnailUrl = photo != null ? photo.variants().get("thumb") : null;
-        return new ItemSuggestResponse(
-                item.getId(),
-                item.getName(),
-                item.getInventoryNumber(),
-                item.getCollection().getName(),
-                thumbnailUrl
-        );
+    private Map<UUID, List<CreatorSummary>> loadCreators(List<Item> items) {
+        if (items.isEmpty()) return Map.of();
+        List<UUID> itemIds = items.stream().map(Item::getId).toList();
+        return itemMapper.buildCreatorMap(itemCreatorRepository.findAllByItemIdsWithCreators(itemIds));
     }
 }
