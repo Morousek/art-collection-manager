@@ -18,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -33,14 +32,6 @@ public class ItemCreatorService {
     private final ItemRepository itemRepository;
     private final CreatorRepository creatorRepository;
     private final CreatorMapper creatorMapper;
-
-    @Transactional(readOnly = true)
-    public List<ItemCreatorResponse> getAll(UUID itemId) {
-        validateItemExists(itemId);
-        return itemCreatorRepository.findByItemIdWithCreator(itemId).stream()
-                .map(creatorMapper::toItemCreatorResponse)
-                .toList();
-    }
 
     @Transactional
     public ItemCreatorResponse add(UUID itemId, AddItemCreatorRequest request) {

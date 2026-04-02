@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -26,17 +25,6 @@ import java.util.UUID;
 public class ItemCreatorController {
 
     private final ItemCreatorService itemCreatorService;
-
-    @Operation(summary = "List all creators assigned to an item.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Creators returned."),
-            @ApiResponse(responseCode = "404", description = "Item not found.")
-    })
-    @GetMapping("/items/{itemId}/creators")
-    public List<ItemCreatorResponse> getAll(
-            @Parameter(description = "Item ID.") @PathVariable UUID itemId) {
-        return itemCreatorService.getAll(itemId);
-    }
 
     @Operation(summary = "Assign a creator to an item.")
     @ApiResponses({
