@@ -17,4 +17,9 @@ export const QUERY_KEYS = {
     detail: (id: string) => ['groups', id] as const,
     items: (id: string, page: number, size: number) => ['groups', id, 'items', { page, size }] as const,
   },
+  creators: {
+    all: (page: number, size: number, query?: string) => ['creators', { page, size, query }] as const,
+    detail: (id: string) => ['creators', id] as const,
+    suggest: (query: string) => ['creators', 'suggest', query] as const,
+  },
 } as const
