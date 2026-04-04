@@ -1,8 +1,11 @@
+export type Role = 'ADMIN' | 'EMPLOYEE'
+
 export interface MeResponse {
+  userId: string
   firstName: string
   lastName: string
   email: string
-  role: string
+  role: Role
   organizationName: string
 }
 
