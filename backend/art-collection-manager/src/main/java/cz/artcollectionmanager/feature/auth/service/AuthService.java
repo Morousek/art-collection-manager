@@ -1,9 +1,12 @@
 package cz.artcollectionmanager.feature.auth.service;
 
+import cz.artcollectionmanager.feature.account.model.Invitation;
 import cz.artcollectionmanager.feature.account.model.OrganizationMember;
 import cz.artcollectionmanager.feature.account.model.User;
+import cz.artcollectionmanager.feature.account.service.InvitationService;
 import cz.artcollectionmanager.feature.account.service.OrganizationService;
 import cz.artcollectionmanager.feature.account.service.UserService;
+import cz.artcollectionmanager.feature.auth.dto.AcceptInviteRequest;
 import cz.artcollectionmanager.feature.auth.dto.LoginRequest;
 import cz.artcollectionmanager.feature.auth.dto.RegisterRequest;
 import cz.artcollectionmanager.feature.auth.dto.TokenPair;
@@ -12,6 +15,7 @@ import cz.artcollectionmanager.feature.auth.exception.EmailNotVerifiedException;
 import cz.artcollectionmanager.feature.auth.exception.InvalidCredentialsException;
 import cz.artcollectionmanager.feature.auth.model.VerificationToken;
 import cz.artcollectionmanager.feature.auth.model.VerificationTokenType;
+import cz.artcollectionmanager.common.email.EmailService;
 import cz.artcollectionmanager.feature.auth.provider.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,6 +29,7 @@ public class AuthService {
 
     private final UserService userService;
     private final OrganizationService organizationService;
+    private final InvitationService invitationService;
     private final RefreshTokenService refreshTokenService;
     private final VerificationTokenService verificationTokenService;
     private final EmailService emailService;
@@ -148,6 +153,30 @@ public class AuthService {
     @Transactional
     public void logout(String rawRefreshToken) {
         refreshTokenService.revoke(rawRefreshToken);
+    }
+
+    @Transactional
+    public TokenPair acceptInvite(AcceptInviteRequest request) {
+        Invitation invitation = invitationService.validate(request.token());
+
+        if (userService.existsByEmail(invitation.getEmail())) {
+            throw new EmailAlreadyExistsException();
+        }
+
+        User user = userService.create(
+                invitation.getEmail(),
+                request.password(),
+                request.firstName(),
+                request.lastName()
+        );
+        userService.verifyEmail(user);
+
+        organizationService.addMember(user, invitation.getOrganization(), invitation.getRole());
+        invitationService.consume(invitation);
+
+        OrganizationMember member = organizationService.findMemberByUserId(user.getId())
+                .orElseThrow(InvalidCredentialsException::new);
+        return issueTokenPair(user, member);
     }
 
     // ── Private ───────────────────────────────────────────────────────────────
