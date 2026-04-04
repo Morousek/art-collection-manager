@@ -1,4 +1,4 @@
-package cz.artcollectionmanager.feature.auth.service;
+package cz.artcollectionmanager.common.email;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,9 +17,6 @@ public class JavaMailEmailService implements EmailService {
 
     @Value("${app.mail.from}")
     private String from;
-
-    @Value("${app.verification.base-url}")
-    private String baseUrl;
 
     @Override
     public void sendEmailVerification(String to, String firstName, String verificationUrl) {
@@ -50,6 +47,16 @@ public class JavaMailEmailService implements EmailService {
         ctx.setVariable("url", resetUrl);
         String html = templateEngine.process("email/password-reset", ctx);
         send(to, "Obnovení hesla", html);
+    }
+
+    @Override
+    public void sendInvitation(String to, String inviterName, String organizationName, String acceptUrl) {
+        Context ctx = new Context();
+        ctx.setVariable("inviterName", inviterName);
+        ctx.setVariable("organizationName", organizationName);
+        ctx.setVariable("url", acceptUrl);
+        String html = templateEngine.process("email/invitation", ctx);
+        send(to, inviterName + " vás zve do organizace " + organizationName, html);
     }
 
     // ── Private ───────────────────────────────────────────────────────────────

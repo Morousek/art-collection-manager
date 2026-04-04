@@ -1,4 +1,4 @@
-package cz.artcollectionmanager.feature.auth.service;
+package cz.artcollectionmanager.common.email;
 
 public interface EmailService {
 
@@ -7,4 +7,6 @@ public interface EmailService {
     void sendEmailVerificationResend(String to, String firstName, String verificationUrl);
 
     void sendPasswordReset(String to, String firstName, String resetUrl);
+
+    void sendInvitation(String to, String inviterName, String organizationName, String acceptUrl);
 }

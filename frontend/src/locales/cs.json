@@ -116,9 +116,64 @@
     "back":              "Zpět"
   },
   "roles": {
-    "ADMIN":  "Administrátor",
-    "OWNER":  "Vlastník",
-    "MEMBER": "Člen"
+    "ADMIN":    "Administrátor",
+    "EMPLOYEE": "Zaměstnanec"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "tabs": {
+      "members": "Uživatelé"
+    },
+    "members": {
+      "name":     "Jméno",
+      "email":    "E-mail",
+      "role":     "Role",
+      "joinedAt": "Přidán",
+      "actions":  "Akce",
+      "invite":   "Pozvat uživatele",
+      "changeRole":   "Změnit roli",
+      "remove":       "Odebrat",
+      "removeConfirm": "Opravdu chcete odebrat tohoto člena?",
+      "inviteDialog": {
+        "title":       "Pozvat uživatele",
+        "email":       "E-mail",
+        "emailPlaceholder": "jmeno@galerie.cz",
+        "role":        "Role",
+        "submit":      "Odeslat pozvánku",
+        "submitting":  "Odesílám...",
+        "successToast": "Pozvánka byla odeslána."
+      },
+      "successToasts": {
+        "roleUpdated":  "Role byla změněna.",
+        "memberRemoved": "Člen byl odebrán."
+      },
+      "errors": {
+        "MEMBER_ALREADY_EXISTS": "Uživatel je již členem organizace nebo má čekající pozvánku.",
+        "MEMBER_LAST_ADMIN":     "Nelze odebrat nebo změnit roli posledního administrátora.",
+        "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+      }
+    },
+    "invitations": {
+      "title":     "Čekající pozvánky",
+      "email":     "E-mail",
+      "role":      "Role",
+      "expiresAt": "Platí do",
+      "cancel":    "Zrušit",
+      "cancelConfirm": "Opravdu chcete zrušit tuto pozvánku?",
+      "cancelSuccess": "Pozvánka byla zrušena."
+    }
+  },
+  "acceptInvite": {
+    "title":    "Přijmout pozvánku",
+    "subtitle": "Vyplňte své údaje a připojte se k organizaci.",
+    "submit":   "Vytvořit účet a připojit se",
+    "submitting": "Vytvářím účet...",
+    "errors": {
+      "INVITATION_NOT_FOUND": "Pozvánka nebyla nalezena nebo již byla použita.",
+      "INVITATION_EXPIRED":   "Platnost pozvánky vypršela.",
+      "AUTH_EMAIL_EXISTS":    "Uživatel s tímto e-mailem již existuje.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    }
   },
   "collections": {
     "allCollections":      "Všechny sbírky",

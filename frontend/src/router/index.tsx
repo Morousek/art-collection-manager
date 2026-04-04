@@ -9,6 +9,7 @@ import CheckEmailPage from '../pages/auth/CheckEmailPage'
 import VerifyEmailPage from '../pages/auth/VerifyEmailPage'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
+import AcceptInvitePage from '../pages/auth/AcceptInvitePage'
 import DashboardPage from '../pages/dashboard/DashboardPage'
 import CollectionsPage from '../pages/collections/CollectionsPage'
 import CollectionDetailPage from '../pages/collections/CollectionDetailPage'
@@ -35,8 +36,9 @@ export const router = createBrowserRouter([
     children: [
       { path: '/check-email',     element: <CheckEmailPage /> },
       { path: '/verify',          element: <VerifyEmailPage /> },
-      { path: '/forgot-password', element: <ForgotPasswordPage /> },
-      { path: '/reset-password',  element: <ResetPasswordPage /> },
+      { path: '/forgot-password',  element: <ForgotPasswordPage /> },
+      { path: '/reset-password',   element: <ResetPasswordPage /> },
+      { path: '/accept-invite',    element: <AcceptInvitePage /> },
     ],
   },
   {

@@ -105,12 +105,23 @@ public class AuthController {
         OrganizationMember member = organizationService.findMemberByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("MEMBER_NOT_FOUND"));
         return ResponseEntity.ok(new MeResponse(
+                user.getId(),
                 user.getFirstName(),
                 user.getLastName(),
                 user.getEmail(),
                 member.getRole().name(),
                 member.getOrganization().getName()
         ));
+    }
+
+    @PostMapping("/accept-invite")
+    public ResponseEntity<Void> acceptInvite(
+            @Valid @RequestBody AcceptInviteRequest request,
+            HttpServletResponse response
+    ) {
+        TokenPair tokens = authService.acceptInvite(request);
+        setTokenCookies(response, tokens);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/logout")

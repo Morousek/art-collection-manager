@@ -37,7 +37,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/auth/login", "/auth/register", "/auth/refresh", "/auth/logout",
-                                "/auth/verify", "/auth/forgot-password", "/auth/reset-password", "/auth/resend-verification"
+                                "/auth/verify", "/auth/forgot-password", "/auth/reset-password",
+                                "/auth/resend-verification", "/auth/accept-invite"
                         ).permitAll()
                         .requestMatchers(
                                 "/docs",
