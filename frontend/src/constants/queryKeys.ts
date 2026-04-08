@@ -27,4 +27,14 @@ export const QUERY_KEYS = {
     all: ['members'] as const,
     invitations: ['members', 'invitations'] as const,
   },
+  counterparties: {
+    detail: (id: string) => ['counterparties', id] as const,
+    suggest: (query: string) => ['counterparties', 'suggest', query] as const,
+  },
+  loans: {
+    all: (params: object) => ['loans', params] as const,
+    detail: (id: string) => ['loans', id] as const,
+    byItem: (itemId: string) => ['loans', 'item', itemId] as const,
+    byCounterparty: (counterpartyId: string) => ['loans', 'counterparty', counterpartyId] as const,
+  },
 } as const
