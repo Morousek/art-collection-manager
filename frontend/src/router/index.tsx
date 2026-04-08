@@ -21,6 +21,8 @@ import GroupsPage from '../pages/groups/GroupsPage'
 import GroupDetailPage from '../pages/groups/GroupDetailPage'
 import DocumentsPage from '../pages/documents/DocumentsPage'
 import LoansPage from '../pages/loans/LoansPage'
+import LoanDetailPage from '../pages/loans/LoanDetailPage'
+import CounterpartyDetailPage from '../pages/counterparties/CounterpartyDetailPage'
 import SettingsPage from '../pages/settings/SettingsPage'
 
 export const router = createBrowserRouter([
@@ -58,7 +60,9 @@ export const router = createBrowserRouter([
           { path: '/groups',        element: <GroupsPage /> },
           { path: '/groups/:id',    element: <GroupDetailPage /> },
           { path: '/documents',     element: <DocumentsPage /> },
-          { path: '/loans',         element: <LoansPage /> },
+          { path: '/loans',                   element: <LoansPage /> },
+          { path: '/loans/:id',               element: <LoanDetailPage /> },
+          { path: '/counterparties/:id',      element: <CounterpartyDetailPage /> },
           { path: '/settings',      element: <SettingsPage /> },
         ],
       },
