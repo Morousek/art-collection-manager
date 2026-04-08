@@ -14,13 +14,6 @@ import LoanStatusBadge from '../../components/loans/LoanStatusBadge'
 import ReturnLoanDialog from '../../components/loans/ReturnLoanDialog'
 import type { LoanItemResponse } from '../../types/loans'
 
-const SKELETON_COLS = [
-  { type: 'text' as const },
-  { type: 'text' as const },
-  { type: 'text' as const },
-  { type: 'action' as const },
-]
-
 export default function LoanDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { t } = useTranslation()
