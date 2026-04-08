@@ -1,7 +1,7 @@
 import { useParams } from 'react-router'
 import { useTabParam } from '../../hooks/useTabParam'
 import { useTranslation } from 'react-i18next'
-import { Camera, FileText, Info } from 'lucide-react'
+import { Camera, FileText, Info, Archive } from 'lucide-react'
 import { Tabs } from 'radix-ui'
 import { useItem } from '../../hooks/items/useItem'
 import { useCollection } from '../../hooks/collections/useCollection'
@@ -10,8 +10,9 @@ import { usePageHeader } from '../../hooks/usePageHeader'
 import ItemInfoTab from '../../components/items/detail/ItemInfoTab'
 import ItemPhotosTab from '../../components/items/detail/ItemPhotosTab'
 import ItemDocumentsTab from '../../components/items/detail/ItemDocumentsTab'
+import ItemLoansTab from '../../components/items/detail/ItemLoansTab'
 
-type Tab = 'info' | 'photos' | 'documents'
+type Tab = 'info' | 'photos' | 'documents' | 'loans'
 
 const triggerClass =
   'flex items-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors cursor-pointer outline-none ' +
@@ -75,6 +76,10 @@ export default function ItemDetailPage() {
             <FileText size={14} />
             {t('items.tabs.documents')}
           </Tabs.Trigger>
+          <Tabs.Trigger value="loans" className={triggerClass}>
+            <Archive size={14} />
+            {t('items.tabs.loans')}
+          </Tabs.Trigger>
         </Tabs.List>
 
         <Tabs.Content value="info" tabIndex={-1}>
@@ -85,6 +90,9 @@ export default function ItemDetailPage() {
         </Tabs.Content>
         <Tabs.Content value="documents" tabIndex={-1}>
           <ItemDocumentsTab itemId={id!} />
+        </Tabs.Content>
+        <Tabs.Content value="loans" tabIndex={-1}>
+          <ItemLoansTab itemId={id!} />
         </Tabs.Content>
       </Tabs.Root>
     </div>

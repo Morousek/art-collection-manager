@@ -316,7 +316,8 @@
     "tabs": {
       "info":      "Základní informace",
       "photos":    "Fotografie",
-      "documents": "Dokumenty"
+      "documents": "Dokumenty",
+      "loans":     "Výpůjčky"
     },
     "documents": {
       "empty":         "Zatím zde nejsou žádné dokumenty.",
@@ -557,6 +558,123 @@
     },
     "errors": {
       "CREATOR_NOT_FOUND": "Autor nebyl nalezen.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    }
+  },
+  "counterparties": {
+    "types": {
+      "PERSON": "Fyzická osoba",
+      "ORGANIZATION": "Organizace"
+    },
+    "fields": {
+      "name": "Název",
+      "namePlaceholder": "např. Galerie Rudolfinum",
+      "type": "Typ",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "note": "Poznámka"
+    },
+    "create": {
+      "title": "Nová protistrana",
+      "submit": "Vytvořit",
+      "submitting": "Vytváření...",
+      "successToast": "Protistrana byla vytvořena."
+    },
+    "edit": {
+      "button": "Upravit",
+      "title": "Upravit protistranu",
+      "submit": "Uložit změny",
+      "submitting": "Ukládám...",
+      "successToast": "Protistrana byla upravena."
+    },
+    "errors": {
+      "COUNTERPARTY_NOT_FOUND": "Protistrana nebyla nalezena.",
+      "COUNTERPARTY_HAS_LOANS": "Protistranu nelze smazat, má evidované výpůjčky.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    }
+  },
+  "loans": {
+    "new": "Nová výpůjčka",
+    "emptyTitle": "Žádné výpůjčky",
+    "emptySubtitle": "Evidujte, komu jste předměty půjčili nebo co máte v zápůjčce.",
+    "types": {
+      "OUTGOING": "Půjčené ven",
+      "INCOMING": "Přijaté zápůjčky"
+    },
+    "status": {
+      "ACTIVE": "Aktivní",
+      "OVERDUE": "Po termínu",
+      "RETURNED": "Vráceno"
+    },
+    "fields": {
+      "counterparty": "Protistrana",
+      "counterpartyPlaceholder": "Hledat protistranu...",
+      "loanType": "Typ výpůjčky",
+      "loanedAt": "Datum zapůjčení",
+      "expectedReturnAt": "Termín vrácení",
+      "purpose": "Účel",
+      "purposePlaceholder": "např. Výstava Klimt 2026",
+      "notes": "Poznámky",
+      "items": "Předměty",
+      "itemsPlaceholder": "Hledat předmět..."
+    },
+    "create": {
+      "title": "Nová výpůjčka",
+      "submit": "Vytvořit výpůjčku",
+      "submitting": "Vytváření...",
+      "successToast": "Výpůjčka byla vytvořena.",
+      "addItem": "Přidat předmět",
+      "typeToSearch": "Zadejte alespoň 2 znaky pro vyhledání.",
+      "noItemResults": "Žádné předměty nenalezeny.",
+      "noCounterpartyResults": "Protistrana nenalezena. Vytvořte novou.",
+      "createCounterparty": "Vytvořit: \"{{name}}\""
+    },
+    "return": {
+      "button": "Vrátit",
+      "buttonAll": "Vrátit vše",
+      "title": "Potvrdit vrácení",
+      "description": "Nastavte datum vrácení. Výchozí je dnešní datum.",
+      "returnedAt": "Datum vrácení",
+      "submit": "Potvrdit",
+      "submitting": "Ukládání...",
+      "successToast": "Vrácení bylo zaznamenáno.",
+      "itemSuccessToast": "Předmět byl vrácen."
+    },
+    "detail": {
+      "items": "Předměty v výpůjčce",
+      "itemName": "Předmět",
+      "collection": "Sbírka",
+      "returnedAt": "Vráceno",
+      "itemReturned": "Vráceno",
+      "status": "Stav"
+    },
+    "tabs": {
+      "outgoing": "Půjčené ven",
+      "incoming": "Přijaté zápůjčky"
+    },
+    "filter": {
+      "all": "Vše",
+      "active": "Aktivní",
+      "overdue": "Po termínu",
+      "returned": "Vráceno"
+    },
+    "validation": {
+      "counterparty": {
+        "required": "Protistrana je povinná."
+      },
+      "loanedAt": {
+        "required": "Datum zapůjčení je povinné."
+      },
+      "items": {
+        "required": "Přidejte alespoň jeden předmět."
+      }
+    },
+    "errors": {
+      "LOAN_NOT_FOUND": "Výpůjčka nebyla nalezena.",
+      "LOAN_ITEM_NOT_FOUND": "Předmět výpůjčky nebyl nalezen.",
+      "ITEM_ALREADY_ON_LOAN": "Předmět je již půjčen — nelze evidovat další výpůjčku stejného typu.",
+      "ITEM_NOT_AVAILABLE": "Předmět není k dispozici — je evidován v aktivní výpůjčce.",
+      "LOAN_ALREADY_CLOSED": "Výpůjčka je již uzavřena.",
       "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
     }
   }
