@@ -84,6 +84,9 @@ build-frontend:
 package-backend:
   stage: package
   image: $CI_REGISTRY/ict/images/buildah:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "develop"
   variables:
     BUILDAH_ISOLATION: chroot
   needs:
@@ -101,6 +104,9 @@ package-backend:
 package-nginx:
   stage: package
   image: $CI_REGISTRY/ict/images/buildah:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "develop"
   variables:
     BUILDAH_ISOLATION: chroot
   needs:
