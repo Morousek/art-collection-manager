@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog } from 'radix-ui'
-import { X } from 'lucide-react'
 import { Button } from '../common/Button'
 import { Input } from '../common/Input'
+import { DialogShell } from '../common/DialogShell'
 
 interface Props {
   open: boolean
@@ -50,28 +49,15 @@ export default function ReturnLoanDialog({ open, onOpenChange, onConfirm, isConf
   const { t } = useTranslation()
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-sm bg-white rounded-2xl shadow-xl p-6 focus:outline-none">
-          <div className="flex items-center justify-between mb-4">
-            <Dialog.Title className="text-base font-semibold text-slate-900">
-              {t('loans.return.title')}
-            </Dialog.Title>
-            <Dialog.Close className="text-slate-400 hover:text-slate-600 cursor-pointer">
-              <X size={18} />
-            </Dialog.Close>
-          </div>
-          <p className="text-sm text-slate-500 mb-4">{t('loans.return.description')}</p>
-          {open && (
-            <ReturnLoanForm
-              onClose={() => onOpenChange(false)}
-              onConfirm={onConfirm}
-              isConfirming={isConfirming}
-            />
-          )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <DialogShell open={open} onOpenChange={onOpenChange} title={t('loans.return.title')} maxWidth="sm">
+      <p className="text-sm text-slate-500 mb-4">{t('loans.return.description')}</p>
+      {open && (
+        <ReturnLoanForm
+          onClose={() => onOpenChange(false)}
+          onConfirm={onConfirm}
+          isConfirming={isConfirming}
+        />
+      )}
+    </DialogShell>
   )
 }

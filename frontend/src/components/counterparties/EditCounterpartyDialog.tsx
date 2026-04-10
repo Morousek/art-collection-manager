@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog } from 'radix-ui'
-import { X } from 'lucide-react'
 import { Button } from '../common/Button'
-import { Input } from '../common/Input'
-import { Textarea } from '../common/Textarea'
+import { DialogShell } from '../common/DialogShell'
+import CounterpartyFormFields from './CounterpartyFormFields'
 import { useCounterpartyMutations } from '../../hooks/counterparties/useCounterpartyMutations'
 import { useApiError } from '../../hooks/useApiError'
 import { toast } from '../../hooks/useToast'
@@ -16,6 +14,7 @@ interface Props {
   counterparty: CounterpartyResponse
 }
 
+// Inner form — unmounts on close, so state resets naturally without useEffect
 function EditCounterpartyForm({
   counterparty,
   onClose,
@@ -60,55 +59,12 @@ function EditCounterpartyForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <Input
-        label={`${t('counterparties.fields.name')} *`}
-        placeholder={t('counterparties.fields.namePlaceholder')}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        autoFocus
-      />
-
-      <div>
-        <label className="block text-xs font-medium text-slate-700 mb-1.5">
-          {t('counterparties.fields.type')}
-        </label>
-        <div className="flex gap-2">
-          {(['ORGANIZATION', 'PERSON'] as CounterpartyType[]).map((t_) => (
-            <button
-              key={t_}
-              type="button"
-              onClick={() => setType(t_)}
-              className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium border transition-colors ${
-                type === t_
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
-              }`}
-            >
-              {t(`counterparties.types.${t_}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <Input
-          label={t('counterparties.fields.email')}
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <Input
-          label={t('counterparties.fields.phone')}
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-      </div>
-
-      <Textarea
-        label={t('counterparties.fields.note')}
-        rows={2}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
+      <CounterpartyFormFields
+        name={name} onNameChange={setName}
+        type={type} onTypeChange={setType}
+        email={email} onEmailChange={setEmail}
+        phone={phone} onPhoneChange={setPhone}
+        note={note} onNoteChange={setNote}
       />
 
       <div className="flex gap-3 pt-1">
@@ -127,26 +83,13 @@ export default function EditCounterpartyDialog({ open, onOpenChange, counterpart
   const { t } = useTranslation()
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md bg-white rounded-2xl shadow-xl p-6 focus:outline-none">
-          <div className="flex items-center justify-between mb-5">
-            <Dialog.Title className="text-base font-semibold text-slate-900">
-              {t('counterparties.edit.title')}
-            </Dialog.Title>
-            <Dialog.Close className="text-slate-400 hover:text-slate-600 cursor-pointer">
-              <X size={18} />
-            </Dialog.Close>
-          </div>
-          {open && (
-            <EditCounterpartyForm
-              counterparty={counterparty}
-              onClose={() => onOpenChange(false)}
-            />
-          )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <DialogShell open={open} onOpenChange={onOpenChange} title={t('counterparties.edit.title')}>
+      {open && (
+        <EditCounterpartyForm
+          counterparty={counterparty}
+          onClose={() => onOpenChange(false)}
+        />
+      )}
+    </DialogShell>
   )
 }
