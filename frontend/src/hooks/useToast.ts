@@ -27,7 +27,7 @@ export function toast(options: ToastOptions) {
   listeners.forEach((fn) => fn(item))
 }
 
-// Hook používaný pouze Toaster komponentou
+// Used only by the Toaster component
 export function useToastStore() {
   const [toasts, setToasts] = useState<ToastItem[]>([])
 

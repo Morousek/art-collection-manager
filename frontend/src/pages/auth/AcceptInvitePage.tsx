@@ -74,6 +74,7 @@ export default function AcceptInvitePage() {
           variant={errors.firstName ? 'error' : 'default'}
           helperText={errors.firstName?.message}
           autoComplete="given-name"
+          autoFocus
           {...register('firstName', { required: true })}
         />
         <Input

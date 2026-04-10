@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AlertDialog } from '../../common/AlertDialog/AlertDialog'
+import { AlertDialog } from '../../common/AlertDialog'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
@@ -114,10 +114,11 @@ export default function ItemInfoTab({ item, attributes }: Props) {
               {t('common.cancel')}
             </Button>
             <Button
+              form="edit-item-form"
+              type="submit"
               size="sm"
               leftIcon={<Check size={13} />}
               isLoading={isSubmitting}
-              onClick={() => void handleSubmit(onSubmit)()}
             >
               {t('items.edit.submit')}
             </Button>
@@ -141,45 +142,47 @@ export default function ItemInfoTab({ item, attributes }: Props) {
       </HeaderActions>
 
       <div className="space-y-8 max-w-2xl">
-        {/* Identification section — only visible in edit mode */}
         {isEditMode && (
-          <section className="space-y-3">
-            <h3 className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
-              {t('items.sections.identification')}
-            </h3>
-            <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-4">
-              <Input
-                label={t('items.fields.name')}
-                placeholder={t('items.fields.namePlaceholder')}
-                variant={errors.name ? 'error' : 'default'}
-                helperText={errors.name?.message}
-                {...register('name')}
-              />
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-slate-700">
-                  {t('items.fields.inventoryNumber')}
-                </label>
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <Input
-                      placeholder={t('items.fields.inventoryNumberPlaceholder')}
-                      {...register('inventoryNumber')}
-                    />
+          <form id="edit-item-form" onSubmit={handleSubmit(onSubmit)}>
+            <section className="space-y-3">
+              <h3 className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
+                {t('items.sections.identification')}
+              </h3>
+              <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-4">
+                <Input
+                  label={t('items.fields.name')}
+                  placeholder={t('items.fields.namePlaceholder')}
+                  variant={errors.name ? 'error' : 'default'}
+                  helperText={errors.name?.message}
+                  autoFocus
+                  {...register('name')}
+                />
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-sm font-medium text-slate-700">
+                    {t('items.fields.inventoryNumber')}
+                  </label>
+                  <div className="flex gap-2">
+                    <div className="flex-1">
+                      <Input
+                        placeholder={t('items.fields.inventoryNumberPlaceholder')}
+                        {...register('inventoryNumber')}
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<RefreshCw size={13} />}
+                      isLoading={isSuggesting}
+                      onClick={handleSuggest}
+                    >
+                      {t('items.fields.suggest')}
+                    </Button>
                   </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    leftIcon={<RefreshCw size={13} />}
-                    isLoading={isSuggesting}
-                    onClick={handleSuggest}
-                  >
-                    {t('items.fields.suggest')}
-                  </Button>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </form>
         )}
 
         {/* Creators section */}

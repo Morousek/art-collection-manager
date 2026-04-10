@@ -44,7 +44,7 @@ export interface CreateCreatorRequest {
   biography?: string | null
 }
 
-export interface UpdateCreatorRequest extends CreateCreatorRequest {}
+export type UpdateCreatorRequest = CreateCreatorRequest
 
 export interface AddItemCreatorRequest {
   creatorId: string

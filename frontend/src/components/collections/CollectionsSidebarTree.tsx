@@ -94,7 +94,7 @@ function TreeItem({
     )
   }
 
-  // depth >= 1: rekurzivní sub-item s podporou dalšího zanořování
+  // depth >= 1: recursive sub-item with support for further nesting
   return (
     <div>
       <div
@@ -154,7 +154,7 @@ export default function CollectionsSidebarTree() {
   const toggle = (id: string) =>
     setExpanded((prev) => {
       const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
+      if (next.has(id)) { next.delete(id) } else { next.add(id) }
       return next
     })
 

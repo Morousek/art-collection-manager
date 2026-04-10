@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Camera, Trash2 } from 'lucide-react'
 import { Table } from '../common/Table'
-import { AlertDialog } from '../common/AlertDialog/AlertDialog'
+import { AlertDialog } from '../common/AlertDialog'
 import { useItemMutations } from '../../hooks/items/useItemMutations'
 import { useApiError } from '../../hooks/useApiError'
 import { toast } from '../../hooks/useToast'
@@ -110,7 +110,6 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
           ) : (
             items.map((item) => (
               <Table.Row key={item.id} onClick={() => navigate(`/items/${item.id}`)}>
-                {/* Foto thumbnail */}
                 <Table.Cell className="w-14 px-3">
                   {item.mainPhoto ? (
                     <img
@@ -125,10 +124,8 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
                   )}
                 </Table.Cell>
 
-                {/* Název */}
                 <Table.Cell className="font-medium text-slate-900">{item.name}</Table.Cell>
 
-                {/* Inventární číslo */}
                 <Table.Cell>
                   {item.inventoryNumber ? (
                     <span className="font-mono text-xs text-slate-500">{item.inventoryNumber}</span>
@@ -139,12 +136,10 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
                   )}
                 </Table.Cell>
 
-                {/* Sbírka */}
                 {showCollection && (
                   <Table.Cell className="text-xs text-slate-400">{item.collectionName ?? '—'}</Table.Cell>
                 )}
 
-                {/* Autoři */}
                 <Table.Cell>
                   {item.creators.length === 0 ? (
                     <span className="text-xs text-slate-300">—</span>
@@ -166,12 +161,10 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
                   )}
                 </Table.Cell>
 
-                {/* Datum */}
                 <Table.Cell className="text-xs text-slate-400">
                   {new Date(item.createdAt).toLocaleDateString('cs-CZ')}
                 </Table.Cell>
 
-                {/* Akce */}
                 <Table.Cell>
                   <button
                     onClick={(e) => openConfirm(item, e)}

@@ -72,6 +72,7 @@ export default function ResetPasswordPage() {
           variant={errors.password ? 'error' : 'default'}
           helperText={errors.password?.message}
           autoComplete="new-password"
+          autoFocus
           {...register('password')}
         />
 

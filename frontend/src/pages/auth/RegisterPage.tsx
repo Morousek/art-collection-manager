@@ -62,6 +62,7 @@ export default function RegisterPage() {
             variant={errors.firstName ? 'error' : 'default'}
             helperText={errors.firstName?.message}
             autoComplete="given-name"
+            autoFocus
             {...register('firstName')}
           />
           <Input
