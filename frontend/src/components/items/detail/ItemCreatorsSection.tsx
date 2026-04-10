@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Plus, X, Users } from 'lucide-react'
 import { Button } from '../../common/Button'
+import { Badge } from '../../common/Badge'
 import AddCreatorToItemDialog from './AddCreatorToItemDialog'
 import { useItemCreatorMutations } from '../../../hooks/creators/useCreatorMutations'
 import { useApiError } from '../../../hooks/useApiError'
@@ -75,9 +76,9 @@ export default function ItemCreatorsSection({ itemId, creators }: Props) {
                   >
                     {creator.name}
                   </Link>
-                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${CREATOR_TYPE_STYLES[creator.type]}`}>
+                  <Badge size="sm" className={`shrink-0 ${CREATOR_TYPE_STYLES[creator.type]}`}>
                     {t(`creators.types.${creator.type}`)}
-                  </span>
+                  </Badge>
                   {creator.role && (
                     <span className="text-xs text-slate-400 italic truncate">{creator.role}</span>
                   )}

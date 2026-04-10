@@ -10,6 +10,7 @@ import { toast } from '../../hooks/useToast'
 import { Button } from '../../components/common/Button'
 import { HeaderActions } from '../../components/common/HeaderActions'
 import { Table } from '../../components/common/Table'
+import { DetailHeader } from '../../components/common/DetailHeader'
 import LoanStatusBadge from '../../components/loans/LoanStatusBadge'
 import ReturnLoanDialog from '../../components/loans/ReturnLoanDialog'
 import type { LoanItemResponse } from '../../types/loans'
@@ -54,12 +55,7 @@ export default function LoanDetailPage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-8 w-64 rounded-lg bg-slate-100 animate-pulse" />
-        <div className="h-4 w-40 rounded bg-slate-100 animate-pulse" />
-      </div>
-    )
+    return <DetailHeader.Skeleton />
   }
 
   if (!loan) return null
@@ -82,24 +78,26 @@ export default function LoanDetailPage() {
         )}
       </HeaderActions>
 
-      {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-3 mb-2">
-          <Link
-            to={`/counterparties/${loan.counterparty.id}`}
-            className="text-xl font-bold text-slate-900 hover:text-slate-600"
-          >
-            {loan.counterparty.name}
-          </Link>
-          <LoanStatusBadge status={loan.status} />
-        </div>
+      <DetailHeader
+        title={
+          <div className="flex items-center gap-3">
+            <Link
+              to={`/counterparties/${loan.counterparty.id}`}
+              className="text-xl font-bold text-slate-900 hover:text-slate-600"
+            >
+              {loan.counterparty.name}
+            </Link>
+            <LoanStatusBadge status={loan.status} />
+          </div>
+        }
+      >
         <div className="flex items-center gap-2 text-sm text-slate-500">
           <TypeIcon size={14} />
           <span>{t(`loans.types.${loan.loanType}`)}</span>
           <span className="text-slate-300">·</span>
           <span>{t(`counterparties.types.${loan.counterparty.type}`)}</span>
         </div>
-      </div>
+      </DetailHeader>
 
       {/* Metadata */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 p-4 bg-white border border-slate-200 rounded-xl">
@@ -173,17 +171,13 @@ export default function LoanDetailPage() {
               <Table.Cell>
                 {loanItem.returnedAt ? (
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">
-                      {t('loans.status.RETURNED')}
-                    </span>
+                    <LoanStatusBadge status="RETURNED" />
                     <span className="text-xs text-slate-400">
                       {new Date(loanItem.returnedAt).toLocaleDateString('cs-CZ')}
                     </span>
                   </div>
                 ) : (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700">
-                    {t('loans.status.ACTIVE')}
-                  </span>
+                  <LoanStatusBadge status="ACTIVE" />
                 )}
               </Table.Cell>
               {isActive && (

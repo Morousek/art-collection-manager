@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router'
 import { Archive, ArrowUpRight } from 'lucide-react'
 import { useLoansByItem } from '../../../hooks/loans/useLoans'
 import { Table } from '../../common/Table'
+import { Badge } from '../../common/Badge'
+import LoanStatusBadge from '../../loans/LoanStatusBadge'
 
 interface Props {
   itemId: string
@@ -36,9 +38,9 @@ export default function ItemLoansTab({ itemId }: Props) {
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-700">
+          <Badge className="bg-amber-100 text-amber-700">
             {t('loans.status.ACTIVE')}
-          </span>
+          </Badge>
         </Link>
       )}
 
@@ -87,17 +89,13 @@ export default function ItemLoansTab({ itemId }: Props) {
               <Table.Cell>
                 {loan.itemReturnedAt ? (
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">
-                      {t('loans.status.RETURNED')}
-                    </span>
+                    <LoanStatusBadge status="RETURNED" />
                     <span className="text-xs text-slate-400">
                       {new Date(loan.itemReturnedAt).toLocaleDateString('cs-CZ')}
                     </span>
                   </div>
                 ) : (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700">
-                    {t('loans.status.ACTIVE')}
-                  </span>
+                  <LoanStatusBadge status="ACTIVE" />
                 )}
               </Table.Cell>
             </Table.Row>

@@ -7,6 +7,7 @@ import { usePageHeader } from '../../hooks/usePageHeader'
 import { Button } from '../../components/common/Button'
 import { HeaderActions } from '../../components/common/HeaderActions'
 import CreateCollectionDialog from '../../components/collections/CreateCollectionDialog'
+import { Skeleton } from '../../components/common/Skeleton'
 
 export default function CollectionsPage() {
   const { t } = useTranslation()
@@ -33,9 +34,7 @@ export default function CollectionsPage() {
 
       {isLoading && (
         <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-36 rounded-xl bg-slate-100 animate-pulse" />
-          ))}
+          <Skeleton count={4} height="h-36" rounded="rounded-xl" />
         </div>
       )}
 

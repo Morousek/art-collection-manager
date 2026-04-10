@@ -16,16 +16,15 @@ import CollectionAttributesList from '../../components/collections/attributes/Co
 import ItemsTable from '../../components/items/ItemsTable'
 import CreateItemDialog from '../../components/items/CreateItemDialog'
 import { HeaderActions } from '../../components/common/HeaderActions'
+import { Skeleton } from '../../components/common/Skeleton'
+import { Badge } from '../../components/common/Badge'
+import { DetailHeader } from '../../components/common/DetailHeader'
+import { TAB_TRIGGER_CLASS } from '../../constants/ui.constants'
 import type { CollectionResponse } from '../../types/collections'
 
 const MAX_DEPTH = 5
 
 type Tab = 'subcollections' | 'items' | 'attributes'
-
-const triggerClass =
-  'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors cursor-pointer outline-none ' +
-  'data-[state=active]:border-slate-900 data-[state=active]:text-slate-900 ' +
-  'data-[state=inactive]:border-transparent data-[state=inactive]:text-slate-500 data-[state=inactive]:hover:text-slate-700'
 
 function getDepth(id: string, collections: CollectionResponse[]): number {
   let depth = 0
@@ -72,12 +71,10 @@ export default function CollectionDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        <div className="h-8 w-56 rounded-lg bg-slate-100 animate-pulse" />
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-32 rounded-xl bg-slate-100 animate-pulse" />
-          ))}
+      <div>
+        <DetailHeader.Skeleton />
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+          <Skeleton count={3} height="h-32" rounded="rounded-xl" />
         </div>
       </div>
     )
@@ -102,13 +99,11 @@ export default function CollectionDetailPage() {
         </HeaderActions>
       )}
 
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-slate-900 mb-2">{collection.name}</h1>
+      <DetailHeader title={collection.name}>
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-medium text-slate-500 uppercase tracking-wide bg-slate-100 px-2 py-0.5 rounded-full">
+          <Badge className="bg-slate-100 text-slate-500 uppercase tracking-wide" size="sm">
             {t(`collections.types.${collection.type}`)}
-          </span>
+          </Badge>
           <span className="text-xs text-slate-400">
             {collection.childCount} {t('collections.stats.subcollections')}
             {' · '}
@@ -118,18 +113,18 @@ export default function CollectionDetailPage() {
         {collection.description && (
           <p className="mt-3 text-sm text-slate-500 max-w-xl">{collection.description}</p>
         )}
-      </div>
+      </DetailHeader>
 
       <Tabs.Root value={tab} onValueChange={(v) => setTab(v as Tab)}>
         <Tabs.List className="flex gap-1 border-b border-slate-200 mb-6">
-          <Tabs.Trigger value="subcollections" className={triggerClass}>
+          <Tabs.Trigger value="subcollections" className={TAB_TRIGGER_CLASS}>
             {t('collections.subcollections')}
           </Tabs.Trigger>
-          <Tabs.Trigger value="items" className={triggerClass}>
+          <Tabs.Trigger value="items" className={TAB_TRIGGER_CLASS}>
             {t('items.tab')}
           </Tabs.Trigger>
           {isRoot && (
-            <Tabs.Trigger value="attributes" className={triggerClass}>
+            <Tabs.Trigger value="attributes" className={TAB_TRIGGER_CLASS}>
               {t('attributes.tab')}
             </Tabs.Trigger>
           )}

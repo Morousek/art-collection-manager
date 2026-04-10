@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Lock, Pencil, Plus, Settings2, Trash2 } from 'lucide-react'
 import { Button } from '../../common/Button'
-import { AlertDialog } from '../../common/AlertDialog/AlertDialog'
+import { Skeleton } from '../../common/Skeleton'
+import { AlertDialog } from '../../common/AlertDialog'
 import CreateAttributeDialog from './CreateAttributeDialog'
 import EditAttributeDialog from './EditAttributeDialog'
 import { useAttributes } from '../../../hooks/collections/useAttributes'
@@ -43,9 +44,7 @@ export default function CollectionAttributesList({ collectionId }: Props) {
   if (isLoading) {
     return (
       <div className="space-y-2">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-12 rounded-lg bg-slate-100 animate-pulse" />
-        ))}
+        <Skeleton count={4} height="h-12" rounded="rounded-lg" />
       </div>
     )
   }
