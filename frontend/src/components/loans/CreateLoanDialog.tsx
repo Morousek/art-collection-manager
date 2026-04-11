@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog } from 'radix-ui'
 import { X, Search, Plus } from 'lucide-react'
+import { DialogShell } from '../common/DialogShell'
 import { Button } from '../common/Button'
 import { Input } from '../common/Input'
 import { Textarea } from '../common/Textarea'
@@ -295,22 +295,14 @@ export default function CreateLoanDialog({ open, onOpenChange }: Props) {
   const { t } = useTranslation()
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 focus:outline-none max-h-[90vh] overflow-y-auto">
-          <div className="flex items-center justify-between mb-5">
-            <Dialog.Title className="text-base font-semibold text-slate-900">
-              {t('loans.create.title')}
-            </Dialog.Title>
-            <Dialog.Close className="text-slate-400 hover:text-slate-600 cursor-pointer">
-              <X size={18} />
-            </Dialog.Close>
-          </div>
-
-          {open && <CreateLoanForm onClose={() => onOpenChange(false)} />}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <DialogShell
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('loans.create.title')}
+      maxWidth="lg"
+      scrollable
+    >
+      {open && <CreateLoanForm onClose={() => onOpenChange(false)} />}
+    </DialogShell>
   )
 }

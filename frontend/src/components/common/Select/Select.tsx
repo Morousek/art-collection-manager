@@ -9,7 +9,7 @@ export function Select({ options, value, onValueChange, label, placeholder, erro
       {label && (
         <label className="text-sm font-medium text-slate-700">{label}</label>
       )}
-      <RadixSelect.Root value={value} onValueChange={onValueChange} disabled={disabled}>
+      <RadixSelect.Root value={value ?? ''} onValueChange={onValueChange} disabled={disabled}>
         <RadixSelect.Trigger
           className={cn(
             'flex items-center justify-between h-10 px-3 rounded-lg border text-sm outline-none focus:ring-2 focus:ring-slate-500',

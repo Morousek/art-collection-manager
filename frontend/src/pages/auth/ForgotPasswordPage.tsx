@@ -53,6 +53,7 @@ export default function ForgotPasswordPage() {
           variant={errors.email ? 'error' : 'default'}
           helperText={errors.email?.message}
           autoComplete="email"
+          autoFocus
           {...register('email')}
         />
 

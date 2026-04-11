@@ -8,6 +8,8 @@ import { usePageHeader } from '../../hooks/usePageHeader'
 import { Button } from '../../components/common/Button'
 import { HeaderActions } from '../../components/common/HeaderActions'
 import { Table } from '../../components/common/Table'
+import { Badge } from '../../components/common/Badge'
+import { DetailHeader } from '../../components/common/DetailHeader'
 import LoanStatusBadge from '../../components/loans/LoanStatusBadge'
 import EditCounterpartyDialog from '../../components/counterparties/EditCounterpartyDialog'
 
@@ -35,12 +37,7 @@ export default function CounterpartyDetailPage() {
   })
 
   if (cpLoading) {
-    return (
-      <div className="space-y-3">
-        <div className="h-7 w-56 rounded-lg bg-slate-100 animate-pulse" />
-        <div className="h-4 w-40 rounded bg-slate-100 animate-pulse" />
-      </div>
-    )
+    return <DetailHeader.Skeleton />
   }
 
   if (!counterparty) return null
@@ -58,15 +55,16 @@ export default function CounterpartyDetailPage() {
         </Button>
       </HeaderActions>
 
-      {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-2.5 mb-1.5">
-          <h1 className="text-xl font-bold text-slate-900">{counterparty.name}</h1>
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
-            {t(`counterparties.types.${counterparty.type}`)}
-          </span>
-        </div>
-
+      <DetailHeader
+        title={
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl font-bold text-slate-900">{counterparty.name}</h1>
+            <Badge className="bg-slate-100 text-slate-500">
+              {t(`counterparties.types.${counterparty.type}`)}
+            </Badge>
+          </div>
+        }
+      >
         {(counterparty.email || counterparty.phone) && (
           <div className="flex items-center gap-4 text-sm text-slate-500">
             {counterparty.email && (
@@ -93,7 +91,7 @@ export default function CounterpartyDetailPage() {
         {counterparty.note && (
           <p className="mt-2 text-sm text-slate-400 max-w-prose">{counterparty.note}</p>
         )}
-      </div>
+      </DetailHeader>
 
       {/* Loans */}
       <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">

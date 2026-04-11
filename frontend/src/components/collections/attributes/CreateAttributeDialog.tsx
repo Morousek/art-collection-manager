@@ -2,12 +2,11 @@ import { useEffect, useMemo } from 'react'
 import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
-import { Dialog } from 'radix-ui'
-import { X } from 'lucide-react'
 import { Button } from '../../common/Button'
 import { Input } from '../../common/Input'
 import { Select } from '../../common/Select'
 import { Checkbox } from '../../common/Checkbox'
+import { DialogShell } from '../../common/DialogShell'
 import AttributeOptionsEditor from './AttributeOptionsEditor'
 import { useAttributeMutations } from '../../../hooks/collections/useAttributeMutations'
 import { useApiError } from '../../../hooks/useApiError'
@@ -67,95 +66,82 @@ export default function CreateAttributeDialog({ open, onOpenChange, collectionId
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-md bg-white rounded-2xl shadow-xl p-6 focus:outline-none">
-          <div className="flex items-center justify-between mb-5">
-            <Dialog.Title className="text-base font-semibold text-slate-900">
-              {t('attributes.create.title')}
-            </Dialog.Title>
-            <Dialog.Close className="text-slate-400 hover:text-slate-600 cursor-pointer">
-              <X size={18} />
-            </Dialog.Close>
-          </div>
+    <DialogShell open={open} onOpenChange={onOpenChange} title={t('attributes.create.title')}>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <Input
+          label={t('attributes.fields.name')}
+          placeholder={t('attributes.fields.namePlaceholder')}
+          variant={errors.name ? 'error' : 'default'}
+          helperText={errors.name?.message}
+          autoFocus
+          {...register('name')}
+        />
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            <Input
-              label={t('attributes.fields.name')}
-              placeholder={t('attributes.fields.namePlaceholder')}
-              variant={errors.name ? 'error' : 'default'}
-              helperText={errors.name?.message}
-              {...register('name')}
+        <Controller
+          control={control}
+          name="dataType"
+          render={({ field }) => (
+            <Select
+              label={t('attributes.fields.dataType')}
+              options={ATTRIBUTE_DATA_TYPES.map((type) => ({
+                value: type,
+                label: t(`attributes.dataTypes.${type}`),
+              }))}
+              value={field.value}
+              onValueChange={(v) => field.onChange(v as AttributeDataType)}
+              placeholder={t('attributes.fields.dataTypePlaceholder')}
+              error={!!errors.dataType}
+              helperText={errors.dataType?.message}
             />
+          )}
+        />
 
-            <Controller
-              control={control}
-              name="dataType"
-              render={({ field }) => (
-                <Select
-                  label={t('attributes.fields.dataType')}
-                  options={ATTRIBUTE_DATA_TYPES.map((type) => ({
-                    value: type,
-                    label: t(`attributes.dataTypes.${type}`),
-                  }))}
-                  value={field.value}
-                  onValueChange={(v) => field.onChange(v as AttributeDataType)}
-                  placeholder={t('attributes.fields.dataTypePlaceholder')}
-                  error={!!errors.dataType}
-                  helperText={errors.dataType?.message}
-                />
-              )}
+        <Controller
+          control={control}
+          name="section"
+          render={({ field }) => (
+            <Select
+              label={t('attributes.fields.section')}
+              options={ATTRIBUTE_SECTIONS.map((s) => ({
+                value: s,
+                label: t(`attributes.sections.${s}`),
+              }))}
+              value={field.value}
+              onValueChange={(v) => field.onChange(v as AttributeSection)}
+              placeholder={t('attributes.fields.sectionPlaceholder')}
             />
+          )}
+        />
 
-            <Controller
-              control={control}
-              name="section"
-              render={({ field }) => (
-                <Select
-                  label={t('attributes.fields.section')}
-                  options={ATTRIBUTE_SECTIONS.map((s) => ({
-                    value: s,
-                    label: t(`attributes.sections.${s}`),
-                  }))}
-                  value={field.value}
-                  onValueChange={(v) => field.onChange(v as AttributeSection)}
-                  placeholder={t('attributes.fields.sectionPlaceholder')}
-                />
-              )}
+        <Controller
+          control={control}
+          name="required"
+          render={({ field }) => (
+            <Checkbox
+              label={t('attributes.fields.required')}
+              checked={field.value}
+              onCheckedChange={field.onChange}
             />
+          )}
+        />
 
-            <Controller
-              control={control}
-              name="required"
-              render={({ field }) => (
-                <Checkbox
-                  label={t('attributes.fields.required')}
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              )}
-            />
+        {dataType === 'SELECT' && (
+          <AttributeOptionsEditor
+            fields={fields}
+            onAppend={append}
+            onRemove={remove}
+          />
+        )}
 
-            {dataType === 'SELECT' && (
-              <AttributeOptionsEditor
-                fields={fields}
-                onAppend={append}
-                onRemove={remove}
-              />
-            )}
-
-            <div className="flex gap-3 pt-2">
-              <Button type="button" variant="secondary" size="full" onClick={() => onOpenChange(false)}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit" size="full" isLoading={isSubmitting}>
-                {isSubmitting ? t('attributes.create.submitting') : t('attributes.create.submit')}
-              </Button>
-            </div>
-          </form>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        <div className="flex gap-3 pt-2">
+          <Button type="button" variant="secondary" size="full" onClick={() => onOpenChange(false)}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="submit" size="full" isLoading={isSubmitting}>
+            {isSubmitting ? t('attributes.create.submitting') : t('attributes.create.submit')}
+          </Button>
+        </div>
+      </form>
+    </DialogShell>
   )
 }

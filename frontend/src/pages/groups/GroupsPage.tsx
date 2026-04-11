@@ -8,6 +8,7 @@ import { Button } from '../../components/common/Button'
 import { HeaderActions } from '../../components/common/HeaderActions'
 import Pagination from '../../components/common/Pagination'
 import CreateGroupDialog from '../../components/groups/CreateGroupDialog'
+import { Skeleton } from '../../components/common/Skeleton'
 
 export default function GroupsPage() {
   const { t } = useTranslation()
@@ -30,9 +31,7 @@ export default function GroupsPage() {
 
       {isLoading && (
         <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-32 rounded-xl bg-slate-100 animate-pulse" />
-          ))}
+          <Skeleton count={4} height="h-32" rounded="rounded-xl" />
         </div>
       )}
 

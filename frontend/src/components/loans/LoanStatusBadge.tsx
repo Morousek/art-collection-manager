@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Badge } from '../common/Badge'
 import type { LoanStatus } from '../../types/loans'
 
 interface Props {
@@ -14,8 +15,8 @@ const STATUS_STYLES: Record<LoanStatus, string> = {
 export default function LoanStatusBadge({ status }: Props) {
   const { t } = useTranslation()
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${STATUS_STYLES[status]}`}>
+    <Badge className={STATUS_STYLES[status]}>
       {t(`loans.status.${status}`)}
-    </span>
+    </Badge>
   )
 }

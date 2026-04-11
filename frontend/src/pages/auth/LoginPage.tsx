@@ -64,6 +64,7 @@ export default function LoginPage() {
           variant={errors.email ? 'error' : 'default'}
           helperText={errors.email?.message}
           autoComplete="email"
+          autoFocus
           {...register('email')}
         />
 
@@ -74,6 +75,7 @@ export default function LoginPage() {
             </label>
             <Link
               to="/forgot-password"
+              tabIndex={-1}
               className="text-sm text-indigo-400 hover:text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 rounded"
             >
               {t('auth.login.forgotPassword')}

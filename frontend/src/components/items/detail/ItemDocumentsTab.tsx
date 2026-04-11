@@ -7,6 +7,7 @@ import { useApiError } from '../../../hooks/useApiError'
 import { toast } from '../../../hooks/useToast'
 import { AlertDialog } from '../../common/AlertDialog'
 import { Button } from '../../common/Button'
+import { Skeleton } from '../../common/Skeleton'
 import UploadDocumentDialog from '../../documents/UploadDocumentDialog'
 import type { ItemDocument } from '../../../types/documents'
 
@@ -69,9 +70,7 @@ export default function ItemDocumentsTab({ itemId }: Props) {
   if (isLoading) {
     return (
       <div className="space-y-2">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="h-14 rounded-lg bg-slate-100 animate-pulse" />
-        ))}
+        <Skeleton count={3} height="h-14" rounded="rounded-lg" />
       </div>
     )
   }

@@ -25,7 +25,7 @@ export default function VerifyEmailPage() {
 
   useEffect(() => {
     if (token) mutate()
-  }, [token])
+  }, [token, mutate])
 
   return (
     <div className="text-center">

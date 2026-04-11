@@ -13,9 +13,11 @@ import { Button } from '../../components/common/Button'
 import { HeaderActions } from '../../components/common/HeaderActions'
 import { Input } from '../../components/common/Input'
 import { Textarea } from '../../components/common/Textarea'
-import { AlertDialog } from '../../components/common/AlertDialog/AlertDialog'
+import { AlertDialog } from '../../components/common/AlertDialog'
 import { creatorSchema, type CreatorFormValues } from '../../schemas/creators.schemas'
 import type { CreatorType } from '../../types/creators'
+import { Badge } from '../../components/common/Badge'
+import { DetailHeader } from '../../components/common/DetailHeader'
 import { CREATOR_TYPE_STYLES } from '../../constants/creators.constants'
 
 function ReadOnlyRow({ label, value }: { label: string; value?: string | null }) {
@@ -133,12 +135,7 @@ export default function AuthorDetailPage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-8 w-56 rounded-lg bg-slate-100 animate-pulse" />
-        <div className="h-4 w-32 rounded bg-slate-100 animate-pulse" />
-      </div>
-    )
+    return <DetailHeader.Skeleton />
   }
 
   if (!creator) return null
@@ -150,13 +147,11 @@ export default function AuthorDetailPage() {
 
   return (
     <div>
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-slate-900 mb-2">{creator.name}</h1>
-        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${CREATOR_TYPE_STYLES[creator.type]}`}>
+      <DetailHeader title={creator.name}>
+        <Badge className={CREATOR_TYPE_STYLES[creator.type]}>
           {t(`creators.types.${creator.type}`)}
-        </span>
-      </div>
+        </Badge>
+      </DetailHeader>
 
       <HeaderActions>
         {isEditMode ? (
@@ -165,11 +160,12 @@ export default function AuthorDetailPage() {
               {t('common.cancel')}
             </Button>
             <Button
+              form="edit-creator-form"
+              type="submit"
               size="sm"
               leftIcon={<Check size={13} />}
               isLoading={isSubmitting}
               disabled={!isDirty}
-              onClick={() => void handleSubmit(onSubmit)()}
             >
               {t('creators.edit.save')}
             </Button>
@@ -194,100 +190,96 @@ export default function AuthorDetailPage() {
 
       <div className="space-y-8 max-w-2xl">
         {isEditMode ? (
-          /* ── Edit mode ─────────────────────────────────────── */
-          <section className="space-y-3">
-            <h3 className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
-              {t('creators.sections.identification')}
-            </h3>
-            <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-4">
-
-              {/* Typ */}
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-1.5">{t('creators.fields.type')}</p>
-                <Controller
-                  name="type"
-                  control={control}
-                  render={({ field }) => (
-                    <div className="flex rounded-lg border border-slate-200 overflow-hidden">
-                      {(['INDIVIDUAL', 'ORGANIZATION'] as CreatorType[]).map((type) => (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => field.onChange(type)}
-                          className={`flex-1 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                            field.value === type
-                              ? 'bg-slate-900 text-white'
-                              : 'bg-white text-slate-600 hover:bg-slate-50'
-                          }`}
-                        >
-                          {t(`creators.types.${type}`)}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                />
-              </div>
-
-              {/* Jméno podle typu */}
-              {selectedType === 'INDIVIDUAL' ? (
-                <div className="grid grid-cols-2 gap-3">
-                  <Input
-                    label={`${t('creators.fields.firstName')} ${t('common.optional')}`}
-                    placeholder={t('creators.fields.firstNamePlaceholder')}
-                    {...register('firstName')}
-                  />
-                  <Input
-                    label={t('creators.fields.lastName')}
-                    placeholder={t('creators.fields.lastNamePlaceholder')}
-                    variant={errors.lastName ? 'error' : 'default'}
-                    helperText={errors.lastName?.message}
-                    {...register('lastName')}
+          <form id="edit-creator-form" onSubmit={handleSubmit(onSubmit)}>
+            <section className="space-y-3">
+              <h3 className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
+                {t('creators.sections.identification')}
+              </h3>
+              <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-4">
+                <div>
+                  <p className="text-sm font-medium text-slate-700 mb-1.5">{t('creators.fields.type')}</p>
+                  <Controller
+                    name="type"
+                    control={control}
+                    render={({ field }) => (
+                      <div className="flex rounded-lg border border-slate-200 overflow-hidden">
+                        {(['INDIVIDUAL', 'ORGANIZATION'] as CreatorType[]).map((type) => (
+                          <button
+                            key={type}
+                            type="button"
+                            onClick={() => field.onChange(type)}
+                            className={`flex-1 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                              field.value === type
+                                ? 'bg-slate-900 text-white'
+                                : 'bg-white text-slate-600 hover:bg-slate-50'
+                            }`}
+                          >
+                            {t(`creators.types.${type}`)}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   />
                 </div>
-              ) : (
-                <Input
-                  label={t('creators.fields.name')}
-                  placeholder={t('creators.fields.namePlaceholder')}
-                  variant={errors.name ? 'error' : 'default'}
-                  helperText={errors.name?.message}
-                  {...register('name')}
-                />
-              )}
 
-              {/* Roky */}
-              <div className="grid grid-cols-2 gap-3">
+                {selectedType === 'INDIVIDUAL' ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    <Input
+                      label={`${t('creators.fields.firstName')} ${t('common.optional')}`}
+                      placeholder={t('creators.fields.firstNamePlaceholder')}
+                      autoFocus
+                      {...register('firstName')}
+                    />
+                    <Input
+                      label={t('creators.fields.lastName')}
+                      placeholder={t('creators.fields.lastNamePlaceholder')}
+                      variant={errors.lastName ? 'error' : 'default'}
+                      helperText={errors.lastName?.message}
+                      {...register('lastName')}
+                    />
+                  </div>
+                ) : (
+                  <Input
+                    label={t('creators.fields.name')}
+                    placeholder={t('creators.fields.namePlaceholder')}
+                    variant={errors.name ? 'error' : 'default'}
+                    helperText={errors.name?.message}
+                    autoFocus
+                    {...register('name')}
+                  />
+                )}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    label={`${t('creators.fields.yearFrom')} ${t('common.optional')}`}
+                    placeholder={t('creators.fields.yearFromPlaceholder')}
+                    type="number"
+                    {...register('yearFrom', { setValueAs: (v: unknown) => v == null || String(v).trim() === '' ? null : parseInt(String(v), 10) })}
+                  />
+                  <Input
+                    label={`${t('creators.fields.yearTo')} ${t('common.optional')}`}
+                    placeholder={t('creators.fields.yearToPlaceholder')}
+                    inputMode="numeric"
+                    {...register('yearTo', { setValueAs: (v: unknown) => v == null || String(v).trim() === '' ? null : parseInt(String(v), 10) })}
+                  />
+                </div>
+
                 <Input
-                  label={`${t('creators.fields.yearFrom')} ${t('common.optional')}`}
-                  placeholder={t('creators.fields.yearFromPlaceholder')}
-                  type="number"
-                  {...register('yearFrom', { setValueAs: (v: unknown) => v == null || String(v).trim() === '' ? null : parseInt(String(v), 10) })}
+                  label={`${t('creators.fields.country')} ${t('common.optional')}`}
+                  placeholder={t('creators.fields.countryPlaceholder')}
+                  {...register('country')}
                 />
-                <Input
-                  label={`${t('creators.fields.yearTo')} ${t('common.optional')}`}
-                  placeholder={t('creators.fields.yearToPlaceholder')}
-                  inputMode="numeric"
-                  {...register('yearTo', { setValueAs: (v: unknown) => v == null || String(v).trim() === '' ? null : parseInt(String(v), 10) })}
+
+                <Textarea
+                  label={`${t('creators.fields.biography')} ${t('common.optional')}`}
+                  placeholder={t('creators.fields.biographyPlaceholder')}
+                  rows={4}
+                  {...register('biography')}
                 />
               </div>
-
-              {/* Země */}
-              <Input
-                label={`${t('creators.fields.country')} ${t('common.optional')}`}
-                placeholder={t('creators.fields.countryPlaceholder')}
-                {...register('country')}
-              />
-
-              {/* Biografie */}
-              <Textarea
-                label={`${t('creators.fields.biography')} ${t('common.optional')}`}
-                placeholder={t('creators.fields.biographyPlaceholder')}
-                rows={4}
-                {...register('biography')}
-              />
-            </div>
-          </section>
+            </section>
+          </form>
         ) : (
-          /* ── View mode ──────────────────────────────────────── */
           <>
             <section className="space-y-3">
               <h3 className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest">

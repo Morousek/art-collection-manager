@@ -7,6 +7,7 @@ import { toast } from '../../../hooks/useToast'
 import { useApiError } from '../../../hooks/useApiError'
 import { AlertDialog } from '../../common/AlertDialog'
 import { Button } from '../../common/Button'
+import { Skeleton } from '../../common/Skeleton'
 import { PhotoGrid } from '../../photos/PhotoGrid'
 
 interface ItemPhotosTabProps {
@@ -48,9 +49,7 @@ export default function ItemPhotosTab({ itemId }: ItemPhotosTabProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-3 gap-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="aspect-[4/3] rounded-lg bg-slate-100 animate-pulse" />
-        ))}
+        <Skeleton count={3} className="aspect-[4/3]" rounded="rounded-lg" />
       </div>
     )
   }

@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Search, Image } from 'lucide-react'
-import { Input } from './Input/Input'
+import { Input } from './Input'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useItemSuggest } from '../../hooks/items/useItems'
 

@@ -1,3 +1,4 @@
+import { Skeleton } from '../Skeleton'
 import type {
   TableProps,
   TableHeaderCellProps,
@@ -17,7 +18,6 @@ const styles = {
   rowClickable: 'hover:bg-slate-50 cursor-pointer group transition-colors',
   rowStatic:    'group',
   cell:         'px-4 py-3',
-  skeleton:     'bg-slate-100 animate-pulse rounded',
 } as const
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -70,18 +70,11 @@ function TableSkeleton({ rows, cols }: TableSkeletonProps) {
         <tr key={rowIdx}>
           {cols.map((col, colIdx) => (
             <td key={colIdx} className={styles.cell}>
-              {col.type === 'square' && (
-                <div className={`w-9 h-9 rounded-md ${styles.skeleton}`} />
-              )}
-              {col.type === 'badge' && (
-                <div className={`h-5 w-20 rounded-full ${styles.skeleton}`} />
-              )}
+              {col.type === 'square' && <Skeleton width="w-9" height="h-9" rounded="rounded-md" />}
+              {col.type === 'badge'  && <Skeleton width="w-20" height="h-5" rounded="rounded-full" />}
               {col.type === 'action' && null}
               {(!col.type || col.type === 'text') && (
-                <div
-                  className={`h-3.5 ${styles.skeleton}`}
-                  style={{ width: `${50 + (rowIdx % 3) * 15}%` }}
-                />
+                <Skeleton height="h-3.5" style={{ width: `${50 + (rowIdx % 3) * 15}%` }} />
               )}
             </td>
           ))}
