@@ -73,7 +73,7 @@ export default function ItemDetailPage() {
         </Tabs.List>
 
         <Tabs.Content value="info" tabIndex={-1}>
-          <ItemInfoTab item={item} attributes={attributes} />
+          <ItemInfoTab item={item} attributes={attributes} rootCollectionId={collection?.rootCollectionId} />
         </Tabs.Content>
         <Tabs.Content value="photos" tabIndex={-1}>
           <ItemPhotosTab itemId={id!} />

@@ -37,4 +37,7 @@ export const itemsApi = {
 
   suggestInventoryNumber: (): Promise<string> =>
     client.get<string>('/items/inventory-number/suggest').then((r) => r.data),
+
+  transfer: (id: string, targetCollectionId: string): Promise<void> =>
+    client.post(`/items/${id}/transfer`, { targetCollectionId }).then(() => undefined),
 }
