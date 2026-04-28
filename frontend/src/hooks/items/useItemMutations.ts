@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { itemsApi } from '../../api/items.api'
+import { QUERY_KEYS } from '../../constants/queryKeys'
 import type { CreateItemRequest, UpdateItemRequest } from '../../types/items'
 
 export function useItemMutations() {
   const queryClient = useQueryClient()
 
   function invalidateItems() {
-    queryClient.invalidateQueries({ queryKey: ['items'] })
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.items.root })
   }
 
   const create = useMutation({
@@ -25,9 +26,18 @@ export function useItemMutations() {
     mutationFn: (id: string) => itemsApi.delete(id),
     onSuccess: () => {
       invalidateItems()
-      queryClient.invalidateQueries({ queryKey: ['groups'] })
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.groups.root })
     },
   })
 
-  return { create, update, remove }
+  const transfer = useMutation({
+    mutationFn: ({ id, targetCollectionId }: { id: string; targetCollectionId: string }) =>
+      itemsApi.transfer(id, targetCollectionId),
+    onSuccess: () => {
+      invalidateItems()
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.collections.list })
+    },
+  })
+
+  return { create, update, remove, transfer }
 }

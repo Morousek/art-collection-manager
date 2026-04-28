@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { counterpartiesApi } from '../../api/counterparties.api'
+import { QUERY_KEYS } from '../../constants/queryKeys'
 import type { CreateCounterpartyRequest, UpdateCounterpartyRequest } from '../../types/counterparties'
 
 export function useCounterpartyMutations() {
   const queryClient = useQueryClient()
 
   function invalidateCounterparties() {
-    queryClient.invalidateQueries({ queryKey: ['counterparties'] })
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.counterparties.root })
   }
 
   const create = useMutation({

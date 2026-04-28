@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { groupsApi } from '../../api/groups.api'
+import { QUERY_KEYS } from '../../constants/queryKeys'
 import type { CreateGroupRequest, UpdateGroupRequest } from '../../types/groups'
 
 export function useGroupMutations() {
   const queryClient = useQueryClient()
 
   function invalidateGroups() {
-    queryClient.invalidateQueries({ queryKey: ['groups'] })
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.groups.root })
   }
 
   const create = useMutation({

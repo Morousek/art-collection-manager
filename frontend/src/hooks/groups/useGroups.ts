@@ -5,7 +5,7 @@ import { QUERY_KEYS } from '../../constants/queryKeys'
 export function useGroups(options: { page?: number; size?: number } = {}) {
   const { page = 0, size = 20 } = options
   const query = useQuery({
-    queryKey: QUERY_KEYS.groups.all(page, size),
+    queryKey: QUERY_KEYS.groups.list(page, size),
     queryFn: () => groupsApi.getAll({ page, size }),
   })
   return { ...query, data: query.data }

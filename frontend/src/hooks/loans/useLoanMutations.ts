@@ -7,12 +7,12 @@ export function useLoanMutations() {
   const queryClient = useQueryClient()
 
   function invalidateAll() {
-    queryClient.invalidateQueries({ queryKey: ['loans'] })
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.loans.root })
   }
 
   function invalidateDetail(id: string) {
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.loans.detail(id) })
-    queryClient.invalidateQueries({ queryKey: ['loans', 'all'] })
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.loans.root })
   }
 
   const create = useMutation({

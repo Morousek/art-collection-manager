@@ -5,7 +5,7 @@ import { QUERY_KEYS } from '../../constants/queryKeys'
 export function useCreators(options: { page?: number; size?: number; query?: string } = {}) {
   const { page = 0, size = 20, query } = options
   return useQuery({
-    queryKey: QUERY_KEYS.creators.all(page, size, query),
+    queryKey: QUERY_KEYS.creators.list(page, size, query),
     queryFn: () => creatorsApi.getAll({ page, size, query }),
   })
 }
