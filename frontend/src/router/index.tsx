@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import ErrorPage from '../pages/ErrorPage'
 import AuthSplitLayout from '../layouts/AuthSplitLayout'
 import AuthCardLayout from '../layouts/AuthCardLayout'
 import AppLayout from '../layouts/AppLayout'
@@ -19,7 +20,6 @@ import AuthorsPage from '../pages/authors/AuthorsPage'
 import AuthorDetailPage from '../pages/authors/AuthorDetailPage'
 import GroupsPage from '../pages/groups/GroupsPage'
 import GroupDetailPage from '../pages/groups/GroupDetailPage'
-import DocumentsPage from '../pages/documents/DocumentsPage'
 import LoansPage from '../pages/loans/LoansPage'
 import LoanDetailPage from '../pages/loans/LoanDetailPage'
 import CounterpartyDetailPage from '../pages/counterparties/CounterpartyDetailPage'
@@ -27,6 +27,7 @@ import SettingsPage from '../pages/settings/SettingsPage'
 
 export const router = createBrowserRouter([
   {
+    errorElement: <ErrorPage />,
     element: <AuthSplitLayout />,
     children: [
       { path: '/login',    element: <LoginPage /> },
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
     ],
   },
   {
+    errorElement: <ErrorPage />,
     element: <AuthCardLayout />,
     children: [
       { path: '/check-email',     element: <CheckEmailPage /> },
@@ -44,6 +46,7 @@ export const router = createBrowserRouter([
     ],
   },
   {
+    errorElement: <ErrorPage />,
     element: <ProtectedRoute />,
     children: [
       {
@@ -59,7 +62,6 @@ export const router = createBrowserRouter([
           { path: '/authors/:id',   element: <AuthorDetailPage /> },
           { path: '/groups',        element: <GroupsPage /> },
           { path: '/groups/:id',    element: <GroupDetailPage /> },
-          { path: '/documents',     element: <DocumentsPage /> },
           { path: '/loans',                   element: <LoansPage /> },
           { path: '/loans/:id',               element: <LoanDetailPage /> },
           { path: '/counterparties/:id',      element: <CounterpartyDetailPage /> },
