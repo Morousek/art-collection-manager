@@ -322,7 +322,8 @@ export default function AuthorDetailPage() {
       <AlertDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        title={t('creators.delete.confirm', { name: creator.name })}
+        title={t('creators.delete.confirm')}
+        description={t('creators.delete.description', { name: creator.name })}
         onConfirm={handleDelete}
         isConfirming={remove.isPending}
         variant="destructive"

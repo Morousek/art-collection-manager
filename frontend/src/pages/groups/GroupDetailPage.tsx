@@ -73,7 +73,8 @@ export default function GroupDetailPage() {
         isLoading={itemsLoading}
         removeConfig={{
           onRemove: (item) => removeItem.mutateAsync({ groupId: id!, itemId: item.id }),
-          confirmTitle: (item) => t('groups.removeItem.confirm', { name: item.name }),
+          confirmTitle: () => t('groups.removeItem.confirm'),
+          confirmDescription: (item) => t('groups.removeItem.description', { name: item.name }),
           successToast: (item) => t('groups.removeItem.successToast', { name: item.name }),
         }}
       />
@@ -98,7 +99,8 @@ export default function GroupDetailPage() {
       <AlertDialog
         open={deleteGroupOpen}
         onOpenChange={setDeleteGroupOpen}
-        title={t('groups.delete.confirm', { name: group?.name })}
+        title={t('groups.delete.confirm')}
+        description={t('groups.delete.description', { name: group?.name })}
         onConfirm={handleDeleteGroup}
         isConfirming={remove.isPending}
         variant="destructive"

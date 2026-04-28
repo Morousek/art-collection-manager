@@ -112,7 +112,8 @@ export default function CreatorsTable({ creators, isLoading = false }: Props) {
       <AlertDialog
         open={!!confirmCreator}
         onOpenChange={(open) => { if (!open) setConfirmCreator(null) }}
-        title={confirmCreator ? t('creators.delete.confirm', { name: confirmCreator.name }) : ''}
+        title={t('creators.delete.confirm')}
+        description={confirmCreator ? t('creators.delete.description', { name: confirmCreator.name }) : ''}
         onConfirm={handleConfirm}
         isConfirming={isRemoving}
         variant="destructive"

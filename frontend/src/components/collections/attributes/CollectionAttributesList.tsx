@@ -120,6 +120,7 @@ export default function CollectionAttributesList({ collectionId }: Props) {
         open={!!deleteTarget}
         onOpenChange={(open) => { if (!open) setDeleteTarget(null) }}
         title={t('attributes.delete.confirm')}
+        description={t('attributes.delete.description')}
         onConfirm={handleDelete}
         isConfirming={remove.isPending}
         variant="destructive"
