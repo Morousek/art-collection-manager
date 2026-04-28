@@ -2,16 +2,22 @@ import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { useTabParam } from '../../hooks/useTabParam'
 import { useTranslation } from 'react-i18next'
-import { Plus, Layers, FolderOpen } from 'lucide-react'
+import { Plus, Layers, FolderOpen, Pencil, Trash2 } from 'lucide-react'
 import { Tabs } from 'radix-ui'
 import { useCollection } from '../../hooks/collections/useCollection'
 import { useSubCollections } from '../../hooks/collections/useSubCollections'
 import { useCollections } from '../../hooks/collections/useCollections'
+import { useCollectionMutations } from '../../hooks/collections/useCollectionMutations'
 import { useItems } from '../../hooks/items/useItems'
 import Pagination from '../../components/common/Pagination'
 import { usePageHeader } from '../../hooks/usePageHeader'
+import { useApiError } from '../../hooks/useApiError'
+import { toast } from '../../hooks/useToast'
 import { Button } from '../../components/common/Button'
+import { Checkbox } from '../../components/common/Checkbox'
+import { AlertDialog } from '../../components/common/AlertDialog'
 import CreateCollectionDialog from '../../components/collections/CreateCollectionDialog'
+import EditCollectionDialog from '../../components/collections/EditCollectionDialog'
 import CollectionAttributesList from '../../components/collections/attributes/CollectionAttributesList'
 import ItemsTable from '../../components/items/ItemsTable'
 import CreateItemDialog from '../../components/items/CreateItemDialog'
@@ -40,22 +46,42 @@ export default function CollectionDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { getErrorMessage } = useApiError()
   const [collectionDialogOpen, setCollectionDialogOpen] = useState(false)
   const [itemDialogOpen, setItemDialogOpen] = useState(false)
+  const [editDialogOpen, setEditDialogOpen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [tab, setTab] = useTabParam<Tab>('subcollections')
   const [itemsPage, setItemsPage] = useState(0)
+  const [recursive, setRecursive] = useState(() => {
+    const stored = localStorage.getItem('collections.items.recursive')
+    return stored === null ? true : stored === 'true'
+  })
 
   const { collection, isLoading } = useCollection(id)
   const { subCollections } = useSubCollections(id)
   const { collections } = useCollections()
+  const { remove } = useCollectionMutations()
   const { data: itemsData, isLoading: itemsLoading } = useItems(
     tab === 'items' ? id : undefined,
-    { recursive: true, page: itemsPage, size: 20 },
+    { recursive, page: itemsPage, size: 20 },
   )
 
   const depth = id ? getDepth(id, collections) : 0
   const canAddSubcollection = depth < MAX_DEPTH - 1
   const isRoot = !collection?.parentId
+
+  async function handleDelete() {
+    if (!id || !collection) return
+    try {
+      await remove.mutateAsync(id)
+      setDeleteDialogOpen(false)
+      toast({ description: t('collections.delete.successToast'), variant: 'success' })
+      navigate(collection.parentId ? `/collections/${collection.parentId}` : '/collections')
+    } catch (err) {
+      toast({ description: getErrorMessage(err, 'collections.errors'), variant: 'error' })
+    }
+  }
 
   usePageHeader({
     breadcrumbs: collection
@@ -84,20 +110,35 @@ export default function CollectionDetailPage() {
 
   return (
     <div>
-      {tab === 'subcollections' && canAddSubcollection && (
-        <HeaderActions>
+      <HeaderActions>
+        <Button
+          variant="outline"
+          size="sm"
+          leftIcon={<Pencil size={13} />}
+          onClick={() => setEditDialogOpen(true)}
+        >
+          {t('common.edit')}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          leftIcon={<Trash2 size={13} />}
+          onClick={() => setDeleteDialogOpen(true)}
+          className="text-red-500 hover:text-red-700 border-red-200 hover:border-red-300 hover:bg-red-50"
+        >
+          {t('collections.delete.button')}
+        </Button>
+        {tab === 'subcollections' && canAddSubcollection && (
           <Button leftIcon={<Plus size={14} />} size="sm" onClick={() => setCollectionDialogOpen(true)}>
             {t('collections.addSubcollection')}
           </Button>
-        </HeaderActions>
-      )}
-      {tab === 'items' && (
-        <HeaderActions>
+        )}
+        {tab === 'items' && (
           <Button leftIcon={<Plus size={14} />} size="sm" onClick={() => setItemDialogOpen(true)}>
             {t('items.add')}
           </Button>
-        </HeaderActions>
-      )}
+        )}
+      </HeaderActions>
 
       <DetailHeader title={collection.name}>
         <div className="flex items-center gap-2 flex-wrap">
@@ -164,6 +205,20 @@ export default function CollectionDetailPage() {
         </Tabs.Content>
 
         <Tabs.Content value="items" tabIndex={-1}>
+          {collection.childCount > 0 && (
+            <div className="flex justify-end mb-3">
+              <Checkbox
+                label={t('collections.items.recursive')}
+                checked={recursive}
+                onCheckedChange={(v) => {
+                  const next = !!v
+                  setRecursive(next)
+                  localStorage.setItem('collections.items.recursive', String(next))
+                  setItemsPage(0)
+                }}
+              />
+            </div>
+          )}
           <ItemsTable
             items={itemsData?.content ?? []}
             isLoading={itemsLoading}
@@ -199,6 +254,26 @@ export default function CollectionDetailPage() {
         onOpenChange={setItemDialogOpen}
         collectionId={id}
         collectionName={collection.name}
+      />
+
+      <EditCollectionDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        collection={collection}
+      />
+
+      <AlertDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        title={t('collections.delete.confirm')}
+        description={
+          collection.childCount > 0
+            ? t('collections.delete.descriptionWithSubs', { count: collection.childCount })
+            : t('collections.delete.description')
+        }
+        onConfirm={handleDelete}
+        isConfirming={remove.isPending}
+        variant="destructive"
       />
     </div>
   )
