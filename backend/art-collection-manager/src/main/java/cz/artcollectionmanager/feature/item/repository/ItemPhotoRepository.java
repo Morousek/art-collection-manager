@@ -16,6 +16,8 @@ public interface ItemPhotoRepository extends JpaRepository<ItemPhoto, UUID> {
      */
     List<ItemPhoto> findByItemIdAndOrganizationIdOrderByPosition(UUID itemId, UUID organizationId);
 
+    List<ItemPhoto> findByItemIdAndOrganizationId(UUID itemId, UUID organizationId);
+
     /**
      * Returns a single photo scoped to the given item and organization.
      */

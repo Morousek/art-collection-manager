@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { AxiosError } from 'axios'
-import type { ErrorResponse } from '../types/auth'
+import type { ErrorResponse, ValidationErrorResponse } from '../types/auth'
 
 export function useApiError() {
   const { t } = useTranslation()
@@ -13,5 +13,8 @@ export function useApiError() {
     return t(`${namespace}.${code}`, { defaultValue: t('common.errors.unknown') })
   }
 
-  return { getErrorCode, getErrorMessage }
+  const getFieldErrors = (error: unknown): Array<{ field: string; code: string }> =>
+    (error as AxiosError<ValidationErrorResponse>).response?.data?.errors ?? []
+
+  return { getErrorCode, getErrorMessage, getFieldErrors }
 }

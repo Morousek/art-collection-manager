@@ -27,3 +27,7 @@ export interface ErrorResponse {
   code: string
   status: number
 }
+
+export interface ValidationErrorResponse extends ErrorResponse {
+  errors: Array<{ field: string; code: string }>
+}

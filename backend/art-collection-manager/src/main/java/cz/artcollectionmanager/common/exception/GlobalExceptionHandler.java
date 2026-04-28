@@ -17,6 +17,12 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(ValidationAppException.class)
+    public ResponseEntity<ValidationErrorResponse> handleValidationAppException(ValidationAppException ex) {
+        return ResponseEntity.status(ex.getStatus())
+                .body(new ValidationErrorResponse(ex.getCode(), ex.getStatus().value(), ex.getErrors()));
+    }
+
     @ExceptionHandler(AppException.class)
     public ResponseEntity<ErrorResponse> handleAppException(AppException ex) {
         return ResponseEntity.status(ex.getStatus())
@@ -65,7 +71,7 @@ public class GlobalExceptionHandler {
     private ValidationErrorResponse.FieldError toFieldError(FieldError fieldError) {
         String[] codes = fieldError.getCodes();
         String code = (codes != null && codes.length > 0)
-                ? codes[codes.length - 1]  // nejgeneričtější: "NotBlank", "Size", "Email"
+                ? codes[codes.length - 1]  // most generic: "NotBlank", "Size", "Email"
                 : "UNKNOWN";
         return new ValidationErrorResponse.FieldError(fieldError.getField(), code);
     }
