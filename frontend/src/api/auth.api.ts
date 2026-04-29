@@ -20,4 +20,7 @@ export const authApi = {
 
   resendVerification: (email: string) =>
     client.post('/auth/resend-verification', { email }),
+
+  changePassword: (data: { currentPassword: string; newPassword: string }) =>
+    client.post('/auth/change-password', data),
 }

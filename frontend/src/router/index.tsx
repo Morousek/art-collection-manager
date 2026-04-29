@@ -24,6 +24,7 @@ import LoansPage from '../pages/loans/LoansPage'
 import LoanDetailPage from '../pages/loans/LoanDetailPage'
 import CounterpartyDetailPage from '../pages/counterparties/CounterpartyDetailPage'
 import SettingsPage from '../pages/settings/SettingsPage'
+import ProfilePage from '../pages/profile/ProfilePage'
 
 export const router = createBrowserRouter([
   {
@@ -66,6 +67,7 @@ export const router = createBrowserRouter([
           { path: '/loans/:id',               element: <LoanDetailPage /> },
           { path: '/counterparties/:id',      element: <CounterpartyDetailPage /> },
           { path: '/settings',      element: <SettingsPage /> },
+          { path: '/profile',       element: <ProfilePage /> },
         ],
       },
     ],

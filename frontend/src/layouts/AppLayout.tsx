@@ -31,7 +31,11 @@ const NAV_ITEMS = [
   { to: '/loans',       labelKey: 'nav.loans',        icon: Archive },
 ]
 
-const ALL_ROUTES = [...NAV_ITEMS, { to: '/settings', labelKey: 'nav.settings' }]
+const ALL_ROUTES = [
+  ...NAV_ITEMS,
+  { to: '/settings', labelKey: 'nav.settings' },
+  { to: '/profile',  labelKey: 'nav.profile' },
+]
 
 const navItemClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-2.5 h-10 px-3 rounded-lg text-xs font-medium transition-colors ${
@@ -93,9 +97,9 @@ function AppLayoutInner() {
             {t('nav.settings')}
           </NavLink>
 
-          <div className="flex items-center justify-between h-10 px-3 rounded-lg">
-            <div className="flex items-center gap-2 min-w-0">
-              <User size={16} className="text-slate-600 shrink-0" />
+          <div className="flex items-center justify-between h-10 px-3 rounded-lg hover:bg-slate-100 transition-colors">
+            <NavLink to="/profile" className="flex items-center gap-2 min-w-0 flex-1 group">
+              <User size={16} className="text-slate-600 shrink-0 group-hover:text-slate-900 transition-colors" />
               <div className="flex flex-col min-w-0">
                 <span className="text-xs font-medium text-slate-900 truncate">
                   {user?.firstName} {user?.lastName}
@@ -104,7 +108,7 @@ function AppLayoutInner() {
                   {t(`roles.${user?.role}`, { defaultValue: user?.role })}
                 </span>
               </div>
-            </div>
+            </NavLink>
             <button
               onClick={() => logout()}
               disabled={isPending}

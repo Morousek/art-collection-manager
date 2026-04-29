@@ -111,6 +111,7 @@
     "documents":         "Dokumenty",
     "loans":             "Výpůjčky",
     "settings":          "Nastavení",
+    "profile":           "Profil",
     "logout":            "Odhlásit se",
     "searchPlaceholder": "Hledat...",
     "back":              "Zpět"
@@ -162,6 +163,21 @@
       "cancel":    "Zrušit",
       "cancelConfirm": "Opravdu chcete zrušit tuto pozvánku?",
       "cancelSuccess": "Pozvánka byla zrušena."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "info": {
+      "title": "Informace o účtu"
+    },
+    "changePassword": {
+      "title":           "Změna hesla",
+      "currentPassword": "Současné heslo",
+      "newPassword":     "Nové heslo",
+      "passwordConfirm": "Potvrzení nového hesla",
+      "submit":          "Změnit heslo",
+      "submitting":      "Ukládám...",
+      "successToast":    "Heslo bylo úspěšně změněno."
     }
   },
   "acceptInvite": {
