@@ -1,12 +1,15 @@
 package cz.artcollectionmanager.feature.auth.service;
 
+import cz.artcollectionmanager.common.exception.ResourceNotFoundException;
 import cz.artcollectionmanager.feature.account.model.Invitation;
+import java.util.UUID;
 import cz.artcollectionmanager.feature.account.model.OrganizationMember;
 import cz.artcollectionmanager.feature.account.model.User;
 import cz.artcollectionmanager.feature.account.service.InvitationService;
 import cz.artcollectionmanager.feature.account.service.OrganizationService;
 import cz.artcollectionmanager.feature.account.service.UserService;
 import cz.artcollectionmanager.feature.auth.dto.AcceptInviteRequest;
+import cz.artcollectionmanager.feature.auth.dto.ChangePasswordRequest;
 import cz.artcollectionmanager.feature.auth.dto.LoginRequest;
 import cz.artcollectionmanager.feature.auth.dto.RegisterRequest;
 import cz.artcollectionmanager.feature.auth.dto.TokenPair;
@@ -153,6 +156,17 @@ public class AuthService {
     @Transactional
     public void logout(String rawRefreshToken) {
         refreshTokenService.revoke(rawRefreshToken);
+    }
+
+    @Transactional
+    public void changePassword(UUID userId, ChangePasswordRequest request) {
+        User user = userService.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("USER_NOT_FOUND"));
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new InvalidCredentialsException();
+        }
+        userService.updatePassword(user, request.newPassword());
+        refreshTokenService.revokeAllByUser(userId);
     }
 
     @Transactional
