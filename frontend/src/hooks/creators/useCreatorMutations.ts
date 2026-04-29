@@ -7,12 +7,12 @@ export function useCreatorMutations() {
   const queryClient = useQueryClient()
 
   function invalidateCreators() {
-    queryClient.invalidateQueries({ queryKey: ['creators'] })
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.creators.root })
   }
 
   function invalidateCreatorsAndItems() {
-    queryClient.invalidateQueries({ queryKey: ['creators'] })
-    queryClient.invalidateQueries({ queryKey: ['items'] })
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.creators.root })
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.items.root })
   }
 
   const create = useMutation({
@@ -38,7 +38,7 @@ export function useItemCreatorMutations(itemId: string) {
 
   function invalidate() {
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.items.detail(itemId) })
-    queryClient.invalidateQueries({ queryKey: ['items'] })
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.items.root })
   }
 
   const add = useMutation({

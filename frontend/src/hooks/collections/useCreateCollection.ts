@@ -8,7 +8,7 @@ export function useCreateCollection() {
   return useMutation({
     mutationFn: (data: CreateCollectionRequest) => collectionsApi.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.collections.all })
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.collections.list })
     },
   })
 }

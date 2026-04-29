@@ -12,6 +12,7 @@ import type { ItemListResponse } from '../../types/items'
 interface RemoveConfig {
   onRemove: (item: ItemListResponse) => Promise<void>
   confirmTitle: (item: ItemListResponse) => string
+  confirmDescription: (item: ItemListResponse) => string
   successToast: (item: ItemListResponse) => string
 }
 
@@ -186,7 +187,14 @@ export default function ItemsTable({ items, showCollection = false, isLoading = 
           confirmItem
             ? removeConfig
               ? removeConfig.confirmTitle(confirmItem)
-              : t('items.delete.confirm', { name: confirmItem.name })
+              : t('items.delete.confirm')
+            : ''
+        }
+        description={
+          confirmItem
+            ? removeConfig
+              ? removeConfig.confirmDescription(confirmItem)
+              : t('items.delete.description', { name: confirmItem.name })
             : ''
         }
         onConfirm={handleConfirm}

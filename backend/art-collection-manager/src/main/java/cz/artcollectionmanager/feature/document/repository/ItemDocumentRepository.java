@@ -11,5 +11,7 @@ public interface ItemDocumentRepository extends JpaRepository<ItemDocument, UUID
 
     List<ItemDocument> findByItemIdAndOrganizationIdOrderByCreatedAtDesc(UUID itemId, UUID organizationId);
 
+    List<ItemDocument> findByItemIdAndOrganizationId(UUID itemId, UUID organizationId);
+
     Optional<ItemDocument> findByIdAndItemIdAndOrganizationId(UUID id, UUID itemId, UUID organizationId);
 }

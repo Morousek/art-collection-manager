@@ -18,7 +18,7 @@ export function useItems(
 export function useAllItems(options: { query?: string; page?: number; size?: number } = {}) {
   const { query: searchQuery, page = 0, size = 20 } = options
   const result = useQuery({
-    queryKey: QUERY_KEYS.items.all(page, size, searchQuery),
+    queryKey: QUERY_KEYS.items.list(page, size, searchQuery),
     queryFn: () => itemsApi.getAll({ query: searchQuery, page, size }),
   })
   return { ...result, data: result.data }

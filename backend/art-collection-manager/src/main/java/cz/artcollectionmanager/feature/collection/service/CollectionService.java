@@ -130,7 +130,6 @@ public class CollectionService {
         Collection collection = findCollection(id);
         collection.setName(request.name());
         collection.setDescription(request.description());
-        collection.setType(request.type());
         return collectionMapper.toResponse(collectionRepository.save(collection), 0L, 0L);
     }
 
@@ -177,17 +176,19 @@ public class CollectionService {
     @Transactional
     public CollectionAttributeResponse createAttribute(UUID collectionId, CreateAttributeRequest request) {
         Collection collection = findCollection(collectionId);
+        Collection attributeOwner = findAttributeOwner(collection);
+        UUID attributeOwnerId = attributeOwner.getId();
 
         String key = generateKey(request.name());
-        if (attributeRepository.existsByCollectionIdAndKey(collectionId, key)) {
+        if (attributeRepository.existsByCollectionIdAndKey(attributeOwnerId, key)) {
             throw new DuplicateAttributeKeyException();
         }
 
         // Append to end — position equals the current count (0-indexed).
-        int position = attributeRepository.countByCollectionId(collectionId);
+        int position = attributeRepository.countByCollectionId(attributeOwnerId);
 
         CollectionAttribute attribute = CollectionAttribute.builder()
-                .collection(collection)
+                .collection(attributeOwner)
                 .name(request.name())
                 .key(key)
                 .dataType(request.dataType())
@@ -211,8 +212,9 @@ public class CollectionService {
      */
     @Transactional
     public CollectionAttributeResponse updateAttribute(UUID collectionId, UUID attrId, UpdateAttributeRequest request) {
-        findCollection(collectionId);
-        CollectionAttribute attribute = findAttribute(attrId, collectionId);
+        Collection collection = findCollection(collectionId);
+        UUID attributeOwnerId = findAttributeOwner(collection).getId();
+        CollectionAttribute attribute = findAttribute(attrId, attributeOwnerId);
 
         if (attribute.isSystem()) {
             throw new SystemAttributeCannotBeUpdatedException();
@@ -245,8 +247,9 @@ public class CollectionService {
      */
     @Transactional
     public void deleteAttribute(UUID collectionId, UUID attrId) {
-        findCollection(collectionId);
-        CollectionAttribute attribute = findAttribute(attrId, collectionId);
+        Collection collection = findCollection(collectionId);
+        UUID attributeOwnerId = findAttributeOwner(collection).getId();
+        CollectionAttribute attribute = findAttribute(attrId, attributeOwnerId);
         if (attribute.isSystem()) {
             throw new SystemAttributeCannotBeDeletedException();
         }
@@ -261,10 +264,11 @@ public class CollectionService {
      */
     @Transactional
     public void reorderAttributes(UUID collectionId, ReorderAttributesRequest request) {
-        findCollection(collectionId);
+        Collection collection = findCollection(collectionId);
+        UUID attributeOwnerId = findAttributeOwner(collection).getId();
         // Silently skips IDs that don't belong to this collection.
         request.items().forEach(item -> {
-            attributeRepository.findByIdAndCollectionId(item.id(), collectionId).ifPresent(attr -> {
+            attributeRepository.findByIdAndCollectionId(item.id(), attributeOwnerId).ifPresent(attr -> {
                 attr.setPosition(item.position());
                 attributeRepository.save(attr);
             });
@@ -281,6 +285,14 @@ public class CollectionService {
     private CollectionAttribute findAttribute(UUID attrId, UUID collectionId) {
         return attributeRepository.findByIdAndCollectionId(attrId, collectionId)
                 .orElseThrow(CollectionAttributeNotFoundException::new);
+    }
+
+    private Collection findAttributeOwner(Collection collection) {
+        UUID rootId = collection.getRootCollectionId() != null ? collection.getRootCollectionId() : collection.getId();
+        if (rootId.equals(collection.getId())) {
+            return collection;
+        }
+        return findCollection(rootId);
     }
 
     // Collects IDs of the collection and all its descendants.
@@ -341,7 +353,7 @@ public class CollectionService {
     }
 
     // NFD decomposition separates base characters from diacritics so \p{M} can strip them.
-    // e.g. "Pojistná hodnota" → "pojistna_hodnota"
+    // e.g. "Insurance value" -> "insurance_value"
     private static String generateKey(String name) {
         String normalized = Normalizer.normalize(name, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");

@@ -24,7 +24,6 @@ export interface CreateCollectionRequest {
 export interface UpdateCollectionRequest {
   name: string
   description?: string
-  type: CollectionType
 }
 
 export interface CollectionTreeNode extends CollectionResponse {

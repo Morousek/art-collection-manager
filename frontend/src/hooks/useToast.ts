@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
+import type React from 'react'
 
 export type ToastVariant = 'default' | 'success' | 'error' | 'info'
 
 export interface ToastOptions {
   title?: string
-  description: string
+  description: React.ReactNode
   variant?: ToastVariant
   duration?: number
 }

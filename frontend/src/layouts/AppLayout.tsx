@@ -7,7 +7,6 @@ import {
   Image,
   Users,
   Tags,
-  File,
   Archive,
   Settings,
   User,
@@ -29,7 +28,6 @@ const NAV_ITEMS = [
   { to: '/items',       labelKey: 'nav.items',        icon: Image },
   { to: '/authors',     labelKey: 'nav.authors',      icon: Users },
   { to: '/groups',      labelKey: 'nav.groups',       icon: Tags },
-  { to: '/documents',   labelKey: 'nav.documents',    icon: File },
   { to: '/loans',       labelKey: 'nav.loans',        icon: Archive },
 ]
 

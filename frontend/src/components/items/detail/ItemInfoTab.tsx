@@ -4,14 +4,16 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { Check, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { ArrowRightLeft, Check, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { Button } from '../../common/Button'
 import { Input } from '../../common/Input'
 import { HeaderActions } from '../../common/HeaderActions'
 import ItemAttributeSection from './ItemAttributeSection'
 import ItemCreatorsSection from './ItemCreatorsSection'
+import TransferItemDialog from './TransferItemDialog'
 import { useItemMutations } from '../../../hooks/items/useItemMutations'
 import { useApiError } from '../../../hooks/useApiError'
+import { useItemErrorToast } from '../../../hooks/items/useItemErrorToast'
 import { toast } from '../../../hooks/useToast'
 import { itemsApi } from '../../../api/items.api'
 import { editItemSchema, type EditItemFormValues } from '../../../schemas/items.schemas'
@@ -23,16 +25,19 @@ const SECTION_ORDER: AttributeSection[] = ['GENERAL', 'PARAMETERS', 'CONDITION',
 interface Props {
   item: ItemResponse
   attributes: CollectionAttribute[]
+  rootCollectionId?: string
 }
 
-export default function ItemInfoTab({ item, attributes }: Props) {
+export default function ItemInfoTab({ item, attributes, rootCollectionId }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { getErrorMessage } = useApiError()
+  const showError = useItemErrorToast(attributes)
   const { update, remove } = useItemMutations()
   const [isEditMode, setIsEditMode] = useState(false)
   const [isSuggesting, setIsSuggesting] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [transferOpen, setTransferOpen] = useState(false)
 
   const schema = useMemo(() => editItemSchema(t), [t])
   const {
@@ -91,7 +96,7 @@ export default function ItemInfoTab({ item, attributes }: Props) {
       toast({ description: t('items.edit.successToast'), variant: 'success' })
       setIsEditMode(false)
     } catch (err) {
-      toast({ description: getErrorMessage(err, 'items.errors'), variant: 'error' })
+      showError(err)
     }
   }
 
@@ -128,6 +133,16 @@ export default function ItemInfoTab({ item, attributes }: Props) {
             <Button variant="outline" size="sm" leftIcon={<Pencil size={13} />} onClick={handleEdit}>
               {t('common.edit')}
             </Button>
+            {rootCollectionId && (
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<ArrowRightLeft size={13} />}
+                onClick={() => setTransferOpen(true)}
+              >
+                {t('items.transfer.button')}
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -208,11 +223,21 @@ export default function ItemInfoTab({ item, attributes }: Props) {
       <AlertDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        title={t('items.delete.confirm', { name: item.name })}
+        title={t('items.delete.confirm')}
+        description={t('items.delete.description', { name: item.name })}
         onConfirm={handleDelete}
         isConfirming={remove.isPending}
         variant="destructive"
       />
+
+      {rootCollectionId && (
+        <TransferItemDialog
+          open={transferOpen}
+          onOpenChange={setTransferOpen}
+          item={item}
+          rootCollectionId={rootCollectionId}
+        />
+      )}
     </>
   )
 }

@@ -6,7 +6,7 @@ import type { LoanType, LoanStatus } from '../../types/loans'
 export function useLoans(params: { page?: number; size?: number; loanType?: LoanType; status?: LoanStatus } = {}) {
   const { page = 0, size = 20, loanType, status } = params
   const query = useQuery({
-    queryKey: QUERY_KEYS.loans.all({ page, size, loanType, status }),
+    queryKey: QUERY_KEYS.loans.list({ page, size, loanType, status }),
     queryFn: () => loansApi.getAll({ page, size, loanType, status }),
   })
   return { ...query, data: query.data }

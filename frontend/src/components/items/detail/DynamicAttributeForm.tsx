@@ -43,6 +43,12 @@ export default function DynamicAttributeForm({ attributes, control }: Props) {
         }
 
         if (attr.dataType === 'SELECT') {
+          const options = attr.system
+            ? attr.options.map((opt) => ({
+                ...opt,
+                label: t(`attributes.systemOptions.${attr.key}.${opt.value}`, { defaultValue: opt.label }),
+              }))
+            : attr.options
           return (
             <Controller
               key={attr.id}
@@ -51,7 +57,7 @@ export default function DynamicAttributeForm({ attributes, control }: Props) {
               render={({ field }) => (
                 <Select
                   label={label + (attr.required ? ' *' : '')}
-                  options={attr.options}
+                  options={options}
                   value={(field.value as string) ?? ''}
                   onValueChange={field.onChange}
                   placeholder={t('common.selectPlaceholder')}

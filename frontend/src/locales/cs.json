@@ -148,8 +148,9 @@
         "memberRemoved": "Člen byl odebrán."
       },
       "errors": {
-        "MEMBER_ALREADY_EXISTS": "Uživatel je již členem organizace nebo má čekající pozvánku.",
-        "MEMBER_LAST_ADMIN":     "Nelze odebrat nebo změnit roli posledního administrátora.",
+        "MEMBER_ALREADY_EXISTS":      "Uživatel je již členem organizace nebo má čekající pozvánku.",
+        "MEMBER_LAST_ADMIN":          "Nelze odebrat nebo změnit roli posledního administrátora.",
+        "MEMBER_CANNOT_REMOVE_SELF":  "Nemůžete odebrat sám sebe.",
         "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
       }
     },
@@ -206,9 +207,23 @@
       "submitting":   "Vytváření...",
       "successToast": "Sbírka byla vytvořena."
     },
+    "edit": {
+      "title":        "Upravit sbírku",
+      "submit":       "Uložit",
+      "successToast": "Sbírka byla upravena."
+    },
+    "delete": {
+      "button":       "Smazat sbírku",
+      "confirm":      "Smazat sbírku?",
+      "description":  "Tato akce je nevratná. Spolu se sbírkou budou smazány všechny její podsbírky a jejich atributy.",
+      "descriptionWithSubs": "Tato sbírka obsahuje {{count}} podsbírek. Spolu s ní budou smazány všechny podsbírky a jejich atributy. Tato akce je nevratná.",
+      "successToast": "Sbírka byla smazána."
+    },
     "errors": {
       "COLLECTION_MAX_DEPTH_EXCEEDED": "Nelze přidat podsbírku — dosažena maximální hloubka 5 úrovní.",
-      "COLLECTION_TYPE_MISMATCH": "Typ podsbírky musí odpovídat typu nadřazené sbírky."
+      "COLLECTION_TYPE_MISMATCH": "Typ podsbírky musí odpovídat typu nadřazené sbírky.",
+      "COLLECTION_NOT_EMPTY": "Sbírku nelze smazat, protože obsahuje předměty. Nejprve přesuňte nebo odstraňte všechny předměty.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
     },
     "maxDepthReached": "Tato sbírka dosáhla maximální hloubky (5 úrovní).",
     "validation": {
@@ -218,6 +233,9 @@
     "stats": {
       "subcollections": "podsbírek",
       "items":          "předmětů"
+    },
+    "items": {
+      "recursive": "Včetně podsbírek"
     }
   },
   "attributes": {
@@ -238,6 +256,26 @@
       "mineral_type":     "Typ minerálu",
       "locality":         "Lokalita",
       "weight_g":         "Hmotnost (g)"
+    },
+    "systemOptions": {
+      "technique": {
+        "oil_on_canvas": "Olejomalba na plátně",
+        "acrylic":       "Akryl",
+        "watercolor":    "Akvarel",
+        "drawing":       "Kresba",
+        "print":         "Tisk",
+        "sculpture":     "Socha",
+        "photography":   "Fotografie",
+        "other":         "Jiné"
+      },
+      "material": {
+        "gold":   "Zlato",
+        "silver": "Stříbro",
+        "bronze": "Bronz",
+        "copper": "Měď",
+        "nickel": "Nikl",
+        "other":  "Jiné"
+      }
     },
     "sections": {
       "GENERAL":    "Základní informace",
@@ -272,8 +310,9 @@
       "successToast": "Atribut byl upraven."
     },
     "delete": {
-      "successToast": "Atribut byl smazán.",
-      "confirm":      "Opravdu chcete smazat tento atribut?"
+      "successToast":  "Atribut byl smazán.",
+      "confirm":       "Smazat atribut",
+      "description":   "Opravdu chcete smazat tento atribut? Tato akce je nevratná."
     },
     "fields": {
       "name":             "Název atributu",
@@ -416,13 +455,23 @@
       "successToast": "Předmět byl upraven."
     },
     "delete": {
-      "confirm":      "Opravdu chcete smazat předmět \"{{name}}\"?",
+      "confirm":      "Smazat předmět",
+      "description":  "Opravdu chcete smazat předmět \"{{name}}\"? Tato akce je nevratná.",
       "successToast": "Předmět byl smazán."
+    },
+    "transfer": {
+      "button":           "Přesunout",
+      "title":            "Přesunout předmět",
+      "targetCollection": "Cílová sbírka",
+      "targetPlaceholder": "Vyberte sbírku...",
+      "submit":           "Přesunout",
+      "successToast":     "Předmět byl přesunut."
     },
     "errors": {
       "ITEM_NOT_FOUND":              "Předmět nebyl nalezen.",
       "INVENTORY_NUMBER_CONFLICT":   "Předmět s tímto inventárním číslem již existuje.",
-      "COLLECTION_NOT_EMPTY":        "Sbírku nelze smazat, obsahuje předměty.",
+      "ITEM_CREATOR_ALREADY_EXISTS": "Tento autor je již přiřazen k předmětu.",
+      "VALIDATION_ERROR":            "Zkontrolujte vyplněné atributy předmětu.",
       "UNKNOWN":                     "Něco se pokazilo, zkuste to prosím znovu."
     },
     "validation": {
@@ -450,8 +499,9 @@
       "successToast": "Skupina byla vytvořena."
     },
     "delete": {
-      "button": "Smazat skupinu",
-      "confirm": "Opravdu chcete smazat skupinu \"{{name}}\"?",
+      "button":      "Smazat skupinu",
+      "confirm":     "Smazat skupinu",
+      "description": "Opravdu chcete smazat skupinu \"{{name}}\"? Tato akce je nevratná.",
       "successToast": "Skupina byla smazána."
     },
     "addItem": {
@@ -463,7 +513,8 @@
       "successToast": "Předmět \"{{name}}\" byl přidán do skupiny."
     },
     "removeItem": {
-      "confirm": "Opravdu chcete odebrat předmět \"{{name}}\" ze skupiny?",
+      "confirm":     "Odebrat předmět",
+      "description": "Opravdu chcete odebrat předmět \"{{name}}\" ze skupiny?",
       "successToast": "Předmět \"{{name}}\" byl odebrán ze skupiny."
     },
     "validation": {
@@ -494,6 +545,17 @@
     "optional":         "(volitelné)",
     "errors": {
       "unknown": "Něco se pokazilo, zkuste to prosím znovu."
+    },
+    "errorPage": {
+      "title":      "Něco se pokazilo",
+      "subtitle":   "Zkuste obnovit stránku nebo se vraťte zpět.",
+      "goHome":     "Přejít na úvodní stránku"
+    },
+    "attributeValidation": {
+      "REQUIRED":           "Povinné pole",
+      "INVALID_TYPE":       "Neplatný formát hodnoty",
+      "INVALID_OPTION":     "Neplatná možnost výběru",
+      "UNKNOWN_ATTRIBUTE":  "Neznámý atribut"
     }
   },
   "creators": {
@@ -545,7 +607,8 @@
       "successToast": "Autor byl upraven."
     },
     "delete": {
-      "confirm": "Opravdu chcete smazat autora \"{{name}}\"?",
+      "confirm":     "Smazat autora",
+      "description": "Opravdu chcete smazat autora \"{{name}}\"? Tato akce je nevratná.",
       "successToast": "Autor byl smazán."
     },
     "validation": {
