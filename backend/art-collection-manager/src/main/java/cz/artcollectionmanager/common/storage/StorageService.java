@@ -30,7 +30,6 @@ public class StorageService {
 
     /**
      * Uploads the original file and generates all requested variants using Thumbnailator.
-     *
      * S3 key structure:
      *   {baseKey}/original          — original file
      *   {baseKey}/variants/{name}   — each generated variant
@@ -108,6 +107,22 @@ public class StorageService {
         GetObjectPresignRequest request = GetObjectPresignRequest.builder()
                 .signatureDuration(expiry)
                 .getObjectRequest(r -> r.bucket(props.getBucket()).key(key))
+                .build();
+        return s3Presigner.presignGetObject(request).url().toString();
+    }
+
+    /**
+     * Generates a presigned GET URL that forces the browser to download the file
+     * by overriding Content-Disposition via the response-content-disposition query parameter.
+     * Expiry is taken from {@code app.storage.photo-url-expiry}.
+     */
+    public String generatePresignedDownloadUrl(String key, String fileName) {
+        GetObjectPresignRequest request = GetObjectPresignRequest.builder()
+                .signatureDuration(props.getPhotoUrlExpiry())
+                .getObjectRequest(r -> r
+                        .bucket(props.getBucket())
+                        .key(key)
+                        .responseContentDisposition("attachment; filename=\"" + fileName + "\""))
                 .build();
         return s3Presigner.presignGetObject(request).url().toString();
     }

@@ -171,7 +171,7 @@ export default function CollectionDetailPage() {
           )}
         </Tabs.List>
 
-        <Tabs.Content value="subcollections" tabIndex={-1}>
+        <Tabs.Content value="subcollections" tabIndex={-1} className="outline-none">
           {subCollections.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed border-slate-200 rounded-xl">
               <FolderOpen size={24} className="text-slate-300 mb-2" />
@@ -204,7 +204,7 @@ export default function CollectionDetailPage() {
           )}
         </Tabs.Content>
 
-        <Tabs.Content value="items" tabIndex={-1}>
+        <Tabs.Content value="items" tabIndex={-1} className="outline-none">
           {collection.childCount > 0 && (
             <div className="flex justify-end mb-3">
               <Checkbox
@@ -234,7 +234,7 @@ export default function CollectionDetailPage() {
         </Tabs.Content>
 
         {isRoot && id && (
-          <Tabs.Content value="attributes" tabIndex={-1}>
+          <Tabs.Content value="attributes" tabIndex={-1} className="outline-none">
             <CollectionAttributesList collectionId={id} />
           </Tabs.Content>
         )}

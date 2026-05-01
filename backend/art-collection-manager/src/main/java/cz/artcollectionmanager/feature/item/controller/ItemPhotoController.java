@@ -68,6 +68,18 @@ public class ItemPhotoController {
         photoService.delete(itemId, photoId);
     }
 
+    @Operation(summary = "Get a presigned download URL for the original photo file.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Download URL returned."),
+            @ApiResponse(responseCode = "404", description = "Photo not found.")
+    })
+    @GetMapping("/items/{itemId}/photos/{photoId}/download")
+    public String getDownloadUrl(
+            @Parameter(description = "Item ID.") @PathVariable UUID itemId,
+            @Parameter(description = "Photo ID.") @PathVariable UUID photoId) {
+        return photoService.getDownloadUrl(itemId, photoId);
+    }
+
     @Operation(summary = "Reorder photos for an item.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Photos reordered."),

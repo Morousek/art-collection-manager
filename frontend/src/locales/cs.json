@@ -412,6 +412,7 @@
       "upload":      "Nahrát fotografii",
       "mainPhoto":   "Hlavní foto",
       "drag":        "Přetáhnout",
+      "download":    "Stáhnout",
       "delete": {
         "title":       "Smazat fotografii",
         "description": "Tuto akci nelze vrátit zpět.",
@@ -555,6 +556,8 @@
     "delete":           "Smazat",
     "download":         "Stáhnout",
     "remove":           "Odebrat",
+    "previous":         "Předchozí",
+    "next":             "Další",
     "yes":              "Ano",
     "no":               "Ne",
     "selectPlaceholder": "Vyberte...",

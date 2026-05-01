@@ -8,16 +8,18 @@ interface PhotoCardProps {
   photo: ItemPhoto
   index: number
   onDelete: (id: string) => void
+  onOpen: () => void
 }
 
-export function PhotoCard({ photo, index, onDelete }: PhotoCardProps) {
+export function PhotoCard({ photo, index, onDelete, onOpen }: PhotoCardProps) {
   const { t } = useTranslation()
   const { ref, handleRef, isDragging } = useSortable({ id: photo.id, index })
 
   return (
     <div
       ref={ref}
-      className={`group relative rounded-lg overflow-hidden border border-slate-200 ${isDragging ? 'opacity-50 shadow-lg' : ''}`}
+      className={`group relative rounded-lg overflow-hidden border border-slate-200 cursor-pointer ${isDragging ? 'opacity-50 shadow-lg' : ''}`}
+      onClick={onOpen}
     >
       <AspectRatio.Root ratio={4 / 3}>
         <img
@@ -55,7 +57,7 @@ export function PhotoCard({ photo, index, onDelete }: PhotoCardProps) {
               <Tooltip.Trigger asChild>
                 <button
                   className="absolute top-2 right-2 text-red-400 hover:text-red-300 transition-colors p-0.5"
-                  onClick={() => onDelete(photo.id)}
+                  onClick={(e) => { e.stopPropagation(); onDelete(photo.id) }}
                 >
                   <Trash2 size={16} />
                 </button>

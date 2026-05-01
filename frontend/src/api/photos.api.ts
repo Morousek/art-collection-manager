@@ -22,4 +22,7 @@ export const photosApi = {
     client
       .patch<ItemPhoto[]>(`/items/${itemId}/photos/reorder`, { photoIds })
       .then((r) => r.data),
+
+  getDownloadUrl: (itemId: string, photoId: string): Promise<string> =>
+    client.get<string>(`/items/${itemId}/photos/${photoId}/download`).then((r) => r.data),
 }

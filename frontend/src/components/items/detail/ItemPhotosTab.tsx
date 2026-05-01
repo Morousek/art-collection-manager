@@ -84,6 +84,7 @@ export default function ItemPhotosTab({ itemId }: ItemPhotosTabProps) {
         </div>
       ) : (
         <PhotoGrid
+          itemId={itemId}
           photos={photos}
           isUploading={upload.isPending}
           onUpload={handleUpload}

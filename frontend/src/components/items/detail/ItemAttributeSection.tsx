@@ -22,7 +22,10 @@ function formatValue(
   if (attr.dataType === 'BOOLEAN') return value ? t('common.yes') : t('common.no')
   if (attr.dataType === 'SELECT') {
     const option = attr.options.find((o) => o.value === value)
-    return option?.label ?? String(value)
+    if (!option) return String(value)
+    return attr.system
+      ? t(`attributes.systemOptions.${attr.key}.${option.value}`, { defaultValue: option.label })
+      : option.label
   }
   if (attr.dataType === 'DATE') {
     try {

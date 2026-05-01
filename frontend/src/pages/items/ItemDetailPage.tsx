@@ -72,16 +72,16 @@ export default function ItemDetailPage() {
           </Tabs.Trigger>
         </Tabs.List>
 
-        <Tabs.Content value="info" tabIndex={-1}>
+        <Tabs.Content value="info" tabIndex={-1} className="outline-none">
           <ItemInfoTab item={item} attributes={attributes} rootCollectionId={collection?.rootCollectionId} />
         </Tabs.Content>
-        <Tabs.Content value="photos" tabIndex={-1}>
+        <Tabs.Content value="photos" tabIndex={-1} className="outline-none">
           <ItemPhotosTab itemId={id!} />
         </Tabs.Content>
-        <Tabs.Content value="documents" tabIndex={-1}>
+        <Tabs.Content value="documents" tabIndex={-1} className="outline-none">
           <ItemDocumentsTab itemId={id!} />
         </Tabs.Content>
-        <Tabs.Content value="loans" tabIndex={-1}>
+        <Tabs.Content value="loans" tabIndex={-1} className="outline-none">
           <ItemLoansTab itemId={id!} />
         </Tabs.Content>
       </Tabs.Root>

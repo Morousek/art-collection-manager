@@ -58,6 +58,17 @@ public class ItemPhotoService {
                 .stream().map(itemPhotoMapper::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public String getDownloadUrl(UUID itemId, UUID photoId) {
+        UUID orgId = TenantContext.get();
+        ItemPhoto photo = photoRepository.findByIdAndItemIdAndOrganizationId(photoId, itemId, orgId)
+                .orElseThrow(ItemPhotoNotFoundException::new);
+        return storageService.generatePresignedDownloadUrl(
+                photo.getStorageKey() + "/original",
+                photo.getOriginalName()
+        );
+    }
+
     // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
