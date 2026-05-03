@@ -1,6 +1,7 @@
 package cz.artcollectionmanager.feature.item.service;
 
 import cz.artcollectionmanager.common.storage.StorageService;
+import cz.artcollectionmanager.common.storage.StorageCleanupScheduler;
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.item.dto.ItemPhotoResponse;
 import cz.artcollectionmanager.feature.item.dto.ReorderPhotosRequest;
@@ -119,7 +120,7 @@ public class ItemPhotoService {
 
         List<String> variantNames = Arrays.stream(PhotoVariant.values())
                 .map(PhotoVariant::getKey).toList();
-        storageService.deleteWithVariants(photo.getStorageKey(), variantNames);
+        String storageKey = photo.getStorageKey();
 
         photoRepository.delete(photo);
         photoRepository.flush();
@@ -128,6 +129,10 @@ public class ItemPhotoService {
         List<ItemPhoto> remaining = photoRepository.findByItemIdAndOrganizationIdOrderByPosition(itemId, orgId);
         for (int i = 0; i < remaining.size(); i++) {
             remaining.get(i).setPosition(i);
+        }
+
+        if (storageKey != null) {
+            StorageCleanupScheduler.afterCommit(() -> storageService.deleteWithVariants(storageKey, variantNames));
         }
     }
 

@@ -3,6 +3,7 @@ package cz.artcollectionmanager.feature.auth.provider;
 import cz.artcollectionmanager.feature.account.model.OrganizationMember;
 import cz.artcollectionmanager.feature.account.model.User;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,7 +50,7 @@ public class JwtTokenProvider {
         try {
             parseClaims(token);
             return true;
-        } catch (Exception e) {
+        } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
     }
