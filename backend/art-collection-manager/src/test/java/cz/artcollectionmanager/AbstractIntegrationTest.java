@@ -2,19 +2,17 @@ package cz.artcollectionmanager;
 
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
  * Base class for repository integration tests.
  *
- * The PostgreSQL 17 container is started once via a static initializer and shared across all
- * test classes for the entire JVM lifetime — Testcontainers stops it on JVM shutdown via Ryuk.
- *
- * Why no {@code @Testcontainers + @Container}: those annotations stop and restart the container
- * between test classes, assigning a new random port each time. Spring's context cache holds onto
- * the original JDBC URL, leading to "connection refused" errors on the second test class.
+ * Locally, the PostgreSQL 17 container is started once and shared across all test classes.
+ * In CI, the GitLab PostgreSQL service is used via SPRING_DATASOURCE_* variables instead,
+ * so the runner does not need Docker access for Testcontainers.
  *
  * Usage: extend this class and inject the repository under test via {@code @Autowired}.
  */
@@ -23,11 +21,32 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
 
-    @ServiceConnection
     protected static final PostgreSQLContainer<?> postgres =
             new PostgreSQLContainer<>("postgres:17-alpine");
 
-    static {
+    @DynamicPropertySource
+    static void registerDataSourceProperties(DynamicPropertyRegistry registry) {
+        if (isCi()) {
+            requireCiDataSource();
+            return;
+        }
+
         postgres.start();
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    private static boolean isCi() {
+        return "true".equalsIgnoreCase(System.getenv("CI"));
+    }
+
+    private static void requireCiDataSource() {
+        if (System.getenv("SPRING_DATASOURCE_URL") == null
+                && System.getProperty("spring.datasource.url") == null) {
+            throw new IllegalStateException(
+                    "CI integration tests require SPRING_DATASOURCE_URL or spring.datasource.url"
+            );
+        }
     }
 }

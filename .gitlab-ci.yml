@@ -10,7 +10,6 @@ variables:
 
 # ── Test: Backend ─────────────────────────────────────────────────────────────
 # Runs tests against a real PostgreSQL instance.
-# Flyway is disabled — schema is managed by Hibernate (create-drop) for tests.
 test-backend:
   stage: test
   image: gradle:8.12-jdk21
@@ -24,8 +23,8 @@ test-backend:
     SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/test_db
     SPRING_DATASOURCE_USERNAME: test_user
     SPRING_DATASOURCE_PASSWORD: test_pass
-    SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
-    SPRING_FLYWAY_ENABLED: "false"
+    SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    SPRING_FLYWAY_ENABLED: "true"
     # Dummy S3 values — storage is not exercised in tests.
     APP_STORAGE_ENDPOINT: http://localhost:9000
     APP_STORAGE_BUCKET: test
