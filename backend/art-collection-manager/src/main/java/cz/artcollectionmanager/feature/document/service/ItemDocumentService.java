@@ -1,6 +1,7 @@
 package cz.artcollectionmanager.feature.document.service;
 
 import cz.artcollectionmanager.common.storage.StorageService;
+import cz.artcollectionmanager.common.storage.StorageCleanupScheduler;
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.document.dto.ItemDocumentResponse;
 import cz.artcollectionmanager.feature.document.exception.DocumentTooLargeException;
@@ -84,8 +85,11 @@ public class ItemDocumentService {
                 .findByIdAndItemIdAndOrganizationId(documentId, itemId, orgId)
                 .orElseThrow(ItemDocumentNotFoundException::new);
 
-        storageService.deleteFile(document.getStorageKey());
+        String storageKey = document.getStorageKey();
         documentRepository.delete(document);
+        if (storageKey != null) {
+            StorageCleanupScheduler.afterCommit(() -> storageService.deleteFile(storageKey));
+        }
     }
 
     // ── Private ───────────────────────────────────────────────────────────────

@@ -2,6 +2,7 @@ package cz.artcollectionmanager.feature.item.service;
 
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.common.storage.StorageService;
+import cz.artcollectionmanager.common.storage.StorageCleanupScheduler;
 import cz.artcollectionmanager.common.exception.ValidationErrorResponse;
 import cz.artcollectionmanager.feature.collection.exception.CollectionNotFoundException;
 import cz.artcollectionmanager.feature.collection.model.AttributeDataType;
@@ -13,6 +14,7 @@ import cz.artcollectionmanager.feature.collection.repository.CollectionRepositor
 import cz.artcollectionmanager.feature.creator.dto.CreatorSummary;
 import cz.artcollectionmanager.feature.creator.dto.ItemCreatorResponse;
 import cz.artcollectionmanager.feature.creator.repository.ItemCreatorRepository;
+import cz.artcollectionmanager.feature.document.model.ItemDocument;
 import cz.artcollectionmanager.feature.document.repository.ItemDocumentRepository;
 import cz.artcollectionmanager.feature.item.dto.*;
 import cz.artcollectionmanager.feature.item.exception.InvalidItemCustomValuesException;
@@ -20,6 +22,7 @@ import cz.artcollectionmanager.feature.item.exception.InventoryNumberConflictExc
 import cz.artcollectionmanager.feature.item.exception.ItemNotFoundException;
 import cz.artcollectionmanager.feature.item.mapper.ItemMapper;
 import cz.artcollectionmanager.feature.item.model.Item;
+import cz.artcollectionmanager.feature.item.model.ItemPhoto;
 import cz.artcollectionmanager.feature.item.model.PhotoVariant;
 import cz.artcollectionmanager.common.dto.PageResponse;
 import cz.artcollectionmanager.feature.item.repository.ItemPhotoRepository;
@@ -145,19 +148,20 @@ public class ItemService {
     public void delete(UUID id) {
         Item item = findItem(id);
         UUID orgId = TenantContext.get();
-        cleanupStorageObjects(item.getId(), orgId);
+        StorageCleanupPlan cleanupPlan = collectStorageCleanupPlan(item.getId(), orgId);
         itemRepository.delete(item);
+        scheduleStorageCleanupAfterCommit(cleanupPlan);
     }
 
     /**
      * Suggests a unique inventory number in the format {@code YYYY-NNN}.
-     * The sequence is based on the total item count for the current organization.
+     * The sequence is based on the highest existing number for the current year.
      */
     @Transactional(readOnly = true)
     public String suggestInventoryNumber() {
-        String year = String.valueOf(Year.now().getValue());
-        long count = itemRepository.countByOrganizationId(TenantContext.get());
-        return "%s-%03d".formatted(year, count + 1);
+        String yearPrefix = "%d-".formatted(Year.now().getValue());
+        int nextSequence = itemRepository.findMaxInventorySequenceForYear(TenantContext.get(), yearPrefix) + 1;
+        return "%s%03d".formatted(yearPrefix, nextSequence);
     }
 
     /**
@@ -181,7 +185,7 @@ public class ItemService {
             Set<String> targetKeys = attributeRepository
                     .findByCollectionIdOrderByPosition(targetRoot)
                     .stream()
-                    .map(a -> a.getKey())
+                    .map(CollectionAttribute::getKey)
                     .collect(Collectors.toSet());
 
             item.getCustomValues().keySet().stream()
@@ -334,17 +338,31 @@ public class ItemService {
         return itemMapper.buildCreatorMap(itemCreatorRepository.findAllByItemIdsWithCreators(itemIds));
     }
 
-    private void cleanupStorageObjects(UUID itemId, UUID orgId) {
+    private StorageCleanupPlan collectStorageCleanupPlan(UUID itemId, UUID orgId) {
         List<String> variantNames = Arrays.stream(PhotoVariant.values())
                 .map(PhotoVariant::getKey)
                 .toList();
 
-        photoRepository.findByItemIdAndOrganizationId(itemId, orgId).stream()
-                .filter(photo -> photo.getStorageKey() != null)
-                .forEach(photo -> storageService.deleteWithVariants(photo.getStorageKey(), variantNames));
+        List<String> photoKeys = photoRepository.findByItemIdAndOrganizationId(itemId, orgId).stream()
+                .map(ItemPhoto::getStorageKey)
+                .filter(Objects::nonNull)
+                .toList();
 
-        documentRepository.findByItemIdAndOrganizationId(itemId, orgId).stream()
-                .filter(document -> document.getStorageKey() != null)
-                .forEach(document -> storageService.deleteFile(document.getStorageKey()));
+        List<String> documentKeys = documentRepository.findByItemIdAndOrganizationId(itemId, orgId).stream()
+                .map(ItemDocument::getStorageKey)
+                .filter(Objects::nonNull)
+                .toList();
+
+        return new StorageCleanupPlan(photoKeys, documentKeys, variantNames);
+    }
+
+    private void scheduleStorageCleanupAfterCommit(StorageCleanupPlan cleanupPlan) {
+        StorageCleanupScheduler.afterCommit(() -> {
+            cleanupPlan.photoKeys().forEach(key -> storageService.deleteWithVariants(key, cleanupPlan.variantNames()));
+            cleanupPlan.documentKeys().forEach(storageService::deleteFile);
+        });
+    }
+
+    private record StorageCleanupPlan(List<String> photoKeys, List<String> documentKeys, List<String> variantNames) {
     }
 }

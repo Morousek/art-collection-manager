@@ -69,7 +69,8 @@ public class InvitationService {
     }
 
     public boolean pendingInvitationExists(String email, Organization organization) {
-        return invitationRepository.existsByEmailAndOrganizationId(email, organization.getId());
+        return invitationRepository.existsByEmailAndOrganizationIdAndUsedFalseAndExpiresAtAfter(
+                email, organization.getId(), Instant.now());
     }
 
     @Transactional(readOnly = true)

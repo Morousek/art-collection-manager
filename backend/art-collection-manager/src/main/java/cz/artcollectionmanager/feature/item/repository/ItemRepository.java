@@ -153,6 +153,18 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
     long countByOrganizationId(UUID organizationId);
 
     /**
+     * Returns the highest numeric suffix used in inventory numbers for the given year prefix.
+     */
+    @Query(value = """
+            SELECT COALESCE(MAX(CAST(substring(i.inventory_number from '^[0-9]{4}-([0-9]+)$') AS integer)), 0)
+            FROM item i
+            WHERE i.organization_id = :orgId
+              AND i.inventory_number LIKE CONCAT(:yearPrefix, '%')
+              AND i.inventory_number ~ CONCAT('^', :yearPrefix, '[0-9]+$')
+            """, nativeQuery = true)
+    int findMaxInventorySequenceForYear(@Param("orgId") UUID orgId, @Param("yearPrefix") String yearPrefix);
+
+    /**
      * Counts items directly in the given collection (non-recursive).
      */
     long countByCollectionId(UUID collectionId);

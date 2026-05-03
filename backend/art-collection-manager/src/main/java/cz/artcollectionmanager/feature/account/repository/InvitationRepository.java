@@ -15,7 +15,7 @@ public interface InvitationRepository extends JpaRepository<Invitation, UUID> {
 
     Optional<Invitation> findByTokenHash(String tokenHash);
 
-    boolean existsByEmailAndOrganizationId(String email, UUID organizationId);
+    boolean existsByEmailAndOrganizationIdAndUsedFalseAndExpiresAtAfter(String email, UUID organizationId, Instant now);
 
     @Query("SELECT i FROM Invitation i WHERE i.organization.id = :organizationId AND i.used = false AND i.expiresAt > :now")
     List<Invitation> findPendingByOrganizationId(@Param("organizationId") UUID organizationId, @Param("now") Instant now);
