@@ -18,6 +18,12 @@ import java.time.Duration;
 @Setter
 public class StorageProperties {
     private String endpoint;
+    /**
+     * Optional endpoint used for signing URLs returned to the browser. In local
+     * Docker the S3 client talks to MinIO via the internal service name, while
+     * presigned URLs must use a host-reachable URL.
+     */
+    private String publicEndpoint;
     private String bucket;
     private String accessKey;
     private String secretKey;
