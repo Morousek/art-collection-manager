@@ -35,6 +35,7 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(
                                 "/auth/login", "/auth/register", "/auth/refresh", "/auth/logout",
                                 "/auth/verify", "/auth/forgot-password", "/auth/reset-password",

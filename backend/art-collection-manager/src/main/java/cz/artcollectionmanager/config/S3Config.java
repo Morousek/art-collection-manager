@@ -37,8 +37,12 @@ public class S3Config {
 
     @Bean
     public S3Presigner s3Presigner(StorageProperties props) {
+        String presignEndpoint = props.getPublicEndpoint() == null || props.getPublicEndpoint().isBlank()
+                ? props.getEndpoint()
+                : props.getPublicEndpoint();
+
         return S3Presigner.builder()
-                .endpointOverride(URI.create(props.getEndpoint()))
+                .endpointOverride(URI.create(presignEndpoint))
                 .region(Region.of("auto"))
                 .credentialsProvider(StaticCredentialsProvider.create(
                         AwsBasicCredentials.create(props.getAccessKey(), props.getSecretKey())
