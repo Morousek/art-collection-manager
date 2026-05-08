@@ -10,6 +10,7 @@ import cz.artcollectionmanager.feature.creator.model.CreatorType;
 import cz.artcollectionmanager.feature.creator.repository.CreatorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +35,7 @@ public class CreatorService {
     public PageResponse<CreatorResponse> getAll(String query, Pageable pageable) {
         UUID orgId = TenantContext.get();
         Page<Creator> page = (query != null && !query.isBlank())
-                ? creatorRepository.search(orgId, query.strip(), pageable)
+                ? creatorRepository.search(orgId, query.strip(), PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()))
                 : creatorRepository.findByOrganizationId(orgId, pageable);
         return PageResponse.of(page.map(creatorMapper::toResponse));
     }

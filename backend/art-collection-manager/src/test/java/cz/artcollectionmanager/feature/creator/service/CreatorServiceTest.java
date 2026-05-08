@@ -24,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Optional;
@@ -95,6 +96,19 @@ class CreatorServiceTest {
             service.getAll("  picasso  ", pageable);
 
             verify(creatorRepository).search(TENANT, "picasso", pageable);
+        }
+
+        @Test
+        void stripsSort_whenUsingNativeSearchQuery() {
+            Pageable sortedPageable = PageRequest.of(1, 20, Sort.by("name").ascending());
+            Pageable unsortedPageable = PageRequest.of(1, 20);
+            when(creatorRepository.search(eq(TENANT), eq("picasso"), eq(unsortedPageable)))
+                    .thenReturn(Page.empty(unsortedPageable));
+
+            service.getAll("picasso", sortedPageable);
+
+            verify(creatorRepository).search(TENANT, "picasso", unsortedPageable);
+            verify(creatorRepository, never()).search(TENANT, "picasso", sortedPageable);
         }
     }
 

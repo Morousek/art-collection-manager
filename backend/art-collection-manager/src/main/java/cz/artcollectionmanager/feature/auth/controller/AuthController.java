@@ -9,6 +9,10 @@ import cz.artcollectionmanager.feature.auth.dto.*;
 import cz.artcollectionmanager.feature.auth.exception.InvalidRefreshTokenException;
 import cz.artcollectionmanager.feature.auth.provider.CookieProvider;
 import cz.artcollectionmanager.feature.auth.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -24,6 +28,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Tag(name = "Authentication", description = "User authentication and account access")
 public class AuthController {
 
     private final AuthService authService;
@@ -31,6 +36,12 @@ public class AuthController {
     private final UserService userService;
     private final OrganizationService organizationService;
 
+    @Operation(summary = "Register a new user and organization.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "202", description = "Registration accepted."),
+            @ApiResponse(responseCode = "400", description = "Validation error."),
+            @ApiResponse(responseCode = "409", description = "Email already in use.")
+    })
     @PostMapping("/register")
     public ResponseEntity<Void> register(
             @Valid @RequestBody RegisterRequest request
@@ -39,6 +50,11 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
 
+    @Operation(summary = "Log in a user.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User logged in."),
+            @ApiResponse(responseCode = "401", description = "Invalid credentials.")
+    })
     @PostMapping("/login")
     public ResponseEntity<Void> login(
             @Valid @RequestBody LoginRequest request,
@@ -49,6 +65,11 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Verify a user's email address.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Email verified."),
+            @ApiResponse(responseCode = "400", description = "Invalid or expired verification token.")
+    })
     @PostMapping("/verify")
     public ResponseEntity<Void> verify(
             @Valid @RequestBody VerifyEmailRequest request,
@@ -59,6 +80,8 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Request a password reset email.")
+    @ApiResponse(responseCode = "200", description = "Password reset request processed.")
     @PostMapping("/forgot-password")
     public ResponseEntity<Void> forgotPassword(
             @Valid @RequestBody ForgotPasswordRequest request
@@ -67,6 +90,11 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Reset a password using a reset token.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Password reset."),
+            @ApiResponse(responseCode = "400", description = "Invalid or expired reset token.")
+    })
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(
             @Valid @RequestBody ResetPasswordRequest request,
@@ -77,6 +105,8 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Resend an email verification link.")
+    @ApiResponse(responseCode = "200", description = "Verification email request processed.")
     @PostMapping("/resend-verification")
     public ResponseEntity<Void> resendVerification(
             @Valid @RequestBody ResendVerificationRequest request
@@ -85,6 +115,11 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Refresh access and refresh tokens.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Tokens refreshed."),
+            @ApiResponse(responseCode = "401", description = "Invalid refresh token.")
+    })
     @PostMapping("/refresh")
     public ResponseEntity<Void> refresh(
             HttpServletRequest request,
@@ -97,6 +132,11 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Get the currently authenticated user.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Current user returned."),
+            @ApiResponse(responseCode = "404", description = "User or organization member not found.")
+    })
     @GetMapping("/me")
     public ResponseEntity<MeResponse> me(Authentication authentication) {
         UUID userId = (UUID) authentication.getPrincipal();
@@ -114,6 +154,11 @@ public class AuthController {
         ));
     }
 
+    @Operation(summary = "Accept an organization invitation.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Invitation accepted."),
+            @ApiResponse(responseCode = "400", description = "Invalid or expired invitation token.")
+    })
     @PostMapping("/accept-invite")
     public ResponseEntity<Void> acceptInvite(
             @Valid @RequestBody AcceptInviteRequest request,
@@ -124,6 +169,12 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Change the current user's password.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Password changed."),
+            @ApiResponse(responseCode = "400", description = "Validation error."),
+            @ApiResponse(responseCode = "401", description = "Current password is invalid.")
+    })
     @PostMapping("/change-password")
     public ResponseEntity<Void> changePassword(
             @Valid @RequestBody ChangePasswordRequest request,
@@ -134,6 +185,8 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "Log out the current user.")
+    @ApiResponse(responseCode = "200", description = "User logged out.")
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
             HttpServletRequest request,
