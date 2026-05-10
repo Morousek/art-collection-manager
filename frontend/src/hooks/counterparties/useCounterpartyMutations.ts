@@ -21,10 +21,5 @@ export function useCounterpartyMutations() {
     onSuccess: invalidateCounterparties,
   })
 
-  const remove = useMutation({
-    mutationFn: (id: string) => counterpartiesApi.delete(id),
-    onSuccess: invalidateCounterparties,
-  })
-
-  return { create, update, remove }
+  return { create, update }
 }

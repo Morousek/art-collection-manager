@@ -4,7 +4,6 @@ import { QUERY_KEYS } from '../../constants/queryKeys'
 import type {
   CreateAttributeRequest,
   UpdateAttributeRequest,
-  ReorderAttributesRequest,
 } from '../../types/attributes'
 
 export function useAttributeMutations(collectionId: string) {
@@ -31,10 +30,5 @@ export function useAttributeMutations(collectionId: string) {
     onSuccess: invalidate,
   })
 
-  const reorder = useMutation({
-    mutationFn: (data: ReorderAttributesRequest) => attributesApi.reorder(collectionId, data),
-    onSuccess: invalidate,
-  })
-
-  return { create, update, remove, reorder }
+  return { create, update, remove }
 }

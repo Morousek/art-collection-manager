@@ -2,13 +2,11 @@ package cz.artcollectionmanager.feature.counterparty.service;
 
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.counterparty.dto.CreateCounterpartyRequest;
-import cz.artcollectionmanager.feature.counterparty.exception.CounterpartyHasLoansException;
 import cz.artcollectionmanager.feature.counterparty.exception.CounterpartyNotFoundException;
 import cz.artcollectionmanager.feature.counterparty.mapper.CounterpartyMapper;
 import cz.artcollectionmanager.feature.counterparty.model.Counterparty;
 import cz.artcollectionmanager.feature.counterparty.model.CounterpartyType;
 import cz.artcollectionmanager.feature.counterparty.repository.CounterpartyRepository;
-import cz.artcollectionmanager.feature.loan.repository.LoanRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,7 +34,6 @@ import static org.mockito.Mockito.when;
 class CounterpartyServiceTest {
 
     @Mock CounterpartyRepository counterpartyRepository;
-    @Mock LoanRepository loanRepository;
     @Spy CounterpartyMapper mapper;
     @InjectMocks CounterpartyService service;
 
@@ -115,38 +112,4 @@ class CounterpartyServiceTest {
         }
     }
 
-    @Nested
-    @DisplayName("delete")
-    class Delete {
-
-        @Test
-        void deletesCounterparty_whenNoLoans() {
-            Counterparty c = cp();
-            when(counterpartyRepository.findByIdAndOrganizationId(CP_ID, TENANT)).thenReturn(Optional.of(c));
-            when(loanRepository.existsByCounterpartyId(CP_ID)).thenReturn(false);
-
-            service.delete(CP_ID);
-
-            verify(counterpartyRepository).delete(c);
-        }
-
-        @Test
-        void throwsCounterpartyHasLoans_whenLoansExist() {
-            Counterparty c = cp();
-            when(counterpartyRepository.findByIdAndOrganizationId(CP_ID, TENANT)).thenReturn(Optional.of(c));
-            when(loanRepository.existsByCounterpartyId(CP_ID)).thenReturn(true);
-
-            assertThatThrownBy(() -> service.delete(CP_ID))
-                    .isInstanceOf(CounterpartyHasLoansException.class);
-            verify(counterpartyRepository, never()).delete(any());
-        }
-
-        @Test
-        void throwsNotFound_whenWrongTenant() {
-            when(counterpartyRepository.findByIdAndOrganizationId(CP_ID, TENANT)).thenReturn(Optional.empty());
-
-            assertThatThrownBy(() -> service.delete(CP_ID))
-                    .isInstanceOf(CounterpartyNotFoundException.class);
-        }
-    }
 }

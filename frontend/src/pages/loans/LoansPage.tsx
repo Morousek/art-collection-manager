@@ -56,7 +56,6 @@ export default function LoansPage() {
         </Button>
       </HeaderActions>
 
-      {/* Tabs */}
       <div className="flex gap-1 border-b border-slate-200 mb-4">
         {(['OUTGOING', 'INCOMING'] as LoanType[]).map((type) => (
           <button
@@ -74,7 +73,6 @@ export default function LoansPage() {
         ))}
       </div>
 
-      {/* Status filter */}
       <div className="flex gap-2 mb-5">
         {STATUS_FILTERS.map((s) => (
           <button

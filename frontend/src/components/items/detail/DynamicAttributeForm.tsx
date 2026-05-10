@@ -67,7 +67,6 @@ export default function DynamicAttributeForm({ attributes, control }: Props) {
           )
         }
 
-        // TEXT, NUMBER, DATE
         return (
           <Controller
             key={attr.id}

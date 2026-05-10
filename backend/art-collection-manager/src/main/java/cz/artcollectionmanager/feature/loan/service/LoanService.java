@@ -40,7 +40,6 @@ public class LoanService {
     private final ItemRepository itemRepository;
     private final LoanMapper loanMapper;
 
-    // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
     public PageResponse<LoanListItemResponse> getAll(LoanType loanType, String status, Pageable pageable) {
@@ -86,7 +85,6 @@ public class LoanService {
                 .toList();
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
     public LoanResponse create(CreateLoanRequest request) {
@@ -168,7 +166,6 @@ public class LoanService {
         return loanMapper.toResponse(loan, items);
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private Loan findLoan(UUID id) {
         return loanRepository.findByIdAndOrganizationId(id, TenantContext.get())

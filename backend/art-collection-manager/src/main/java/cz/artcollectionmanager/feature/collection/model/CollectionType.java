@@ -49,7 +49,6 @@ public enum CollectionType {
             new AttributeTemplate("Description", "description", TEXT, List.of(), GENERAL)
     ));
 
-    // ── System attribute templates ────────────────────────────────────────────
 
     private final List<AttributeTemplate> systemAttributes;
 

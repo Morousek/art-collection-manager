@@ -88,7 +88,6 @@ public class InvitationService {
         invitationRepository.delete(invitation);
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private String generateRawToken() {
         byte[] bytes = new byte[32];

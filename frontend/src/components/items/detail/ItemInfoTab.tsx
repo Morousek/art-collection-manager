@@ -200,10 +200,8 @@ export default function ItemInfoTab({ item, attributes, rootCollectionId }: Prop
           </form>
         )}
 
-        {/* Creators section */}
         <ItemCreatorsSection itemId={item.id} creators={item.creators} />
 
-        {/* Attribute sections grouped by section enum */}
         {SECTION_ORDER.map((section) => (
           <ItemAttributeSection
             key={section}

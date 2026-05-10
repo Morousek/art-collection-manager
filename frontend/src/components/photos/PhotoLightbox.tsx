@@ -36,7 +36,6 @@ export function PhotoLightbox({ itemId, photos, index, onClose, onNavigate }: Pr
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
       onClick={onClose}
     >
-      {/* Toolbar */}
       <div className="absolute top-4 right-4 flex items-center gap-2 z-10" onClick={(e) => e.stopPropagation()}>
         <button
           onClick={handleDownload}
@@ -55,7 +54,6 @@ export function PhotoLightbox({ itemId, photos, index, onClose, onNavigate }: Pr
         </button>
       </div>
 
-      {/* Prev */}
       {index > 0 && (
         <button
           className="absolute left-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 transition-colors p-2 rounded-full"
@@ -66,7 +64,6 @@ export function PhotoLightbox({ itemId, photos, index, onClose, onNavigate }: Pr
         </button>
       )}
 
-      {/* Image */}
       <img
         src={photo.variants.lg}
         alt={photo.originalName}
@@ -74,7 +71,6 @@ export function PhotoLightbox({ itemId, photos, index, onClose, onNavigate }: Pr
         onClick={(e) => e.stopPropagation()}
       />
 
-      {/* Next */}
       {index < photos.length - 1 && (
         <button
           className="absolute right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 transition-colors p-2 rounded-full"
@@ -85,7 +81,6 @@ export function PhotoLightbox({ itemId, photos, index, onClose, onNavigate }: Pr
         </button>
       )}
 
-      {/* Counter */}
       {photos.length > 1 && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs text-white/60">
           {index + 1} / {photos.length}

@@ -8,8 +8,6 @@ import type {
   TableSkeletonProps,
 } from './Table.types'
 
-// ── Styles ────────────────────────────────────────────────────────────────────
-
 const styles = {
   wrapper:      'border border-slate-200 rounded-xl overflow-hidden bg-white',
   headerRow:    'border-b border-slate-200',
@@ -19,8 +17,6 @@ const styles = {
   rowStatic:    'group',
   cell:         'px-4 py-3',
 } as const
-
-// ── Sub-components ────────────────────────────────────────────────────────────
 
 function TableHeader({ children }: TableProps) {
   return (
@@ -83,8 +79,6 @@ function TableSkeleton({ rows, cols }: TableSkeletonProps) {
     </>
   )
 }
-
-// ── Root ──────────────────────────────────────────────────────────────────────
 
 export function Table({ children }: TableProps) {
   return (

@@ -27,7 +27,6 @@ interface SelectedItem {
   collectionName: string
 }
 
-// Inner form — unmounts on close, so state resets naturally without useEffect
 function CreateLoanForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const { getErrorMessage } = useApiError()
@@ -97,7 +96,6 @@ function CreateLoanForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-      {/* Loan type */}
       <div>
         <label className="block text-xs font-medium text-slate-700 mb-1.5">
           {t('loans.fields.loanType')}
@@ -120,7 +118,6 @@ function CreateLoanForm({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      {/* Counterparty */}
       <div>
         <label className="block text-xs font-medium text-slate-700 mb-1.5">
           {t('loans.fields.counterparty')} <span className="text-red-500">*</span>
@@ -177,7 +174,6 @@ function CreateLoanForm({ onClose }: { onClose: () => void }) {
         )}
       </div>
 
-      {/* Dates */}
       <div className="grid grid-cols-2 gap-3">
         <Input
           label={`${t('loans.fields.loanedAt')} *`}
@@ -193,7 +189,6 @@ function CreateLoanForm({ onClose }: { onClose: () => void }) {
         />
       </div>
 
-      {/* Items */}
       <div>
         <label className="block text-xs font-medium text-slate-700 mb-1.5">
           {t('loans.fields.items')} <span className="text-red-500">*</span>
@@ -251,7 +246,6 @@ function CreateLoanForm({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      {/* Purpose */}
       <Input
         label={t('loans.fields.purpose')}
         placeholder={t('loans.fields.purposePlaceholder')}
@@ -259,7 +253,6 @@ function CreateLoanForm({ onClose }: { onClose: () => void }) {
         onChange={(e) => setPurpose(e.target.value)}
       />
 
-      {/* Notes */}
       <Textarea
         label={t('loans.fields.notes')}
         rows={2}

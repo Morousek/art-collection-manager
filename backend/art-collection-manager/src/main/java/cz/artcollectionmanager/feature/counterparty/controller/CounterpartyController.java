@@ -66,16 +66,4 @@ public class CounterpartyController {
             @Valid @RequestBody UpdateCounterpartyRequest request) {
         return counterpartyService.update(id, request);
     }
-
-    @Operation(summary = "Delete a counterparty.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Counterparty deleted."),
-            @ApiResponse(responseCode = "404", description = "Counterparty not found."),
-            @ApiResponse(responseCode = "409", description = "Counterparty has existing loans.")
-    })
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
-        counterpartyService.delete(id);
-    }
 }

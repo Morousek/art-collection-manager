@@ -24,7 +24,6 @@ interface Props {
   parentType?: CollectionType
 }
 
-// Inner form — unmounts on close, so state resets naturally without useEffect
 function CreateCollectionForm({
   onClose,
   parentId,
@@ -75,7 +74,6 @@ function CreateCollectionForm({
         {...register('name')}
       />
 
-      {/* Type: show inherited badge when parentType is set, select otherwise */}
       {parentType ? (
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-slate-700">

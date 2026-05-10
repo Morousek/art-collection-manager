@@ -33,7 +33,6 @@ public class ItemController {
     private final ItemService itemService;
     private final GroupService groupService;
 
-    // ── Items ─────────────────────────────────────────────────────────────────
 
     @Operation(summary = "List all items across all collections for the current organization.")
     @ApiResponse(responseCode = "200", description = "Items returned.")
@@ -118,7 +117,6 @@ public class ItemController {
         itemService.delete(id);
     }
 
-    // ── Utility ───────────────────────────────────────────────────────────────
 
     @Operation(summary = "Suggest a unique inventory number for a new item.")
     @GetMapping("/items/inventory-number/suggest")
@@ -126,7 +124,6 @@ public class ItemController {
         return itemService.suggestInventoryNumber();
     }
 
-    // ── Transfer ──────────────────────────────────────────────────────────────
 
     @Operation(summary = "Transfer an item to a different collection.")
     @ApiResponses({
@@ -141,7 +138,6 @@ public class ItemController {
         return itemService.transfer(id, request);
     }
 
-    // ── Groups ────────────────────────────────────────────────────────────────
 
     @Operation(summary = "List groups this item belongs to.")
     @ApiResponses({

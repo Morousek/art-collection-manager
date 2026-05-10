@@ -79,12 +79,10 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse("INTERNAL_SERVER_ERROR", HttpStatus.INTERNAL_SERVER_ERROR.value()));
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
-
     private ValidationErrorResponse.FieldError toFieldError(FieldError fieldError) {
         String[] codes = fieldError.getCodes();
         String code = (codes != null && codes.length > 0)
-                ? codes[codes.length - 1]  // most generic: "NotBlank", "Size", "Email"
+                ? codes[codes.length - 1]
                 : "UNKNOWN";
         return new ValidationErrorResponse.FieldError(fieldError.getField(), code);
     }

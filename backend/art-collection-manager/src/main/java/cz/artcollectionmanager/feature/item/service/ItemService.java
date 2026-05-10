@@ -58,7 +58,6 @@ public class ItemService {
     private final ItemMapper itemMapper;
     private final StorageService storageService;
 
-    // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
     public PageResponse<ItemListItemResponse> getAll(ItemSearchParams params, Pageable pageable) {
@@ -109,7 +108,6 @@ public class ItemService {
         return itemMapper.toResponse(item, creators);
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
     public ItemResponse create(UUID collectionId, CreateItemRequest request) {
@@ -202,7 +200,6 @@ public class ItemService {
         return new TransferItemResponse(warnings);
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private Item findItem(UUID id) {
         return itemRepository.findByIdAndOrganizationId(id, TenantContext.get())

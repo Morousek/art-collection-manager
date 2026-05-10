@@ -20,7 +20,4 @@ export const counterpartiesApi = {
 
   update: (id: string, data: UpdateCounterpartyRequest): Promise<CounterpartyResponse> =>
     client.patch<CounterpartyResponse>(`/counterparties/${id}`, data).then((r) => r.data),
-
-  delete: (id: string): Promise<void> =>
-    client.delete(`/counterparties/${id}`).then(() => undefined),
 }

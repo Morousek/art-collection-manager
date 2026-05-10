@@ -93,7 +93,6 @@ export default function CounterpartyDetailPage() {
         )}
       </DetailHeader>
 
-      {/* Loans */}
       <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
         {t('nav.loans')}
       </h2>

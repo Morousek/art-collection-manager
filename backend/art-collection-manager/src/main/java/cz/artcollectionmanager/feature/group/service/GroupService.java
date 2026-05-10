@@ -46,7 +46,6 @@ public class GroupService {
     private final GroupMapper groupMapper;
     private final ItemMapper itemMapper;
 
-    // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
     public PageResponse<GroupResponse> getAll(Pageable pageable) {
@@ -82,7 +81,6 @@ public class GroupService {
                 .toList();
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
     public GroupResponse create(CreateGroupRequest request) {
@@ -126,7 +124,6 @@ public class GroupService {
         groupItemRepository.deleteById(new GroupItemId(groupId, itemId));
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private Group findGroup(UUID id) {
         return groupRepository.findByIdAndOrganizationId(id, TenantContext.get())

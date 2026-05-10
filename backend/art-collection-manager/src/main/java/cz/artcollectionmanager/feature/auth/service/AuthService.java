@@ -193,7 +193,6 @@ public class AuthService {
         return issueTokenPair(user, member);
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private TokenPair issueTokenPair(User user, OrganizationMember member) {
         String accessToken = jwtTokenProvider.generate(user, member);

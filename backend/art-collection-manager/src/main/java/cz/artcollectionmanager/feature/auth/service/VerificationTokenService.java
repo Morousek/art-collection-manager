@@ -80,7 +80,6 @@ public class VerificationTokenService {
         repository.deleteAllExpiredOrUsed(Instant.now());
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private String generateRawToken() {
         byte[] bytes = new byte[32];

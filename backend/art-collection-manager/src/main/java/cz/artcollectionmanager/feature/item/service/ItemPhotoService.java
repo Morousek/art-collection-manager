@@ -49,7 +49,6 @@ public class ItemPhotoService {
     private final StorageService storageService;
     private final ItemPhotoMapper itemPhotoMapper;
 
-    // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
     public List<ItemPhotoResponse> getAll(UUID itemId) {
@@ -70,7 +69,6 @@ public class ItemPhotoService {
         );
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
     public ItemPhotoResponse upload(UUID itemId, MultipartFile file) throws IOException {
@@ -158,7 +156,6 @@ public class ItemPhotoService {
         return photoIds.stream().map(id -> itemPhotoMapper.toResponse(byId.get(id))).toList();
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private String buildBaseKey(UUID itemId, UUID photoId) {
         return "photos/%s/%s".formatted(itemId, photoId);

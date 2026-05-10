@@ -30,7 +30,6 @@ public class GroupController {
 
     private final GroupService groupService;
 
-    // ── Groups ────────────────────────────────────────────────────────────────
 
     @Operation(summary = "List all groups for the current organization.")
     @GetMapping("/groups")
@@ -86,7 +85,6 @@ public class GroupController {
         groupService.delete(id);
     }
 
-    // ── Group items ───────────────────────────────────────────────────────────
 
     @Operation(summary = "List items in a group.")
     @ApiResponses({

@@ -3,7 +3,6 @@ import type {
   CollectionAttribute,
   CreateAttributeRequest,
   UpdateAttributeRequest,
-  ReorderAttributesRequest,
 } from '../types/attributes'
 
 const BASE = (collectionId: string) => `/collections/${collectionId}/attributes`
@@ -20,7 +19,4 @@ export const attributesApi = {
 
   delete: (collectionId: string, attrId: string): Promise<void> =>
     client.delete(`${BASE(collectionId)}/${attrId}`).then(() => undefined),
-
-  reorder: (collectionId: string, data: ReorderAttributesRequest): Promise<void> =>
-    client.patch(`${BASE(collectionId)}/reorder`, data).then(() => undefined),
 }

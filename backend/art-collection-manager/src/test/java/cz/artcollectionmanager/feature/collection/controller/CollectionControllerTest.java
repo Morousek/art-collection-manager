@@ -7,7 +7,6 @@ import cz.artcollectionmanager.feature.collection.dto.CollectionAttributeRespons
 import cz.artcollectionmanager.feature.collection.dto.CollectionResponse;
 import cz.artcollectionmanager.feature.collection.dto.CreateAttributeRequest;
 import cz.artcollectionmanager.feature.collection.dto.CreateCollectionRequest;
-import cz.artcollectionmanager.feature.collection.dto.ReorderAttributesRequest;
 import cz.artcollectionmanager.feature.collection.dto.UpdateAttributeRequest;
 import cz.artcollectionmanager.feature.collection.dto.UpdateCollectionRequest;
 import cz.artcollectionmanager.feature.collection.exception.CollectionNotEmptyException;
@@ -382,22 +381,4 @@ class CollectionControllerTest {
         }
     }
 
-    // ── PATCH /collections/{id}/attributes/reorder ────────────────────────────
-
-    @Nested
-    @DisplayName("PATCH /collections/{id}/attributes/reorder")
-    class ReorderAttributes {
-
-        @Test
-        void returns204() throws Exception {
-            doNothing().when(collectionService).reorderAttributes(eq(COL_ID), any());
-            var request = new ReorderAttributesRequest(
-                    List.of(new ReorderAttributesRequest.Item(ATTR_ID, 0)));
-
-            mockMvc.perform(patch("/collections/{id}/attributes/reorder", COL_ID)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isNoContent());
-        }
-    }
 }

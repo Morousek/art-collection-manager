@@ -2,12 +2,10 @@ package cz.artcollectionmanager.feature.counterparty.service;
 
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.counterparty.dto.*;
-import cz.artcollectionmanager.feature.counterparty.exception.CounterpartyHasLoansException;
 import cz.artcollectionmanager.feature.counterparty.exception.CounterpartyNotFoundException;
 import cz.artcollectionmanager.feature.counterparty.mapper.CounterpartyMapper;
 import cz.artcollectionmanager.feature.counterparty.model.Counterparty;
 import cz.artcollectionmanager.feature.counterparty.repository.CounterpartyRepository;
-import cz.artcollectionmanager.feature.loan.repository.LoanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,10 +22,8 @@ import java.util.UUID;
 public class CounterpartyService {
 
     private final CounterpartyRepository counterpartyRepository;
-    private final LoanRepository loanRepository;
     private final CounterpartyMapper counterpartyMapper;
 
-    // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
     public CounterpartyResponse getById(UUID id) {
@@ -43,7 +39,6 @@ public class CounterpartyService {
                 .toList();
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
     public CounterpartyResponse create(CreateCounterpartyRequest request) {
@@ -69,16 +64,6 @@ public class CounterpartyService {
         return counterpartyMapper.toResponse(counterpartyRepository.save(counterparty));
     }
 
-    @Transactional
-    public void delete(UUID id) {
-        Counterparty counterparty = findCounterparty(id);
-        if (loanRepository.existsByCounterpartyId(counterparty.getId())) {
-            throw new CounterpartyHasLoansException();
-        }
-        counterpartyRepository.delete(counterparty);
-    }
-
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private Counterparty findCounterparty(UUID id) {
         return counterpartyRepository.findByIdAndOrganizationId(id, TenantContext.get())

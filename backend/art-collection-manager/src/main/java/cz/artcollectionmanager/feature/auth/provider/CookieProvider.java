@@ -78,7 +78,6 @@ public class CookieProvider {
         return extractCookie(request, REFRESH_TOKEN_COOKIE);
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private Optional<String> extractCookie(HttpServletRequest request, String name) {
         Cookie[] cookies = request.getCookies();

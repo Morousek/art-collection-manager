@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useGroup, useGroupItems } from '../../hooks/groups/useGroups'
 import { useGroupMutations } from '../../hooks/groups/useGroupMutations'
 import { usePageHeader } from '../../hooks/usePageHeader'
@@ -13,6 +13,7 @@ import { AlertDialog } from '../../components/common/AlertDialog'
 import ItemsTable from '../../components/items/ItemsTable'
 import Pagination from '../../components/common/Pagination'
 import AddItemToGroupDialog from '../../components/groups/AddItemToGroupDialog'
+import EditGroupDialog from '../../components/groups/EditGroupDialog'
 
 export default function GroupDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -20,6 +21,7 @@ export default function GroupDetailPage() {
   const navigate = useNavigate()
   const { getErrorMessage } = useApiError()
   const [addItemDialogOpen, setAddItemDialogOpen] = useState(false)
+  const [editGroupOpen, setEditGroupOpen] = useState(false)
   const [deleteGroupOpen, setDeleteGroupOpen] = useState(false)
   const [page, setPage] = useState(0)
 
@@ -50,6 +52,14 @@ export default function GroupDetailPage() {
   return (
     <div>
       <HeaderActions>
+        <Button
+          leftIcon={<Pencil size={14} />}
+          size="sm"
+          variant="outline"
+          onClick={() => setEditGroupOpen(true)}
+        >
+          {t('common.edit')}
+        </Button>
         <Button
           leftIcon={<Trash2 size={14} />}
           size="sm"
@@ -95,6 +105,12 @@ export default function GroupDetailPage() {
           onOpenChange={setAddItemDialogOpen}
         />
       )}
+
+      <EditGroupDialog
+        open={editGroupOpen}
+        onOpenChange={setEditGroupOpen}
+        group={group}
+      />
 
       <AlertDialog
         open={deleteGroupOpen}

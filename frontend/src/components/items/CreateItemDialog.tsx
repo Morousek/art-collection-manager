@@ -20,7 +20,6 @@ interface Props {
   collectionName?: string
 }
 
-// Inner form — unmounts on close, so state resets naturally without useEffect
 function CreateItemForm({
   onClose,
   collectionId,
@@ -76,7 +75,6 @@ function CreateItemForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-      {/* Collection — readonly if provided, select if not */}
       {collectionId ? (
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-slate-700">
