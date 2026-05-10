@@ -2,12 +2,10 @@ package cz.artcollectionmanager.feature.counterparty.service;
 
 import cz.artcollectionmanager.common.tenant.TenantContext;
 import cz.artcollectionmanager.feature.counterparty.dto.*;
-import cz.artcollectionmanager.feature.counterparty.exception.CounterpartyHasLoansException;
 import cz.artcollectionmanager.feature.counterparty.exception.CounterpartyNotFoundException;
 import cz.artcollectionmanager.feature.counterparty.mapper.CounterpartyMapper;
 import cz.artcollectionmanager.feature.counterparty.model.Counterparty;
 import cz.artcollectionmanager.feature.counterparty.repository.CounterpartyRepository;
-import cz.artcollectionmanager.feature.loan.repository.LoanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +22,6 @@ import java.util.UUID;
 public class CounterpartyService {
 
     private final CounterpartyRepository counterpartyRepository;
-    private final LoanRepository loanRepository;
     private final CounterpartyMapper counterpartyMapper;
 
     // ── Queries ───────────────────────────────────────────────────────────────
@@ -67,15 +64,6 @@ public class CounterpartyService {
         counterparty.setPhone(request.phone());
         counterparty.setNote(request.note());
         return counterpartyMapper.toResponse(counterpartyRepository.save(counterparty));
-    }
-
-    @Transactional
-    public void delete(UUID id) {
-        Counterparty counterparty = findCounterparty(id);
-        if (loanRepository.existsByCounterpartyId(counterparty.getId())) {
-            throw new CounterpartyHasLoansException();
-        }
-        counterpartyRepository.delete(counterparty);
     }
 
     // ── Private ───────────────────────────────────────────────────────────────

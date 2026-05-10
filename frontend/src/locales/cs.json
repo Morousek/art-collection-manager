@@ -677,7 +677,6 @@
     },
     "errors": {
       "COUNTERPARTY_NOT_FOUND": "Protistrana nebyla nalezena.",
-      "COUNTERPARTY_HAS_LOANS": "Protistranu nelze smazat, má evidované výpůjčky.",
       "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
     }
   },
