@@ -12,6 +12,6 @@ public class CollectionNotEmptyException extends AppException {
 
     @Override
     public HttpStatus getStatus() {
-        return HttpStatus.UNPROCESSABLE_ENTITY;
+        return HttpStatus.UNPROCESSABLE_CONTENT;
     }
 }
