@@ -6,7 +6,6 @@ import cz.artcollectionmanager.feature.collection.dto.CollectionAttributeRespons
 import cz.artcollectionmanager.feature.collection.dto.CollectionResponse;
 import cz.artcollectionmanager.feature.collection.dto.CreateAttributeRequest;
 import cz.artcollectionmanager.feature.collection.dto.CreateCollectionRequest;
-import cz.artcollectionmanager.feature.collection.dto.ReorderAttributesRequest;
 import cz.artcollectionmanager.feature.collection.dto.UpdateAttributeRequest;
 import cz.artcollectionmanager.feature.collection.dto.UpdateCollectionRequest;
 import cz.artcollectionmanager.feature.collection.exception.CollectionDepthExceededException;
@@ -743,73 +742,6 @@ class CollectionServiceTest {
                     .isInstanceOf(SystemAttributeCannotBeDeletedException.class);
             verify(attributeRepository, never()).delete(any());
             verify(optionRepository, never()).deleteByAttributeId(any());
-        }
-    }
-
-    // ── ReorderAttributes ─────────────────────────────────────────────────────
-
-    @Nested
-    @DisplayName("reorderAttributes")
-    class ReorderAttributesTest {
-
-        @Test
-        void silentlyIgnoresUnknownIds() {
-            UUID unknownId = UUID.randomUUID();
-            when(collectionRepository.findByIdAndOrganizationId(COL_ID, TENANT)).thenReturn(Optional.of(col(COL_ID)));
-            when(attributeRepository.findByIdAndCollectionId(unknownId, COL_ID)).thenReturn(Optional.empty());
-
-            assertThatNoException().isThrownBy(() -> service.reorderAttributes(COL_ID,
-                    new ReorderAttributesRequest(List.of(new ReorderAttributesRequest.Item(unknownId, 0)))));
-            verify(attributeRepository, never()).save(any());
-        }
-
-        @Test
-        void reordersMultipleAttributes_inOneCall() {
-            UUID a1 = UUID.randomUUID();
-            UUID a2 = UUID.randomUUID();
-            UUID a3 = UUID.randomUUID();
-            Collection c = col(COL_ID);
-            CollectionAttribute attr1 = CollectionAttribute.builder().id(a1).collection(c).name("A1")
-                    .key("a1").dataType(AttributeDataType.TEXT).build();
-            CollectionAttribute attr2 = CollectionAttribute.builder().id(a2).collection(c).name("A2")
-                    .key("a2").dataType(AttributeDataType.TEXT).build();
-            CollectionAttribute attr3 = CollectionAttribute.builder().id(a3).collection(c).name("A3")
-                    .key("a3").dataType(AttributeDataType.TEXT).build();
-            when(collectionRepository.findByIdAndOrganizationId(COL_ID, TENANT)).thenReturn(Optional.of(c));
-            when(attributeRepository.findByIdAndCollectionId(a1, COL_ID)).thenReturn(Optional.of(attr1));
-            when(attributeRepository.findByIdAndCollectionId(a2, COL_ID)).thenReturn(Optional.of(attr2));
-            when(attributeRepository.findByIdAndCollectionId(a3, COL_ID)).thenReturn(Optional.of(attr3));
-
-            service.reorderAttributes(COL_ID, new ReorderAttributesRequest(List.of(
-                    new ReorderAttributesRequest.Item(a1, 2),
-                    new ReorderAttributesRequest.Item(a2, 0),
-                    new ReorderAttributesRequest.Item(a3, 1)
-            )));
-
-            assertThat(attr1.getPosition()).isEqualTo(2);
-            assertThat(attr2.getPosition()).isZero();
-            assertThat(attr3.getPosition()).isEqualTo(1);
-            verify(attributeRepository).save(attr1);
-            verify(attributeRepository).save(attr2);
-            verify(attributeRepository).save(attr3);
-        }
-
-        @Test
-        void onSubcollection_reordersRootAttributes() {
-            UUID attrId = UUID.randomUUID();
-            Collection root = col(ROOT_ID);
-            Collection child = subCol(COL_ID, root);
-            CollectionAttribute attr = CollectionAttribute.builder()
-                    .id(attrId).collection(root).name("Rok").key("rok").dataType(AttributeDataType.NUMBER).build();
-            when(collectionRepository.findByIdAndOrganizationId(COL_ID, TENANT)).thenReturn(Optional.of(child));
-            when(collectionRepository.findByIdAndOrganizationId(ROOT_ID, TENANT)).thenReturn(Optional.of(root));
-            when(attributeRepository.findByIdAndCollectionId(attrId, ROOT_ID)).thenReturn(Optional.of(attr));
-
-            service.reorderAttributes(COL_ID,
-                    new ReorderAttributesRequest(List.of(new ReorderAttributesRequest.Item(attrId, 5))));
-
-            assertThat(attr.getPosition()).isEqualTo(5);
-            verify(attributeRepository).save(attr);
         }
     }
 

@@ -137,18 +137,4 @@ public class CollectionController {
             @Parameter(description = "Attribute ID.") @PathVariable UUID attrId) {
         collectionService.deleteAttribute(id, attrId);
     }
-
-    @Operation(summary = "Reorder custom attribute definitions for a collection.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Attributes reordered."),
-            @ApiResponse(responseCode = "400", description = "Validation error."),
-            @ApiResponse(responseCode = "404", description = "Collection not found.")
-    })
-    @PatchMapping("/{id}/attributes/reorder")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void reorderAttributes(
-            @Parameter(description = "Collection ID.") @PathVariable UUID id,
-            @Valid @RequestBody ReorderAttributesRequest request) {
-        collectionService.reorderAttributes(id, request);
-    }
 }

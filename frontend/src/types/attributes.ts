@@ -36,7 +36,3 @@ export interface UpdateAttributeRequest {
   options: AttributeOption[]
   section?: AttributeSection
 }
-
-export interface ReorderAttributesRequest {
-  items: { id: string; position: number }[]
-}

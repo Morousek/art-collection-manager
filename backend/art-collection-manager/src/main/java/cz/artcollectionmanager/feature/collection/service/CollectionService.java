@@ -257,24 +257,6 @@ public class CollectionService {
         attributeRepository.delete(attribute);
     }
 
-    /**
-     * Updates the position of each attribute. IDs that do not belong to this collection are silently ignored.
-     *
-     * @throws CollectionNotFoundException if the collection does not exist or belongs to a different tenant
-     */
-    @Transactional
-    public void reorderAttributes(UUID collectionId, ReorderAttributesRequest request) {
-        Collection collection = findCollection(collectionId);
-        UUID attributeOwnerId = findAttributeOwner(collection).getId();
-        // Silently skips IDs that don't belong to this collection.
-        request.items().forEach(item -> {
-            attributeRepository.findByIdAndCollectionId(item.id(), attributeOwnerId).ifPresent(attr -> {
-                attr.setPosition(item.position());
-                attributeRepository.save(attr);
-            });
-        });
-    }
-
     // ── Private ───────────────────────────────────────────────────────────────
 
     private Collection findCollection(UUID id) {
