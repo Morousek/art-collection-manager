@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams, Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { RotateCcw, ArrowUpRight, ArrowDownLeft } from 'lucide-react'
+import { Pencil, RotateCcw, ArrowUpRight, ArrowDownLeft } from 'lucide-react'
 import { useLoan } from '../../hooks/loans/useLoans'
 import { useLoanMutations } from '../../hooks/loans/useLoanMutations'
 import { usePageHeader } from '../../hooks/usePageHeader'
@@ -12,6 +12,7 @@ import { HeaderActions } from '../../components/common/HeaderActions'
 import { Table } from '../../components/common/Table'
 import { DetailHeader } from '../../components/common/DetailHeader'
 import LoanStatusBadge from '../../components/loans/LoanStatusBadge'
+import EditLoanDialog from '../../components/loans/EditLoanDialog'
 import ReturnLoanDialog from '../../components/loans/ReturnLoanDialog'
 import type { LoanItemResponse } from '../../types/loans'
 
@@ -22,6 +23,7 @@ export default function LoanDetailPage() {
   const { loan, isLoading } = useLoan(id)
   const { returnLoan, returnLoanItem } = useLoanMutations()
 
+  const [editOpen, setEditOpen] = useState(false)
   const [returnAllOpen, setReturnAllOpen] = useState(false)
   const [returningItem, setReturningItem] = useState<LoanItemResponse | null>(null)
 
@@ -66,6 +68,14 @@ export default function LoanDetailPage() {
   return (
     <div>
       <HeaderActions>
+        <Button
+          leftIcon={<Pencil size={14} />}
+          size="sm"
+          variant="outline"
+          onClick={() => setEditOpen(true)}
+        >
+          {t('common.edit')}
+        </Button>
         {isActive && (
           <Button
             leftIcon={<RotateCcw size={14} />}
@@ -213,6 +223,12 @@ export default function LoanDetailPage() {
         onOpenChange={(o) => { if (!o) setReturningItem(null) }}
         onConfirm={handleReturnItem}
         isConfirming={returnLoanItem.isPending}
+      />
+
+      <EditLoanDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        loan={loan}
       />
     </div>
   )

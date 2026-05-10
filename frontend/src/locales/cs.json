@@ -515,6 +515,12 @@
       "submitting": "Vytváření...",
       "successToast": "Skupina byla vytvořena."
     },
+    "edit": {
+      "title": "Upravit skupinu",
+      "submit": "Uložit",
+      "submitting": "Ukládání...",
+      "successToast": "Skupina byla upravena."
+    },
     "delete": {
       "button":      "Smazat skupinu",
       "confirm":     "Smazat skupinu",
@@ -710,6 +716,12 @@
       "noItemResults": "Žádné předměty nenalezeny.",
       "noCounterpartyResults": "Protistrana nenalezena. Vytvořte novou.",
       "createCounterparty": "Vytvořit: \"{{name}}\""
+    },
+    "edit": {
+      "title": "Upravit výpůjčku",
+      "submit": "Uložit",
+      "submitting": "Ukládání...",
+      "successToast": "Výpůjčka byla upravena."
     },
     "return": {
       "button": "Vrátit",
