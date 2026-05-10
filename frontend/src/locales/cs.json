@@ -116,6 +116,41 @@
     "searchPlaceholder": "Hledat...",
     "back":              "Zpět"
   },
+  "dashboard": {
+    "eyebrow": "Úvodní obrazovka",
+    "title": "Přehled aplikace",
+    "subtitle": "Tato část slouží jako rozcestník k hlavním částem systému. Souhrnné statistiky a další přehledové prvky budou doplněny v dalších verzích aplikace.",
+    "preparing": "Připravujeme",
+    "actions": {
+      "open": "Přejít"
+    },
+    "cards": {
+      "collections": {
+        "title": "Sbírky",
+        "description": "Hierarchická evidence sbírek a podsbírek podle typu evidovaných předmětů."
+      },
+      "items": {
+        "title": "Předměty",
+        "description": "Centrální seznam evidovaných děl včetně fotografií, dokumentů a vlastních atributů."
+      },
+      "authors": {
+        "title": "Autoři",
+        "description": "Evidence autorů a organizací, které jsou navázané na jednotlivé předměty."
+      },
+      "groups": {
+        "title": "Skupiny",
+        "description": "Volné seskupování předmětů nezávisle na hierarchii sbírek."
+      },
+      "loans": {
+        "title": "Výpůjčky",
+        "description": "Evidence odchozích a příchozích výpůjček včetně protistrany a zapůjčených předmětů."
+      },
+      "settings": {
+        "title": "Nastavení",
+        "description": "Správa členů organizace, pozvánek a základních údajů účtu."
+      }
+    }
+  },
   "roles": {
     "ADMIN":    "Administrátor",
     "EMPLOYEE": "Zaměstnanec"
