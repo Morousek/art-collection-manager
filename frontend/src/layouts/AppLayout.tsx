@@ -54,6 +54,8 @@ function AppLayoutInner() {
   const { mutate: logout, isPending } = useMutation({
     mutationFn: authApi.logout,
     onSuccess: () => {
+      // Remove cached user data so a subsequent login on the same device
+      // cannot see the previous user's identity from the stale cache.
       queryClient.removeQueries({ queryKey: QUERY_KEYS.me })
       toast({ variant: 'success', description: t('auth.logout.successToast') })
       navigate('/login')

@@ -53,6 +53,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         } finally {
             filterChain.doFilter(request, response);
+            // Must clear ThreadLocal — server threads are reused and without this
+            // the next request on the same thread would inherit the previous tenant's ID.
             TenantContext.clear();
         }
     }

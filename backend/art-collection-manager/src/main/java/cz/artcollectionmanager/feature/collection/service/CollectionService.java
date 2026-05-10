@@ -109,6 +109,7 @@ public class CollectionService {
         Collection saved = collectionRepository.save(collection);
 
         if (parent == null) {
+            // Root collections point to themselves so all descendants share one non-null rootCollectionId.
             saved.setRootCollectionId(saved.getId());
             saved = collectionRepository.save(saved);
             attributeRepository.saveAll(SystemAttributeTemplates.forType(saved.getType(), saved));
@@ -261,6 +262,7 @@ public class CollectionService {
                 .orElseThrow(CollectionAttributeNotFoundException::new);
     }
 
+    // Attributes are always stored on the root collection, never on subcollections.
     private Collection findAttributeOwner(Collection collection) {
         UUID rootId = collection.getRootCollectionId() != null ? collection.getRootCollectionId() : collection.getId();
         if (rootId.equals(collection.getId())) {

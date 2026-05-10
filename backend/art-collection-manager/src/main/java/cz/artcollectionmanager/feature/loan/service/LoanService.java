@@ -179,6 +179,9 @@ public class LoanService {
         Item item = itemRepository.findByIdAndOrganizationId(req.itemId(), orgId)
                 .orElseThrow(ItemNotFoundException::new);
 
+        // OUTGOING: an item cannot be lent out twice simultaneously.
+        // INCOMING: an item on any active loan cannot be registered as incoming
+        //           (it is not available — it is either out or already recorded as incoming).
         if (loanType == LoanType.OUTGOING && loanItemRepository.existsActiveLoanOfType(item.getId(), LoanType.OUTGOING)) {
             throw new ItemAlreadyOnLoanException();
         }

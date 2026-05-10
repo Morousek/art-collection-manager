@@ -17,6 +17,8 @@ client.interceptors.request.use((config) => {
   return config
 })
 
+// Auth endpoints must not trigger a refresh attempt — doing so would cause an infinite loop
+// when the refresh token itself is expired or invalid.
 const SKIP_REFRESH_URLS = [
   '/api/v1/auth/login',
   '/api/v1/auth/register',
@@ -24,6 +26,9 @@ const SKIP_REFRESH_URLS = [
   '/api/v1/auth/logout',
 ]
 
+// While a token refresh is in flight, concurrent 401 responses are queued here.
+// Once the refresh resolves, all queued requests are either retried or rejected together,
+// preventing multiple simultaneous refresh calls.
 let isRefreshing = false
 let failedQueue: Array<{ resolve: () => void; reject: (err: unknown) => void }> = []
 

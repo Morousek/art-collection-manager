@@ -53,6 +53,8 @@ public class RefreshTokenService {
             throw new InvalidRefreshTokenException();
         }
 
+        // Revoke immediately — the caller issues a new token. If the old token
+        // is used again before the new one arrives, it is already invalid (replay detection).
         stored.setRevoked(true);
         refreshTokenRepository.save(stored);
 
