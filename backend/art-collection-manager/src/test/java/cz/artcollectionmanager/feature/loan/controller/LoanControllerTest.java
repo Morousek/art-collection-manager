@@ -28,6 +28,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -94,7 +97,7 @@ class LoanControllerTest {
         @Test
         void returns200_emptyPage() throws Exception {
             when(loanService.getAll(any(), any(), any())).thenReturn(
-                    PageResponse.of(org.springframework.data.domain.Page.empty()));
+                    PageResponse.of(Page.empty()));
 
             mockMvc.perform(get("/loans"))
                     .andExpect(status().isOk())
@@ -104,8 +107,8 @@ class LoanControllerTest {
         @Test
         void returns200_withFilters() throws Exception {
             when(loanService.getAll(eq(LoanType.OUTGOING), eq("ACTIVE"), any()))
-                    .thenReturn(PageResponse.of(new org.springframework.data.domain.PageImpl<>(
-                            List.of(loanListItem()), org.springframework.data.domain.PageRequest.of(0, 20), 1)));
+                    .thenReturn(PageResponse.of(new PageImpl<>(
+                            List.of(loanListItem()), PageRequest.of(0, 20), 1)));
 
             mockMvc.perform(get("/loans?loanType=OUTGOING&status=ACTIVE"))
                     .andExpect(status().isOk())

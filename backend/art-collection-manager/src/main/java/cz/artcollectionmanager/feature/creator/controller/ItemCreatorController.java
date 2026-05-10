@@ -17,7 +17,6 @@ import java.util.UUID;
 
 /**
  * REST endpoints for managing creator assignments to items.
- * Tenant isolation is enforced at the service layer via {@link cz.artcollectionmanager.common.tenant.TenantContext}.
  */
 @Tag(name = "Item Creators")
 @RestController

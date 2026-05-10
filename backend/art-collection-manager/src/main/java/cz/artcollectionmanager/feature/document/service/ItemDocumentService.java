@@ -11,6 +11,7 @@ import cz.artcollectionmanager.feature.document.mapper.ItemDocumentMapper;
 import cz.artcollectionmanager.feature.document.model.ItemDocument;
 import cz.artcollectionmanager.feature.document.repository.ItemDocumentRepository;
 import cz.artcollectionmanager.feature.item.exception.ItemNotFoundException;
+import cz.artcollectionmanager.feature.item.model.Item;
 import cz.artcollectionmanager.feature.item.repository.ItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -91,7 +92,7 @@ public class ItemDocumentService {
     }
 
 
-    private cz.artcollectionmanager.feature.item.model.Item validateItemExists(UUID itemId, UUID orgId) {
+    private Item validateItemExists(UUID itemId, UUID orgId) {
         return itemRepository.findByIdAndOrganizationId(itemId, orgId)
                 .orElseThrow(ItemNotFoundException::new);
     }

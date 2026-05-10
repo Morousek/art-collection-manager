@@ -233,7 +233,6 @@ public class CollectionService {
     /**
      * Permanently deletes the attribute and its options.
      * System attributes cannot be deleted.
-     * Existing JSONB values in items are not cleaned up until item management is implemented.
      *
      * @throws CollectionNotFoundException             if the collection does not exist or belongs to a different tenant
      * @throws CollectionAttributeNotFoundException    if the attribute does not belong to this collection

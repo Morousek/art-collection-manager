@@ -17,7 +17,6 @@ import java.util.UUID;
 
 /**
  * REST endpoints for collections and their custom attribute definitions.
- * Tenant isolation is enforced at the service layer via {@link cz.artcollectionmanager.common.tenant.TenantContext}.
  */
 @Tag(name = "Collections")
 @RestController

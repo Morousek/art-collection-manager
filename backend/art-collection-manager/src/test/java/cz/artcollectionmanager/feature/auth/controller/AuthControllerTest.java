@@ -25,7 +25,6 @@ import cz.artcollectionmanager.feature.auth.exception.InvalidRefreshTokenExcepti
 import cz.artcollectionmanager.feature.auth.exception.VerificationTokenExpiredException;
 import cz.artcollectionmanager.feature.auth.provider.CookieProvider;
 import cz.artcollectionmanager.feature.auth.service.AuthService;
-import cz.artcollectionmanager.common.exception.ResourceNotFoundException;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
