@@ -17,7 +17,6 @@ interface Props {
   onOpenChange: (open: boolean) => void
 }
 
-// Inner form — unmounts on close, so state resets naturally without useEffect
 function InviteMemberForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const { getErrorMessage } = useApiError()

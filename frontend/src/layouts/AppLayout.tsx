@@ -66,7 +66,6 @@ function AppLayoutInner() {
 
   return (
     <div className="flex h-screen bg-slate-50">
-      {/* Sidebar */}
       <aside className="w-60 flex flex-col bg-white border-r border-slate-200 shrink-0">
         <div className="h-20 flex flex-col justify-center gap-3 px-6 border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-4">
@@ -121,7 +120,6 @@ function AppLayoutInner() {
         </div>
       </aside>
 
-      {/* Main */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         <header className="h-14 flex items-center justify-between px-6 bg-white border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-1.5 min-w-0">

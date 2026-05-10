@@ -199,7 +199,6 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private void setTokenCookies(HttpServletResponse response, TokenPair tokens) {
         response.addHeader(HttpHeaders.SET_COOKIE, cookieProvider.createAccessTokenCookie(tokens.accessToken()).toString());

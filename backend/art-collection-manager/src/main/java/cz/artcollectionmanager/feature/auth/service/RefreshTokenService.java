@@ -78,7 +78,6 @@ public class RefreshTokenService {
         refreshTokenRepository.deleteAllExpiredOrRevoked(Instant.now());
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private String generateRawToken() {
         byte[] bytes = new byte[32];

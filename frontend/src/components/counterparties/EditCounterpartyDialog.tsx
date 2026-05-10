@@ -14,7 +14,6 @@ interface Props {
   counterparty: CounterpartyResponse
 }
 
-// Inner form — unmounts on close, so state resets naturally without useEffect
 function EditCounterpartyForm({
   counterparty,
   onClose,

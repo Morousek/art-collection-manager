@@ -29,7 +29,6 @@ public class CreatorService {
     private final CreatorRepository creatorRepository;
     private final CreatorMapper creatorMapper;
 
-    // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
     public PageResponse<CreatorResponse> getAll(String query, Pageable pageable) {
@@ -54,7 +53,6 @@ public class CreatorService {
         return creatorMapper.toResponse(findCreator(id));
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
     public CreatorResponse create(CreateCreatorRequest request) {
@@ -97,7 +95,6 @@ public class CreatorService {
         creatorRepository.delete(findCreator(id));
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private Creator findCreator(UUID id) {
         return creatorRepository.findByIdAndOrganizationId(id, TenantContext.get())

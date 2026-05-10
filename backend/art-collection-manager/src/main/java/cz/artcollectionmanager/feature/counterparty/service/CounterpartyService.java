@@ -24,7 +24,6 @@ public class CounterpartyService {
     private final CounterpartyRepository counterpartyRepository;
     private final CounterpartyMapper counterpartyMapper;
 
-    // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
     public CounterpartyResponse getById(UUID id) {
@@ -40,7 +39,6 @@ public class CounterpartyService {
                 .toList();
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
     public CounterpartyResponse create(CreateCounterpartyRequest request) {
@@ -66,7 +64,6 @@ public class CounterpartyService {
         return counterpartyMapper.toResponse(counterpartyRepository.save(counterparty));
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private Counterparty findCounterparty(UUID id) {
         return counterpartyRepository.findByIdAndOrganizationId(id, TenantContext.get())

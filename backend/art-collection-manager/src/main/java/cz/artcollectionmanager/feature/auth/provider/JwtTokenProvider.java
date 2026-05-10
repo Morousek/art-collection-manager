@@ -64,7 +64,6 @@ public class JwtTokenProvider {
         );
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private Claims parseClaims(String token) {
         return Jwts.parser()

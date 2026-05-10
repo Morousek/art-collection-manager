@@ -40,7 +40,6 @@ public class ItemDocumentService {
     private final StorageService storageService;
     private final ItemDocumentMapper itemDocumentMapper;
 
-    // ── Queries ───────────────────────────────────────────────────────────────
 
     @Transactional(readOnly = true)
     public List<ItemDocumentResponse> getAll(UUID itemId) {
@@ -50,7 +49,6 @@ public class ItemDocumentService {
                 .stream().map(itemDocumentMapper::toResponse).toList();
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
     public ItemDocumentResponse upload(UUID itemId, MultipartFile file, String title, String note) throws IOException {
@@ -92,7 +90,6 @@ public class ItemDocumentService {
         }
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private cz.artcollectionmanager.feature.item.model.Item validateItemExists(UUID itemId, UUID orgId) {
         return itemRepository.findByIdAndOrganizationId(itemId, orgId)

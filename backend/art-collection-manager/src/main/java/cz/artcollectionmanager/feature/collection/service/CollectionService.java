@@ -35,7 +35,6 @@ public class CollectionService {
     private final CollectionMapper collectionMapper;
     private final ItemRepository itemRepository;
 
-    // ── Collections ───────────────────────────────────────────────────────────
 
     /**
      * Returns all collections (including subcollections) for the current tenant.
@@ -45,10 +44,6 @@ public class CollectionService {
         UUID orgId = TenantContext.get();
         List<Collection> collections = collectionRepository.findByOrganizationId(orgId);
 
-        // TODO: itemCount a childCount jsou zbytečné na přehledu kolekcí — počty patří jen
-        //       na detail kolekce (GET /collections/:id). Odebrat z tohoto endpointu,
-        //       odstranit countItemsRecursiveByOrganizationId a countChildrenByOrganizationId
-        //       a upravit CollectionResponse + frontend CollectionsPage.
         Map<UUID, Long> itemCounts = itemRepository.countItemsRecursiveByOrganizationId(orgId)
                 .stream()
                 .collect(Collectors.toMap(
@@ -150,7 +145,6 @@ public class CollectionService {
         deleteRecursively(collection);
     }
 
-    // ── Attributes ────────────────────────────────────────────────────────────
 
     /**
      * Returns all custom attribute definitions for the given collection, ordered by position.
@@ -257,7 +251,6 @@ public class CollectionService {
         attributeRepository.delete(attribute);
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private Collection findCollection(UUID id) {
         return collectionRepository.findByIdAndOrganizationId(id, TenantContext.get())

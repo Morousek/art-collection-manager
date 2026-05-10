@@ -21,7 +21,6 @@ function addNameRefinements(t: TFunction) {
   }
 }
 
-// Used in CreateCreatorDialog — basic fields only
 export const createCreatorSchema = (t: TFunction) =>
   z
     .object({
@@ -34,7 +33,6 @@ export const createCreatorSchema = (t: TFunction) =>
 
 export type CreateCreatorFormValues = z.infer<ReturnType<typeof createCreatorSchema>>
 
-// Used in AuthorDetailPage — all fields
 export const creatorSchema = (t: TFunction) =>
   z
     .object({

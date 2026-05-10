@@ -31,7 +31,6 @@ public class OrganizationService {
     @Value("${app.verification.base-url}")
     private String baseUrl;
 
-    // ── Queries ───────────────────────────────────────────────────────────────
 
     public Optional<OrganizationMember> findMemberByUserId(UUID userId) {
         return memberRepository.findByUserId(userId);
@@ -51,7 +50,6 @@ public class OrganizationService {
                 .toList();
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
 
     @Transactional
     public OrganizationMember createWithAdmin(String name, OrganizationType type, User admin) {

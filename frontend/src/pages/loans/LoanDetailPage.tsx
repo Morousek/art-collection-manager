@@ -109,7 +109,6 @@ export default function LoanDetailPage() {
         </div>
       </DetailHeader>
 
-      {/* Metadata */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 p-4 bg-white border border-slate-200 rounded-xl">
         <div>
           <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">
@@ -153,7 +152,6 @@ export default function LoanDetailPage() {
         <p className="text-sm text-slate-500 mb-6 px-1">{loan.notes}</p>
       )}
 
-      {/* Items table */}
       <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">
         {t('loans.detail.items')}
       </h2>
@@ -209,7 +207,6 @@ export default function LoanDetailPage() {
         </Table.Body>
       </Table>
 
-      {/* Return all dialog */}
       <ReturnLoanDialog
         open={returnAllOpen}
         onOpenChange={setReturnAllOpen}
@@ -217,7 +214,6 @@ export default function LoanDetailPage() {
         isConfirming={returnLoan.isPending}
       />
 
-      {/* Return single item dialog */}
       <ReturnLoanDialog
         open={!!returningItem}
         onOpenChange={(o) => { if (!o) setReturningItem(null) }}

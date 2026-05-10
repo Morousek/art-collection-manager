@@ -29,9 +29,7 @@ export function PhotoCard({ photo, index, onDelete, onOpen }: PhotoCardProps) {
           draggable={false}
         />
 
-        {/* Hover overlay */}
         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900/50">
-          {/* Drag handle */}
           <Tooltip.Provider>
             <Tooltip.Root>
               <Tooltip.Trigger asChild>
@@ -52,7 +50,6 @@ export function PhotoCard({ photo, index, onDelete, onOpen }: PhotoCardProps) {
               </Tooltip.Portal>
             </Tooltip.Root>
 
-            {/* Delete button */}
             <Tooltip.Root>
               <Tooltip.Trigger asChild>
                 <button
@@ -74,7 +71,6 @@ export function PhotoCard({ photo, index, onDelete, onOpen }: PhotoCardProps) {
           </Tooltip.Provider>
         </div>
 
-        {/* Main photo badge — index 0 = first in position-ordered array = main */}
         {index === 0 && (
           <span className="absolute bottom-2 left-2 text-[10px] font-semibold bg-slate-900 text-white px-1.5 py-0.5 rounded">
             {t('items.photos.mainPhoto')}

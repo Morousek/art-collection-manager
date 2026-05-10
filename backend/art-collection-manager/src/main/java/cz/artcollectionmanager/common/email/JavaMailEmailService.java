@@ -59,7 +59,6 @@ public class JavaMailEmailService implements EmailService {
         send(to, inviterName + " vás zve do organizace " + organizationName, html);
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private void send(String to, String subject, String htmlBody) {
         try {

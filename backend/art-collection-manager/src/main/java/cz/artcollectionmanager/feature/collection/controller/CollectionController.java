@@ -27,7 +27,6 @@ public class CollectionController {
 
     private final CollectionService collectionService;
 
-    // ── Collections ───────────────────────────────────────────────────────────
 
     @Operation(summary = "List all collections for the current tenant.")
     @GetMapping
@@ -84,7 +83,6 @@ public class CollectionController {
         collectionService.delete(id);
     }
 
-    // ── Attributes ────────────────────────────────────────────────────────────
 
     @Operation(summary = "List all custom attribute definitions for a collection.")
     @ApiResponses({

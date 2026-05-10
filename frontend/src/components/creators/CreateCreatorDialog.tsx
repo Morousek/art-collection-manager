@@ -95,7 +95,6 @@ export default function CreateCreatorDialog({ open, onOpenChange }: Props) {
           />
         </div>
 
-        {/* Name fields — depend on selected type */}
         {selectedType === 'INDIVIDUAL' ? (
           <div className="grid grid-cols-2 gap-3">
             <Input

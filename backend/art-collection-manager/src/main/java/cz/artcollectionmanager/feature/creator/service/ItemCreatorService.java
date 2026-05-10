@@ -64,7 +64,6 @@ public class ItemCreatorService {
         itemCreatorRepository.deleteById(id);
     }
 
-    // ── Private ───────────────────────────────────────────────────────────────
 
     private void validateItemExists(UUID itemId) {
         if (!itemRepository.existsByIdAndOrganizationId(itemId, TenantContext.get())) {
