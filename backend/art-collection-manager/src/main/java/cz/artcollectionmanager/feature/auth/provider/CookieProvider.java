@@ -46,6 +46,8 @@ public class CookieProvider {
                 .secure(secure)
                 .sameSite("Strict")
                 .maxAge(Duration.ofDays(refreshTokenExpirationDays))
+                // Scoped to the refresh endpoint — the browser only sends this cookie on that path,
+                // so the token is never exposed in regular API requests.
                 .path("/api/v1/auth/refresh")
                 .build();
     }

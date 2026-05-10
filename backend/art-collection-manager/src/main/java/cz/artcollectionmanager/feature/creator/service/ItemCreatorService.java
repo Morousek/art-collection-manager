@@ -22,7 +22,7 @@ import java.util.UUID;
 
 /**
  * Manages creator assignments to items.
- * All operations are scoped to the current tenant via {@link cz.artcollectionmanager.common.tenant.TenantContext}.
+ * All operations are scoped to the current tenant.
  */
 @Service
 @RequiredArgsConstructor

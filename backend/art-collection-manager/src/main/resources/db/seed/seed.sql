@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Seed data for development
--- User: admin@test.cz / password: Test1234!
+-- User: admin@test.cz / password: 123456789
 -- =============================================================================
 
 -- ── Organization ──────────────────────────────────────────────────────────────
@@ -11,7 +11,7 @@ insert into organization (id, created_at, updated_at, name, type) values
 -- password: 123456789
 -- To regenerate: new BCryptPasswordEncoder().encode("123456789")
 insert into app_user (id, created_at, updated_at, email, email_verified, first_name, last_name, password_hash) values
-    ('aaaaaaaa-0000-0000-0000-000000000002', now(), now(), 'bohm.marian71@gmail.com', true, 'Admin', 'Správce',
+    ('aaaaaaaa-0000-0000-0000-000000000002', now(), now(), 'admin@test.cz', true, 'Admin', 'Správce',
      '$2a$10$Nv4xaGIC8Js2ckUgwPScAul.WBMUa3SOlF0MsxOx3GTnGqwaWggQa');
 
 insert into organization_member (created_at, updated_at, role, organization_id, user_id) values

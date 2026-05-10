@@ -134,9 +134,6 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
      */
     Optional<Item> findByIdAndOrganizationId(UUID id, UUID organizationId);
 
-    /**
-     * Returns {@code true} if any item belongs to one of the given collection IDs (non-recursive).
-     */
     boolean existsByIdAndOrganizationId(UUID id, UUID organizationId);
 
     boolean existsByCollectionIdIn(Collection<UUID> collectionIds);
@@ -154,6 +151,7 @@ public interface ItemRepository extends JpaRepository<Item, UUID> {
 
     /**
      * Returns the highest numeric suffix used in inventory numbers for the given year prefix.
+     * Inventory number format: YYYY-NNN (e.g. "2024-42").
      */
     @Query(value = """
             SELECT COALESCE(MAX(CAST(substring(i.inventory_number from '^[0-9]{4}-([0-9]+)$') AS integer)), 0)

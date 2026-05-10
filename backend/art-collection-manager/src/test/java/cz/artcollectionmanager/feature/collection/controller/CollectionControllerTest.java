@@ -2,7 +2,6 @@ package cz.artcollectionmanager.feature.collection.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cz.artcollectionmanager.common.exception.GlobalExceptionHandler;
-import cz.artcollectionmanager.feature.collection.dto.AttributeOptionDto;
 import cz.artcollectionmanager.feature.collection.dto.CollectionAttributeResponse;
 import cz.artcollectionmanager.feature.collection.dto.CollectionResponse;
 import cz.artcollectionmanager.feature.collection.dto.CreateAttributeRequest;
@@ -43,7 +42,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -259,7 +257,7 @@ class CollectionControllerTest {
             doThrow(new CollectionNotEmptyException()).when(collectionService).delete(COL_ID);
 
             mockMvc.perform(delete("/collections/{id}", COL_ID))
-                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(status().isUnprocessableContent())
                     .andExpect(jsonPath("$.code").value("COLLECTION_NOT_EMPTY"));
         }
     }

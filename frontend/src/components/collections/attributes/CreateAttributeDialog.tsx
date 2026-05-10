@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react'
-import { useForm, useFieldArray, Controller } from 'react-hook-form'
+import { useForm, useFieldArray, Controller, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../common/Button'
@@ -33,7 +33,6 @@ export default function CreateAttributeDialog({ open, onOpenChange, collectionId
   const {
     register,
     handleSubmit,
-    watch,
     control,
     reset,
     formState: { errors, isSubmitting },
@@ -43,7 +42,7 @@ export default function CreateAttributeDialog({ open, onOpenChange, collectionId
   })
 
   const { fields, append, remove } = useFieldArray({ control, name: 'options' })
-  const dataType = watch('dataType')
+  const dataType = useWatch({ control, name: 'dataType' })
 
   useEffect(() => {
     if (!open) reset({ name: '', required: false, options: [] })

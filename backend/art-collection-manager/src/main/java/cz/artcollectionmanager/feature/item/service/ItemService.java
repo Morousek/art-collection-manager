@@ -214,6 +214,7 @@ public class ItemService {
     private void validateInventoryNumber(String inventoryNumber, UUID excludeId) {
         if (inventoryNumber == null) return;
         UUID orgId = TenantContext.get();
+        // UUID(0,0) is a guaranteed non-existent ID — JPA's IdNot clause does not accept null.
         UUID excludeOrNew = excludeId != null ? excludeId : new UUID(0, 0);
         if (itemRepository.existsByOrganizationIdAndInventoryNumberAndIdNot(orgId, inventoryNumber, excludeOrNew)) {
             throw new InventoryNumberConflictException();

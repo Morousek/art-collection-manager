@@ -30,6 +30,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -72,7 +73,7 @@ class ItemControllerTest {
 
     private static ItemResponse itemResponse() {
         return new ItemResponse(ITEM_ID, "Krajina", "2026-001", COLLECTION_ID,
-                java.util.Map.of(), List.of(), null, null);
+                Map.of(), List.of(), null, null);
     }
 
     // ── GET /items ───────────────────────────────────────────────────────────

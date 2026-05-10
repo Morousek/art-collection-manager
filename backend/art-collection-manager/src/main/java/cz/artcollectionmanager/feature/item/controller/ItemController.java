@@ -23,7 +23,6 @@ import java.util.UUID;
 
 /**
  * REST endpoints for item management.
- * Tenant isolation is enforced at the service layer via {@link cz.artcollectionmanager.common.tenant.TenantContext}.
  */
 @Tag(name = "Items")
 @RestController

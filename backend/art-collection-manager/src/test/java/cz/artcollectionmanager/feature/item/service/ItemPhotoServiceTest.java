@@ -37,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -89,7 +90,7 @@ class ItemPhotoServiceTest {
 
             service.getAll(ITEM_ID);
 
-            verify(itemPhotoMapper, org.mockito.Mockito.times(2)).toResponse(any());
+            verify(itemPhotoMapper, times(2)).toResponse(any());
         }
     }
 

@@ -2,8 +2,10 @@ package cz.artcollectionmanager.feature.loan.service;
 
 import cz.artcollectionmanager.common.dto.PageResponse;
 import cz.artcollectionmanager.common.tenant.TenantContext;
+import cz.artcollectionmanager.feature.counterparty.exception.CounterpartyNotFoundException;
 import cz.artcollectionmanager.feature.counterparty.model.Counterparty;
 import cz.artcollectionmanager.feature.counterparty.repository.CounterpartyRepository;
+import cz.artcollectionmanager.feature.item.exception.ItemNotFoundException;
 import cz.artcollectionmanager.feature.item.model.Item;
 import cz.artcollectionmanager.feature.item.repository.ItemRepository;
 import cz.artcollectionmanager.feature.loan.dto.*;
@@ -92,7 +94,7 @@ public class LoanService {
 
         Counterparty counterparty = counterpartyRepository
                 .findByIdAndOrganizationId(request.counterpartyId(), orgId)
-                .orElseThrow(() -> new cz.artcollectionmanager.feature.counterparty.exception.CounterpartyNotFoundException());
+                .orElseThrow(CounterpartyNotFoundException::new);
 
         Loan loan = Loan.builder()
                 .organizationId(orgId)
@@ -175,8 +177,11 @@ public class LoanService {
     private LoanItem buildLoanItem(Loan loan, CreateLoanItemRequest req, LoanType loanType) {
         UUID orgId = TenantContext.get();
         Item item = itemRepository.findByIdAndOrganizationId(req.itemId(), orgId)
-                .orElseThrow(() -> new cz.artcollectionmanager.feature.item.exception.ItemNotFoundException());
+                .orElseThrow(ItemNotFoundException::new);
 
+        // OUTGOING: an item cannot be lent out twice simultaneously.
+        // INCOMING: an item on any active loan cannot be registered as incoming
+        //           (it is not available — it is either out or already recorded as incoming).
         if (loanType == LoanType.OUTGOING && loanItemRepository.existsActiveLoanOfType(item.getId(), LoanType.OUTGOING)) {
             throw new ItemAlreadyOnLoanException();
         }

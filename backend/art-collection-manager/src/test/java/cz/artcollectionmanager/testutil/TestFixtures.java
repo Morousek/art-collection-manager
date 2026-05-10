@@ -19,6 +19,7 @@ import cz.artcollectionmanager.feature.loan.model.LoanType;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -131,7 +132,7 @@ public final class TestFixtures {
                 .loanedAt(loanedAt)
                 .expectedReturnAt(expectedReturnAt)
                 .returnedAt(returnedAt)
-                .items(new java.util.ArrayList<>())
+                .items(new ArrayList<>())
                 .build();
     }
 

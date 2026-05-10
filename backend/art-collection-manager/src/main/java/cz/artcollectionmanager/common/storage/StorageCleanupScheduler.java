@@ -9,6 +9,8 @@ public final class StorageCleanupScheduler {
     }
 
     public static void afterCommit(Runnable cleanup) {
+        // No active transaction (e.g. tests without @Transactional) — run immediately.
+        // Otherwise defer until after commit so files are not deleted on rollback.
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
             cleanup.run();
             return;

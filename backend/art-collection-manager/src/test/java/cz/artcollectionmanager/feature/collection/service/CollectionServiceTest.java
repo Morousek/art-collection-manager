@@ -36,8 +36,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.verification.VerificationMode;
 
 import java.util.List;
 import java.util.Optional;
@@ -746,7 +748,7 @@ class CollectionServiceTest {
     }
 
     // Local import shortcut for Mockito.times
-    private static org.mockito.verification.VerificationMode times(int n) {
-        return org.mockito.Mockito.times(n);
+    private static VerificationMode times(int n) {
+        return Mockito.times(n);
     }
 }

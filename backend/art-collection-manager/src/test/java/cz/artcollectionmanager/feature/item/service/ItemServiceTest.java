@@ -45,6 +45,8 @@ import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.Year;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -128,7 +130,7 @@ class ItemServiceTest {
                 .name(key)
                 .dataType(AttributeDataType.SELECT)
                 .required(false)
-                .options(new java.util.ArrayList<>())
+                .options(new ArrayList<>())
                 .build();
         for (String v : allowedValues) {
             attr.getOptions().add(CollectionAttributeOption.builder().value(v).label(v).build());
@@ -549,7 +551,7 @@ class ItemServiceTest {
             when(itemRepository.save(item)).thenReturn(item);
             when(itemCreatorRepository.findByItemIdWithCreator(ITEM_ID)).thenReturn(List.of());
 
-            java.util.HashMap<String, Object> values = new java.util.HashMap<>();
+            HashMap<String, Object> values = new HashMap<>();
             values.put("description", "   ");
             service.update(ITEM_ID, new UpdateItemRequest("Obraz", null, values));
 

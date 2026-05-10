@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate, Link } from 'react-router'
@@ -20,11 +20,11 @@ export default function RegisterPage() {
 
   const schema = useMemo(() => createRegisterSchema(t), [t])
 
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<RegisterFormValues>({
+  const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<RegisterFormValues>({
     resolver: zodResolver(schema),
   })
 
-  const organizationType = watch('organizationType')
+  const organizationType = useWatch({ control, name: 'organizationType' })
 
   const { mutate, isPending } = useMutation({
     mutationFn: (data: RegisterFormValues) => authApi.register(data),

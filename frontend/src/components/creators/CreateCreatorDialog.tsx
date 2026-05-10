@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, Controller, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -35,7 +35,6 @@ export default function CreateCreatorDialog({ open, onOpenChange }: Props) {
     register,
     handleSubmit,
     reset,
-    watch,
     control,
     formState: { errors, isSubmitting },
   } = useForm<CreateCreatorFormValues>({
@@ -43,7 +42,7 @@ export default function CreateCreatorDialog({ open, onOpenChange }: Props) {
     defaultValues: DEFAULT_VALUES,
   })
 
-  const selectedType = watch('type')
+  const selectedType = useWatch({ control, name: 'type' })
 
   useEffect(() => {
     if (open) reset(DEFAULT_VALUES)

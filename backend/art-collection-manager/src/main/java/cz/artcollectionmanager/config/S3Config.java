@@ -27,6 +27,7 @@ public class S3Config {
     public S3Client s3Client(StorageProperties props) {
         return S3Client.builder()
                 .endpointOverride(URI.create(props.getEndpoint()))
+                // "auto" is required by Cloudflare R2 and accepted by MinIO.
                 .region(Region.of("auto"))
                 .credentialsProvider(StaticCredentialsProvider.create(
                         AwsBasicCredentials.create(props.getAccessKey(), props.getSecretKey())

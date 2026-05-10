@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, Controller, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { Check, Pencil, Trash2 } from 'lucide-react'
@@ -48,7 +48,6 @@ export default function AuthorDetailPage() {
     register,
     handleSubmit,
     reset,
-    watch,
     control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<CreatorFormValues>({
@@ -56,7 +55,7 @@ export default function AuthorDetailPage() {
     shouldFocusError: false,
   })
 
-  const selectedType = watch('type')
+  const selectedType = useWatch({ control, name: 'type' })
 
   useEffect(() => {
     if (creator) {
