@@ -18,7 +18,7 @@ import java.util.UUID;
 /**
  * REST endpoints for collections and their custom attribute definitions.
  */
-@Tag(name = "Collections")
+@Tag(name = "Collections", description = "Collection hierarchy management and custom attribute definitions.")
 @RestController
 @RequestMapping("/collections")
 @RequiredArgsConstructor

@@ -18,7 +18,7 @@ import java.util.UUID;
 /**
  * REST endpoints for managing counterparties (persons or organizations involved in loans).
  */
-@Tag(name = "Counterparties")
+@Tag(name = "Counterparties", description = "Counterparty (person or organization) management for loan records.")
 @RestController
 @RequestMapping("/counterparties")
 @RequiredArgsConstructor

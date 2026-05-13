@@ -64,9 +64,6 @@ export default function DashboardPage() {
               <div className="flex items-center justify-center size-10 rounded-xl bg-slate-100">
                 <Icon size={20} className="text-slate-700" />
               </div>
-              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wide bg-slate-50 px-2 py-1 rounded-full">
-                {t('dashboard.preparing')}
-              </span>
             </div>
 
             <h2 className="text-sm font-semibold text-slate-900 mb-2">

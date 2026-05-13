@@ -22,7 +22,7 @@ import java.util.UUID;
 /**
  * REST endpoints for managing creators (authors/organizations).
  */
-@Tag(name = "Creators")
+@Tag(name = "Creators", description = "Creator (author or organization) management and search.")
 @RestController
 @RequestMapping("/creators")
 @RequiredArgsConstructor

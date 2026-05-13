@@ -4,6 +4,17 @@ Bachelor's thesis project: a web application for managing private and gallery ar
 
 The application supports collection hierarchies, custom item attributes, item photos, documents, authors, groups, loans and organization-based multi-tenancy.
 
+## Contents
+
+- [Tech Stack](#tech-stack)
+- [Local Development](#local-development)
+- [Run the Whole Application in Docker](#run-the-whole-application-in-docker)
+- [Useful Docker Commands](#useful-docker-commands)
+- [Tests and Checks](#tests-and-checks)
+- [Configuration](#configuration)
+- [Deployment](#deployment)
+- [CI/CD](#cicd)
+
 ## Tech Stack
 
 - Backend: Java 21, Spring Boot, Gradle, PostgreSQL, Flyway, JJWT, AWS S3 SDK

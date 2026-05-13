@@ -22,7 +22,7 @@ import java.util.UUID;
 /**
  * REST endpoints for item photo management.
  */
-@Tag(name = "Item Photos")
+@Tag(name = "Item Photos", description = "Photo uploads, ordering and download URLs for collection items.")
 @RestController
 @RequiredArgsConstructor
 public class ItemPhotoController {

@@ -18,7 +18,7 @@ import java.util.UUID;
 /**
  * REST endpoints for managing creator assignments to items.
  */
-@Tag(name = "Item Creators")
+@Tag(name = "Item Creators", description = "Assign and remove creators from collection items.")
 @RestController
 @RequiredArgsConstructor
 public class ItemCreatorController {

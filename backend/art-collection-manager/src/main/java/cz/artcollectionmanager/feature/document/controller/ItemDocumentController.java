@@ -20,7 +20,7 @@ import java.util.UUID;
 /**
  * REST endpoints for item document management.
  */
-@Tag(name = "Item Documents")
+@Tag(name = "Item Documents", description = "Document uploads and management for collection items.")
 @RestController
 @RequiredArgsConstructor
 public class ItemDocumentController {

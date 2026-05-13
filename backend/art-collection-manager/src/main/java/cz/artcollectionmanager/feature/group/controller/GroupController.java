@@ -22,7 +22,7 @@ import java.util.UUID;
 /**
  * REST endpoints for item group management.
  */
-@Tag(name = "Groups")
+@Tag(name = "Groups", description = "Item group management and group membership.")
 @RestController
 @RequiredArgsConstructor
 public class GroupController {

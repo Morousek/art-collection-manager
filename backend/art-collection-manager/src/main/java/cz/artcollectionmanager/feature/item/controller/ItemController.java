@@ -24,7 +24,7 @@ import java.util.UUID;
 /**
  * REST endpoints for item management.
  */
-@Tag(name = "Items")
+@Tag(name = "Items", description = "Item catalogue management within collections.")
 @RestController
 @RequiredArgsConstructor
 public class ItemController {

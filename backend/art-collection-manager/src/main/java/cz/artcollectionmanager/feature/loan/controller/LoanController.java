@@ -23,7 +23,7 @@ import java.util.UUID;
 /**
  * REST endpoints for managing loans.
  */
-@Tag(name = "Loans")
+@Tag(name = "Loans", description = "Loan records for outgoing and incoming item movements.")
 @RestController
 @RequiredArgsConstructor
 public class LoanController {
