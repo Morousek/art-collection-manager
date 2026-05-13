@@ -1,14 +1,14 @@
-import "./App.css";
-import { Button } from "./components/common/Button";
-import { Input } from "./components/common/Input";
-import { Mail, Search, User } from "lucide-react";
-import { ArrowRight, Trash2 } from "lucide-react";
-import LoginPage from "./pages/auth/LoginPage";
+import { QueryClientProvider } from '@tanstack/react-query'
+import { RouterProvider } from 'react-router'
+import { queryClient } from './api/queryClient'
+import { router } from './router'
+import { Toaster } from './components/common/Toaster'
 
-function App() {
+export default function App() {
   return (
-    <LoginPage />
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+      <Toaster />
+    </QueryClientProvider>
   )
 }
-
-export default App;

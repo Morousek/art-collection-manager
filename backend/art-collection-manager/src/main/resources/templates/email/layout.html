@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${subject}">E-mail</title>
+</head>
+<body style="font-family: sans-serif; color: #1e293b; margin: 0; padding: 40px 0; background-color: #f8fafc;">
+
+  <!--
+    Main layout fragment.
+    Parameters:
+      subject – email subject (for <title>)
+      content – fragment containing the specific email content
+  -->
+  <div th:fragment="layout(subject, content)">
+    <table width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td align="center">
+          <table width="560" cellpadding="0" cellspacing="0"
+                 style="background:#ffffff; border-radius:12px; overflow:hidden; border:1px solid #e2e8f0;">
+
+            <!-- Header -->
+            <tr>
+              <td style="background:#1e293b; padding:24px 40px;">
+                <span style="color:#ffffff; font-size:16px; font-weight:600; letter-spacing:0.5px;">
+                  Art collection manager
+                </span>
+              </td>
+            </tr>
+
+            <!-- Email content (injected fragment) -->
+            <tr>
+              <td style="padding:40px;">
+                <div th:replace="${content}">
+                  <!-- the content of the specific email is inserted here -->
+                </div>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="background:#f1f5f9; padding:20px 40px; border-top:1px solid #e2e8f0;">
+                <p style="color:#94a3b8; font-size:12px; margin:0;">
+                  Tento e-mail byl odeslán automaticky. Prosíme, neodpovídejte na něj.
+                </p>
+              </td>
+            </tr>
+
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+</body>
+</html>
