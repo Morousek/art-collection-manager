@@ -1,0 +1,808 @@
+{
+  "auth": {
+    "login": {
+      "title": "Vítejte,",
+      "subtitle": "v systému evidence sbírek.\nProsím, přihlašte se k pokračování.",
+      "email": "E-mail",
+      "emailPlaceholder": "jmeno@galerie.cz",
+      "password": "Heslo",
+      "forgotPassword": "Zapomněli jste heslo?",
+      "submit": "Přihlásit se",
+      "submitting": "Přihlašuji...",
+      "noAccount": "Nemáte účet?",
+      "registerLink": "Registrovat se",
+      "successToast": "Přihlášení proběhlo úspěšně."
+    },
+    "logout": {
+      "successToast": "Byli jste odhlášeni."
+    },
+    "register": {
+      "title": "Vytvořit účet",
+      "subtitle": "Vyplňte údaje a vytvořte si sbírku.",
+      "firstName": "Jméno",
+      "lastName": "Příjmení",
+      "email": "E-mail",
+      "emailPlaceholder": "jmeno@galerie.cz",
+      "password": "Heslo",
+      "organizationName": "Název sbírky / organizace",
+      "organizationNamePlaceholder": "Galerie Mánes",
+      "organizationType": {
+        "label": "Typ účtu",
+        "INDIVIDUAL": "Soukromý sběratel",
+        "ORGANIZATION": "Galerie / organizace"
+      },
+      "submit": "Vytvořit účet",
+      "submitting": "Vytvářím účet...",
+      "hasAccount": "Již máte účet?",
+      "loginLink": "Přihlásit se"
+    },
+    "checkEmail": {
+      "titleVerification": "Zkontrolujte svůj e-mail",
+      "subtitleVerification": "Poslali jsme ověřovací odkaz na adresu {{email}}.\nKlikněte na odkaz v e-mailu pro aktivaci účtu.",
+      "titlePasswordReset": "Zkontrolujte svůj e-mail",
+      "subtitlePasswordReset": "Pokud e-mail existuje, poslali jsme odkaz pro obnovení hesla.",
+      "resend": "Znovu odeslat e-mail",
+      "resending": "Odesílám...",
+      "resentSuccess": "E-mail byl znovu odeslán.",
+      "backToLogin": "Zpět na přihlášení"
+    },
+    "verify": {
+      "verifying": "Ověřuji váš e-mail...",
+      "success": "E-mail byl ověřen",
+      "successSubtitle": "Přihlašuji vás...",
+      "errorTitle": "Ověření selhalo",
+      "backToLogin": "Zpět na přihlášení"
+    },
+    "forgotPassword": {
+      "title": "Zapomenuté heslo",
+      "subtitle": "Zadejte svůj e-mail a pošleme vám odkaz pro obnovení hesla.",
+      "email": "E-mail",
+      "emailPlaceholder": "jmeno@galerie.cz",
+      "submit": "Odeslat odkaz",
+      "submitting": "Odesílám...",
+      "backToLogin": "Zpět na přihlášení"
+    },
+    "resetPassword": {
+      "title": "Nové heslo",
+      "subtitle": "Zadejte nové heslo pro svůj účet.",
+      "password": "Nové heslo",
+      "passwordConfirm": "Potvrzení hesla",
+      "submit": "Změnit heslo",
+      "submitting": "Ukládám..."
+    },
+    "errors": {
+      "AUTH_CREDENTIALS_INVALID": "Nesprávné přihlašovací údaje.",
+      "AUTH_EMAIL_EXISTS": "Tento e-mail je již registrován.",
+      "AUTH_TOKEN_INVALID": "Relace vypršela, přihlaste se znovu.",
+      "AUTH_EMAIL_NOT_VERIFIED": "Nejprve ověřte svůj e-mail. Zkontrolujte doručenou poštu.",
+      "AUTH_TOKEN_EXPIRED": "Odkaz vypršel. Požádejte o nový.",
+      "AUTH_TOKEN_USED": "Tento odkaz byl již použit.",
+      "INTERNAL_SERVER_ERROR": "Chyba serveru, zkuste to prosím znovu později",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu později."
+    },
+    "validation": {
+      "firstName": { "required": "Jméno je povinné." },
+      "lastName": { "required": "Příjmení je povinné." },
+      "email": {
+        "required": "E-mail je povinný.",
+        "invalid": "Zadejte platnou e-mailovou adresu."
+      },
+      "password": {
+        "required": "Heslo je povinné.",
+        "min": "Heslo musí mít alespoň 8 znaků."
+      },
+      "passwordConfirm": {
+        "required": "Potvrzení hesla je povinné.",
+        "mismatch": "Hesla se neshodují."
+      },
+      "organizationName": { "required": "Název organizace je povinný." },
+      "organizationType": { "required": "Vyberte typ účtu." }
+    }
+  },
+  "app": {
+    "name": "Správce sbírek"
+  },
+  "nav": {
+    "dashboard":         "Přehled",
+    "collections":       "Sbírky",
+    "items":             "Předměty",
+    "authors":           "Autoři",
+    "groups":            "Skupiny a Štítky",
+    "documents":         "Dokumenty",
+    "loans":             "Výpůjčky",
+    "settings":          "Nastavení",
+    "profile":           "Profil",
+    "logout":            "Odhlásit se",
+    "searchPlaceholder": "Hledat...",
+    "back":              "Zpět"
+  },
+  "dashboard": {
+    "eyebrow": "Úvodní obrazovka",
+    "title": "Přehled aplikace",
+    "subtitle": "Tato část slouží jako rozcestník k hlavním částem systému. Souhrnné statistiky a další přehledové prvky budou doplněny v dalších verzích aplikace.",
+    "actions": {
+      "open": "Přejít"
+    },
+    "cards": {
+      "collections": {
+        "title": "Sbírky",
+        "description": "Hierarchická evidence sbírek a podsbírek podle typu evidovaných předmětů."
+      },
+      "items": {
+        "title": "Předměty",
+        "description": "Centrální seznam evidovaných děl včetně fotografií, dokumentů a vlastních atributů."
+      },
+      "authors": {
+        "title": "Autoři",
+        "description": "Evidence autorů a organizací, které jsou navázané na jednotlivé předměty."
+      },
+      "groups": {
+        "title": "Skupiny",
+        "description": "Volné seskupování předmětů nezávisle na hierarchii sbírek."
+      },
+      "loans": {
+        "title": "Výpůjčky",
+        "description": "Evidence odchozích a příchozích výpůjček včetně protistrany a zapůjčených předmětů."
+      },
+      "settings": {
+        "title": "Nastavení",
+        "description": "Správa členů organizace, pozvánek a základních údajů účtu."
+      }
+    }
+  },
+  "roles": {
+    "ADMIN":    "Administrátor",
+    "EMPLOYEE": "Zaměstnanec"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "tabs": {
+      "members": "Uživatelé"
+    },
+    "members": {
+      "name":     "Jméno",
+      "email":    "E-mail",
+      "role":     "Role",
+      "joinedAt": "Přidán",
+      "actions":  "Akce",
+      "invite":   "Pozvat uživatele",
+      "changeRole":   "Změnit roli",
+      "remove":       "Odebrat",
+      "removeConfirm": "Opravdu chcete odebrat tohoto člena?",
+      "inviteDialog": {
+        "title":       "Pozvat uživatele",
+        "email":       "E-mail",
+        "emailPlaceholder": "jmeno@galerie.cz",
+        "role":        "Role",
+        "submit":      "Odeslat pozvánku",
+        "submitting":  "Odesílám...",
+        "successToast": "Pozvánka byla odeslána."
+      },
+      "successToasts": {
+        "roleUpdated":  "Role byla změněna.",
+        "memberRemoved": "Člen byl odebrán."
+      },
+      "errors": {
+        "MEMBER_ALREADY_EXISTS":      "Uživatel je již členem organizace nebo má čekající pozvánku.",
+        "MEMBER_LAST_ADMIN":          "Nelze odebrat nebo změnit roli posledního administrátora.",
+        "MEMBER_CANNOT_REMOVE_SELF":  "Nemůžete odebrat sám sebe.",
+        "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+      }
+    },
+    "invitations": {
+      "title":     "Čekající pozvánky",
+      "email":     "E-mail",
+      "role":      "Role",
+      "expiresAt": "Platí do",
+      "cancel":    "Zrušit",
+      "cancelConfirm": "Opravdu chcete zrušit tuto pozvánku?",
+      "cancelSuccess": "Pozvánka byla zrušena."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "info": {
+      "title": "Informace o účtu"
+    },
+    "changePassword": {
+      "title":           "Změna hesla",
+      "currentPassword": "Současné heslo",
+      "newPassword":     "Nové heslo",
+      "passwordConfirm": "Potvrzení nového hesla",
+      "submit":          "Změnit heslo",
+      "submitting":      "Ukládám...",
+      "successToast":    "Heslo bylo úspěšně změněno."
+    }
+  },
+  "acceptInvite": {
+    "title":    "Přijmout pozvánku",
+    "subtitle": "Vyplňte své údaje a připojte se k organizaci.",
+    "submit":   "Vytvořit účet a připojit se",
+    "submitting": "Vytvářím účet...",
+    "errors": {
+      "INVITATION_NOT_FOUND": "Pozvánka nebyla nalezena nebo již byla použita.",
+      "INVITATION_EXPIRED":   "Platnost pozvánky vypršela.",
+      "AUTH_EMAIL_EXISTS":    "Uživatel s tímto e-mailem již existuje.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    }
+  },
+  "collections": {
+    "allCollections":      "Všechny sbírky",
+    "new":                 "Nová sbírka",
+    "emptyTitle":          "Zatím žádné sbírky",
+    "emptySubtitle":       "Vytvořte první sbírku a začněte evidovat předměty.",
+    "emptySubcollections": "Žádné podsbírky.",
+    "addSubcollection":    "Přidat podsbírku",
+    "subcollections":      "Podsbírky",
+    "types": {
+      "ARTWORK":     "Výtvarné umění",
+      "NUMISMATICS": "Numizmatika",
+      "PHILATELY":   "Filatelie",
+      "MINERALS":    "Minerály",
+      "OTHER":       "Ostatní"
+    },
+    "fields": {
+      "name":                "Název",
+      "namePlaceholder":     "Např. Obrazy",
+      "description":         "Popis",
+      "descriptionPlaceholder": "Volitelný popis sbírky",
+      "type":                "Typ sbírky",
+      "typePlaceholder":     "Vyberte typ...",
+      "typeInherited":       "Zděděno"
+    },
+    "create": {
+      "title":        "Nová sbírka",
+      "titleSub":     "Nová podsbírka",
+      "submit":       "Vytvořit",
+      "submitting":   "Vytváření...",
+      "successToast": "Sbírka byla vytvořena."
+    },
+    "edit": {
+      "title":        "Upravit sbírku",
+      "submit":       "Uložit",
+      "successToast": "Sbírka byla upravena."
+    },
+    "delete": {
+      "button":       "Smazat sbírku",
+      "confirm":      "Smazat sbírku?",
+      "description":  "Tato akce je nevratná. Spolu se sbírkou budou smazány všechny její podsbírky a jejich atributy.",
+      "descriptionWithSubs": "Tato sbírka obsahuje {{count}} podsbírek. Spolu s ní budou smazány všechny podsbírky a jejich atributy. Tato akce je nevratná.",
+      "successToast": "Sbírka byla smazána."
+    },
+    "errors": {
+      "COLLECTION_MAX_DEPTH_EXCEEDED": "Nelze přidat podsbírku — dosažena maximální hloubka 5 úrovní.",
+      "COLLECTION_TYPE_MISMATCH": "Typ podsbírky musí odpovídat typu nadřazené sbírky.",
+      "COLLECTION_NOT_EMPTY": "Sbírku nelze smazat, protože obsahuje předměty. Nejprve přesuňte nebo odstraňte všechny předměty.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    },
+    "maxDepthReached": "Tato sbírka dosáhla maximální hloubky (5 úrovní).",
+    "validation": {
+      "name": { "required": "Název je povinný." },
+      "type": { "required": "Vyberte typ sbírky." }
+    },
+    "stats": {
+      "subcollections": "podsbírek",
+      "items":          "předmětů"
+    },
+    "items": {
+      "recursive": "Včetně podsbírek"
+    }
+  },
+  "attributes": {
+    "tab": "Atributy",
+    "system": {
+      "description":      "Popis",
+      "year_of_creation": "Rok vzniku",
+      "technique":        "Technika",
+      "width_mm":         "Šířka (mm)",
+      "height_mm":        "Výška (mm)",
+      "depth_mm":         "Hloubka (mm)",
+      "storage_location": "Místo uložení",
+      "year_of_issue":    "Rok vydání",
+      "mint":             "Mincovna",
+      "material":         "Materiál",
+      "country":          "Země",
+      "nominal_value":    "Nominální hodnota",
+      "mineral_type":     "Typ minerálu",
+      "locality":         "Lokalita",
+      "weight_g":         "Hmotnost (g)"
+    },
+    "systemOptions": {
+      "technique": {
+        "oil_on_canvas": "Olejomalba na plátně",
+        "acrylic":       "Akryl",
+        "watercolor":    "Akvarel",
+        "drawing":       "Kresba",
+        "print":         "Tisk",
+        "sculpture":     "Socha",
+        "photography":   "Fotografie",
+        "other":         "Jiné"
+      },
+      "material": {
+        "gold":   "Zlato",
+        "silver": "Stříbro",
+        "bronze": "Bronz",
+        "copper": "Měď",
+        "nickel": "Nikl",
+        "other":  "Jiné"
+      }
+    },
+    "sections": {
+      "GENERAL":    "Základní informace",
+      "PARAMETERS": "Parametry",
+      "CONDITION":  "Stav a umístění",
+      "OTHER":      "Ostatní"
+    },
+    "systemBadge":    "Systémový",
+    "dataTypes": {
+      "TEXT":    "Text",
+      "NUMBER":  "Číslo",
+      "DATE":    "Datum",
+      "SELECT":  "Výběr",
+      "BOOLEAN": "Ano/Ne"
+    },
+    "required":           "Povinný",
+    "sectionSystem":      "Systémové atributy",
+    "sectionCustom":      "Vlastní atributy",
+    "emptyCustom":        "Žádné vlastní atributy.",
+    "emptyCustomSubtitle": "Přidejte vlastní atributy pro evidenci specifických informací o předmětech.",
+    "add":                "Přidat atribut",
+    "create": {
+      "title":        "Nový atribut",
+      "submit":       "Vytvořit",
+      "submitting":   "Vytváření...",
+      "successToast": "Atribut byl přidán."
+    },
+    "edit": {
+      "title":        "Upravit atribut",
+      "submit":       "Uložit",
+      "submitting":   "Ukládám...",
+      "successToast": "Atribut byl upraven."
+    },
+    "delete": {
+      "successToast":  "Atribut byl smazán.",
+      "confirm":       "Smazat atribut",
+      "description":   "Opravdu chcete smazat tento atribut? Tato akce je nevratná."
+    },
+    "fields": {
+      "name":             "Název atributu",
+      "namePlaceholder":  "Např. Autor",
+      "dataType":         "Typ dat",
+      "dataTypePlaceholder": "Vyberte typ...",
+      "section":          "Sekce",
+      "sectionPlaceholder": "Vyberte sekci...",
+      "required":         "Povinný atribut",
+      "options":          "Možnosti výběru",
+      "optionPlaceholder": "Možnost...",
+      "addOption":        "Přidat možnost"
+    },
+    "errors": {
+      "COLLECTION_ATTRIBUTE_KEY_EXISTS":     "Atribut s tímto názvem již existuje.",
+      "SYSTEM_ATTRIBUTE_CANNOT_BE_DELETED":  "Systémové atributy nelze smazat.",
+      "SYSTEM_ATTRIBUTE_CANNOT_BE_UPDATED":  "Systémové atributy nelze upravovat.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    },
+    "validation": {
+      "name":     { "required": "Název atributu je povinný." },
+      "dataType": { "required": "Vyberte typ dat." }
+    }
+  },
+  "items": {
+    "tab":   "Předměty",
+    "add":   "Přidat předmět",
+    "searchPlaceholder": "Hledat podle názvu nebo inv. čísla...",
+    "empty": "Žádné předměty v této sbírce.",
+    "globalEmptyTitle":    "Vyberte sbírku",
+    "globalEmptySubtitle": "Přejděte do konkrétní sbírky a přidávejte předměty tam.",
+    "table": {
+      "name":                   "Název",
+      "inventoryNumber":        "Inv. číslo",
+      "collection":             "Sbírka",
+      "creators":               "Autoři",
+      "createdAt":              "Přidáno",
+      "missingInventoryNumber": "Chybí"
+    },
+    "tabs": {
+      "info":      "Základní informace",
+      "photos":    "Fotografie",
+      "documents": "Dokumenty",
+      "loans":     "Výpůjčky"
+    },
+    "documents": {
+      "empty":         "Zatím zde nejsou žádné dokumenty.",
+      "upload":        "Nahrát dokument",
+      "uploadSuccess": "Dokument byl nahrán.",
+      "deleteSuccess": "Dokument byl smazán.",
+      "uploadDialog": {
+        "title":            "Nahrát dokument",
+        "titleLabel":       "Název",
+        "noteLabel":        "Poznámka",
+        "notePlaceholder":  "Volitelná poznámka...",
+        "confirm":          "Nahrát"
+      },
+      "delete": {
+        "title":       "Smazat dokument",
+        "description": "Tuto akci nelze vrátit zpět.",
+        "confirm":     "Smazat"
+      },
+      "errors": {
+        "UNSUPPORTED_DOCUMENT_TYPE": "Nepodporovaný formát souboru.",
+        "DOCUMENT_TOO_LARGE":        "Soubor je příliš velký. Maximální velikost je 25 MB.",
+        "FILE_TOO_LARGE":            "Soubor je příliš velký.",
+        "UNKNOWN":                   "Nahrávání se nezdařilo, zkuste to prosím znovu."
+      },
+      "validation": {
+        "title": {
+          "required":  "Název je povinný.",
+          "maxLength": "Název může mít nejvýše 80 znaků."
+        },
+        "note": {
+          "maxLength": "Poznámka může mít nejvýše 200 znaků."
+        }
+      }
+    },
+    "photos": {
+      "empty":       "Zatím zde nejsou žádné fotografie.",
+      "upload":      "Nahrát fotografii",
+      "mainPhoto":   "Hlavní foto",
+      "drag":        "Přetáhnout",
+      "download":    "Stáhnout",
+      "delete": {
+        "title":       "Smazat fotografii",
+        "description": "Tuto akci nelze vrátit zpět.",
+        "confirm":     "Smazat"
+      },
+      "errors": {
+        "UNSUPPORTED_PHOTO_TYPE": "Nepodporovaný formát souboru. Povoleny jsou JPEG, PNG a WebP.",
+        "PHOTO_TOO_LARGE":        "Soubor je příliš velký. Maximální velikost je 10 MB.",
+        "FILE_TOO_LARGE":         "Soubor je příliš velký.",
+        "INVALID_PHOTO":          "Neplatná fotografie.",
+        "UNKNOWN":                "Nahrávání se nezdařilo, zkuste to prosím znovu."
+      },
+      "uploadSuccess": "Fotografie byla nahrána.",
+      "deleteSuccess": "Fotografie byla smazána."
+    },
+    "info": {
+      "noAttributes": "Tato sbírka nemá definované žádné atributy."
+    },
+    "sections": {
+      "identification": "Identifikace",
+      "creators": "Autoři"
+    },
+    "creators": {
+      "add": "Přidat autora",
+      "noCreators": "Žádní autoři nejsou přiřazeni.",
+      "addDialog": {
+        "title": "Přidat autora",
+        "searchPlaceholder": "Hledat podle jména...",
+        "typeToSearch": "Zadejte alespoň 2 znaky pro vyhledání.",
+        "noResults": "Žádné výsledky.",
+        "add": "Přidat",
+        "successToast": "Autor {{name}} byl přiřazen."
+      },
+      "remove": {
+        "successToast": "Autor byl odebrán."
+      }
+    },
+    "fields": {
+      "collection":                "Sbírka",
+      "collectionPlaceholder":     "Vyberte sbírku...",
+      "name":                      "Název",
+      "namePlaceholder":           "Název předmětu",
+      "inventoryNumber":           "Inventární číslo",
+      "inventoryNumberPlaceholder": "Např. 2026-001",
+      "suggest":                   "Navrhnout"
+    },
+    "create": {
+      "title":        "Nový předmět",
+      "submit":       "Vytvořit",
+      "submitting":   "Vytváření...",
+      "successToast": "Předmět byl přidán."
+    },
+    "edit": {
+      "title":        "Upravit předmět",
+      "submit":       "Uložit",
+      "submitting":   "Ukládám...",
+      "successToast": "Předmět byl upraven."
+    },
+    "delete": {
+      "confirm":      "Smazat předmět",
+      "description":  "Opravdu chcete smazat předmět \"{{name}}\"? Tato akce je nevratná.",
+      "successToast": "Předmět byl smazán."
+    },
+    "transfer": {
+      "button":           "Přesunout",
+      "title":            "Přesunout předmět",
+      "targetCollection": "Cílová sbírka",
+      "targetPlaceholder": "Vyberte sbírku...",
+      "submit":           "Přesunout",
+      "successToast":     "Předmět byl přesunut."
+    },
+    "errors": {
+      "ITEM_NOT_FOUND":              "Předmět nebyl nalezen.",
+      "INVENTORY_NUMBER_CONFLICT":   "Předmět s tímto inventárním číslem již existuje.",
+      "ITEM_CREATOR_ALREADY_EXISTS": "Tento autor je již přiřazen k předmětu.",
+      "VALIDATION_ERROR":            "Zkontrolujte vyplněné atributy předmětu.",
+      "UNKNOWN":                     "Něco se pokazilo, zkuste to prosím znovu."
+    },
+    "validation": {
+      "collection": { "required": "Vyberte sbírku." },
+      "name":       { "required": "Název je povinný." }
+    }
+  },
+  "groups": {
+    "new": "Nová skupina",
+    "emptyTitle": "Žádné skupiny",
+    "emptySubtitle": "Vytvořte skupinu a organizujte předměty napříč sbírkami.",
+    "stats": {
+      "items": "předmětů"
+    },
+    "fields": {
+      "name": "Název",
+      "namePlaceholder": "např. Výstava březen 2025",
+      "description": "Popis",
+      "descriptionPlaceholder": "Volitelný popis skupiny"
+    },
+    "create": {
+      "title": "Nová skupina",
+      "submit": "Vytvořit",
+      "submitting": "Vytváření...",
+      "successToast": "Skupina byla vytvořena."
+    },
+    "edit": {
+      "title": "Upravit skupinu",
+      "submit": "Uložit",
+      "submitting": "Ukládání...",
+      "successToast": "Skupina byla upravena."
+    },
+    "delete": {
+      "button":      "Smazat skupinu",
+      "confirm":     "Smazat skupinu",
+      "description": "Opravdu chcete smazat skupinu \"{{name}}\"? Tato akce je nevratná.",
+      "successToast": "Skupina byla smazána."
+    },
+    "addItem": {
+      "button": "Přidat předmět",
+      "title": "Přidat předmět do skupiny",
+      "searchPlaceholder": "Hledat podle názvu nebo inventárního čísla...",
+      "noResults": "Žádné předměty nenalezeny.",
+      "add": "Přidat",
+      "successToast": "Předmět \"{{name}}\" byl přidán do skupiny."
+    },
+    "removeItem": {
+      "confirm":     "Odebrat předmět",
+      "description": "Opravdu chcete odebrat předmět \"{{name}}\" ze skupiny?",
+      "successToast": "Předmět \"{{name}}\" byl odebrán ze skupiny."
+    },
+    "validation": {
+      "name": { "required": "Název je povinný.", "maxLength": "Název může mít nejvýše 255 znaků." }
+    },
+    "errors": {
+      "GROUP_NOT_FOUND": "Skupina nebyla nalezena.",
+      "ITEM_ALREADY_IN_GROUP": "Předmět je již v této skupině.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    }
+  },
+  "pagination": {
+    "prev":  "Předchozí",
+    "next":  "Další",
+    "total": "{{count}} předmětů"
+  },
+  "common": {
+    "close":            "Zavřít",
+    "cancel":           "Zrušit",
+    "confirm":          "Potvrdit",
+    "edit":             "Upravit",
+    "delete":           "Smazat",
+    "download":         "Stáhnout",
+    "remove":           "Odebrat",
+    "previous":         "Předchozí",
+    "next":             "Další",
+    "yes":              "Ano",
+    "no":               "Ne",
+    "selectPlaceholder": "Vyberte...",
+    "optional":         "(volitelné)",
+    "errors": {
+      "unknown": "Něco se pokazilo, zkuste to prosím znovu."
+    },
+    "errorPage": {
+      "title":      "Něco se pokazilo",
+      "subtitle":   "Zkuste obnovit stránku nebo se vraťte zpět.",
+      "goHome":     "Přejít na úvodní stránku"
+    },
+    "attributeValidation": {
+      "REQUIRED":           "Povinné pole",
+      "INVALID_TYPE":       "Neplatný formát hodnoty",
+      "INVALID_OPTION":     "Neplatná možnost výběru",
+      "UNKNOWN_ATTRIBUTE":  "Neznámý atribut"
+    }
+  },
+  "creators": {
+    "new": "Nový autor",
+    "searchPlaceholder": "Hledat podle jména...",
+    "emptyTitle": "Žádní autoři",
+    "emptySubtitle": "Přidejte autora a přiřaďte jej k předmětům.",
+    "types": {
+      "INDIVIDUAL": "Fyzická osoba",
+      "ORGANIZATION": "Organizace"
+    },
+    "fields": {
+      "type": "Typ",
+      "firstName": "Jméno",
+      "firstNamePlaceholder": "Jméno autora",
+      "lastName": "Příjmení",
+      "lastNamePlaceholder": "Příjmení autora",
+      "name": "Název",
+      "namePlaceholder": "Název organizace",
+      "years": "Roky života",
+      "yearsOrg": "Roky existence",
+      "yearFrom": "Rok narození / vzniku",
+      "yearFromPlaceholder": "např. 1850",
+      "yearTo": "Rok úmrtí / zániku",
+      "yearToPlaceholder": "např. 1920",
+      "country": "Země",
+      "countryPlaceholder": "např. CZ",
+      "biography": "Biografie",
+      "biographyPlaceholder": "Životopis autora nebo popis instituce"
+    },
+    "table": {
+      "name": "Jméno / Název",
+      "type": "Typ",
+      "country": "Země",
+      "years": "Roky"
+    },
+    "sections": {
+      "identification": "Identifikace"
+    },
+    "create": {
+      "title": "Nový autor",
+      "submit": "Vytvořit",
+      "submitting": "Vytváření...",
+      "successToast": "Autor byl přidán."
+    },
+    "edit": {
+      "save": "Uložit změny",
+      "saving": "Ukládám...",
+      "successToast": "Autor byl upraven."
+    },
+    "delete": {
+      "confirm":     "Smazat autora",
+      "description": "Opravdu chcete smazat autora \"{{name}}\"? Tato akce je nevratná.",
+      "successToast": "Autor byl smazán."
+    },
+    "validation": {
+      "lastName": {
+        "required": "Příjmení je povinné."
+      },
+      "name": {
+        "required": "Název je povinný."
+      }
+    },
+    "errors": {
+      "CREATOR_NOT_FOUND": "Autor nebyl nalezen.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    }
+  },
+  "counterparties": {
+    "types": {
+      "PERSON": "Fyzická osoba",
+      "ORGANIZATION": "Organizace"
+    },
+    "fields": {
+      "name": "Název",
+      "namePlaceholder": "např. Galerie Rudolfinum",
+      "type": "Typ",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "note": "Poznámka"
+    },
+    "create": {
+      "title": "Nová protistrana",
+      "submit": "Vytvořit",
+      "submitting": "Vytváření...",
+      "successToast": "Protistrana byla vytvořena."
+    },
+    "edit": {
+      "button": "Upravit",
+      "title": "Upravit protistranu",
+      "submit": "Uložit změny",
+      "submitting": "Ukládám...",
+      "successToast": "Protistrana byla upravena."
+    },
+    "errors": {
+      "COUNTERPARTY_NOT_FOUND": "Protistrana nebyla nalezena.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    }
+  },
+  "loans": {
+    "new": "Nová výpůjčka",
+    "emptyTitle": "Žádné výpůjčky",
+    "emptySubtitle": "Evidujte, komu jste předměty půjčili nebo co máte v zápůjčce.",
+    "types": {
+      "OUTGOING": "Půjčené ven",
+      "INCOMING": "Přijaté zápůjčky"
+    },
+    "status": {
+      "ACTIVE": "Aktivní",
+      "OVERDUE": "Po termínu",
+      "RETURNED": "Vráceno"
+    },
+    "fields": {
+      "counterparty": "Protistrana",
+      "counterpartyPlaceholder": "Hledat protistranu...",
+      "loanType": "Typ výpůjčky",
+      "loanedAt": "Datum zapůjčení",
+      "expectedReturnAt": "Termín vrácení",
+      "purpose": "Účel",
+      "purposePlaceholder": "např. Výstava Klimt 2026",
+      "notes": "Poznámky",
+      "items": "Předměty",
+      "itemsPlaceholder": "Hledat předmět..."
+    },
+    "create": {
+      "title": "Nová výpůjčka",
+      "submit": "Vytvořit výpůjčku",
+      "submitting": "Vytváření...",
+      "successToast": "Výpůjčka byla vytvořena.",
+      "addItem": "Přidat předmět",
+      "typeToSearch": "Zadejte alespoň 2 znaky pro vyhledání.",
+      "noItemResults": "Žádné předměty nenalezeny.",
+      "noCounterpartyResults": "Protistrana nenalezena. Vytvořte novou.",
+      "createCounterparty": "Vytvořit: \"{{name}}\""
+    },
+    "edit": {
+      "title": "Upravit výpůjčku",
+      "submit": "Uložit",
+      "submitting": "Ukládání...",
+      "successToast": "Výpůjčka byla upravena."
+    },
+    "return": {
+      "button": "Vrátit",
+      "buttonAll": "Vrátit vše",
+      "title": "Potvrdit vrácení",
+      "description": "Nastavte datum vrácení. Výchozí je dnešní datum.",
+      "returnedAt": "Datum vrácení",
+      "submit": "Potvrdit",
+      "submitting": "Ukládání...",
+      "successToast": "Vrácení bylo zaznamenáno.",
+      "itemSuccessToast": "Předmět byl vrácen."
+    },
+    "detail": {
+      "items": "Předměty v výpůjčce",
+      "itemName": "Předmět",
+      "collection": "Sbírka",
+      "returnedAt": "Vráceno",
+      "itemReturned": "Vráceno",
+      "status": "Stav"
+    },
+    "tabs": {
+      "outgoing": "Půjčené ven",
+      "incoming": "Přijaté zápůjčky"
+    },
+    "filter": {
+      "all": "Vše",
+      "active": "Aktivní",
+      "overdue": "Po termínu",
+      "returned": "Vráceno"
+    },
+    "validation": {
+      "counterparty": {
+        "required": "Protistrana je povinná."
+      },
+      "loanedAt": {
+        "required": "Datum zapůjčení je povinné."
+      },
+      "items": {
+        "required": "Přidejte alespoň jeden předmět."
+      }
+    },
+    "errors": {
+      "LOAN_NOT_FOUND": "Výpůjčka nebyla nalezena.",
+      "LOAN_ITEM_NOT_FOUND": "Předmět výpůjčky nebyl nalezen.",
+      "ITEM_ALREADY_ON_LOAN": "Předmět je již půjčen — nelze evidovat další výpůjčku stejného typu.",
+      "ITEM_NOT_AVAILABLE": "Předmět není k dispozici — je evidován v aktivní výpůjčce.",
+      "LOAN_ALREADY_CLOSED": "Výpůjčka je již uzavřena.",
+      "UNKNOWN": "Něco se pokazilo, zkuste to prosím znovu."
+    }
+  }
+}

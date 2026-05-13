@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="cs">
+<head><meta charset="UTF-8"></head>
+<body>
+
+<div th:replace="~{email/layout :: layout('Pozvánka do organizace', ~{::main})}">
+  <main>
+    <h2 style="font-size:20px; margin:0 0 16px 0;">Pozvánka do organizace</h2>
+
+    <p style="margin:0 0 8px 0;">
+      Dobrý den,
+    </p>
+
+    <p style="color:#475569; margin:0 0 32px 0;">
+      <strong th:text="${inviterName}">Uživatel</strong> vás zve do organizace
+      <strong th:text="${organizationName}">Organizace</strong> v systému Evidence uměleckých sbírek.
+      Klikněte na tlačítko níže a vytvořte si účet.
+    </p>
+
+    <p style="margin:0 0 32px 0;">
+      <a th:href="${url}"
+         style="display:inline-block; padding:14px 28px; background:#1e293b; color:#ffffff;
+                text-decoration:none; border-radius:8px; font-weight:600; font-size:14px;">
+        Přijmout pozvánku
+      </a>
+    </p>
+
+    <p style="color:#94a3b8; font-size:12px; margin:0;">
+      Odkaz je platný 72 hodin. Pokud tuto pozvánku neočekáváte, tento e-mail ignorujte.
+    </p>
+  </main>
+</div>
+
+</body>
+</html>
