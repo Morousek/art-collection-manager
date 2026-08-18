@@ -187,15 +187,9 @@ Important production values include:
 
 ## Deployment
 
-Production deployment is handled with Docker Compose. The backend container is reachable only from the internal Docker network. Nginx serves the built frontend, proxies `/api/` requests to the backend and terminates HTTPS.
+Production deployment is handled with Docker Compose. The backend container is reachable only from the internal Docker network. Nginx serves the built frontend and proxies `/api/` requests to the backend.
 
-Certificates are managed by Certbot. The initial certificate setup is handled manually with:
-
-```bash
-certbot/init-letsencrypt.sh
-```
-
-After the initial setup, the `certbot` service periodically renews certificates using the webroot mechanism.
+The server runs a shared [Traefik](https://traefik.io/) reverse proxy (outside this repository, in `~/traefik` on the server) that terminates HTTPS and manages Let's Encrypt certificates for all applications on the host. This app's `nginx` service joins the external `web` Docker network and is routed to via Traefik labels in `docker-compose.yml` — it only needs to speak plain HTTP on port 80.
 
 ## CI/CD
 
