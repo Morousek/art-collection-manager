@@ -33,31 +33,34 @@ services:
   nginx:
     # This image contains both the static frontend files and the nginx config.
     # It serves the React SPA and proxies /api/ requests to the backend.
+    # TLS termination, the HTTP->HTTPS redirect, and Let's Encrypt certificates
+    # are handled by the shared Traefik reverse proxy in front of this
+    # container (see the server's ~/traefik stack); this container only
+    # speaks plain HTTP on port 80.
     image: ${NGINX_IMAGE}
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
     volumes:
-      # Certbot writes certificates here; nginx reads them at runtime.
-      - ./certbot/conf:/etc/letsencrypt:ro
-      # Certbot writes ACME challenge files here; nginx serves them on port 80.
-      - ./certbot/www:/var/www/certbot:ro
       # Mount nginx config so it can be updated without rebuilding the image.
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
     depends_on:
       backend:
         condition: service_healthy
+    networks:
+      - default
+      - web
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=web
+      - traefik.http.routers.art-collection.rule=Host(`artcollection.marianbohm.dev`)
+      - traefik.http.routers.art-collection.entrypoints=websecure
+      - traefik.http.routers.art-collection.tls.certresolver=le
+      - traefik.http.services.art-collection.loadbalancer.server.port=80
 
-  certbot:
-    image: certbot/certbot
-    restart: unless-stopped
-    volumes:
-      - ./certbot/conf:/etc/letsencrypt
-      - ./certbot/www:/var/www/certbot
-    # Check for certificate renewal every 12 hours.
-    # --webroot uses the already-running nginx to serve the ACME challenge.
-    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot; sleep 12h & wait $${!}; done;'"
+networks:
+  # External network shared with the Traefik reverse proxy and other apps
+  # on the same server. Created once on the host via `docker network create web`.
+  web:
+    external: true
 
 volumes:
   postgres_data:
