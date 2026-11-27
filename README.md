@@ -13,7 +13,6 @@ The application supports collection hierarchies, custom item attributes, item ph
 - [Tests and Checks](#tests-and-checks)
 - [Configuration](#configuration)
 - [Deployment](#deployment)
-- [CI/CD](#cicd)
 
 ## Tech Stack
 
@@ -171,9 +170,9 @@ npm run lint
 The project uses two main runtime modes:
 
 - Development uses `docker-compose.dev.yml` and the Spring `dev` profile.
-- Production uses `docker-compose.yml` and values supplied through `.env`.
+- Production uses `docker-compose.coolify.yml`, deployed by [Coolify](https://coolify.io/) with values set in its environment variables.
 
-The `.env` file is intentionally not committed. Use `.env.example` as a template for production or server deployment configuration.
+The `.env` file is intentionally not committed. Use `.env.example` as a reference for the production variables.
 
 Important production values include:
 
@@ -183,21 +182,13 @@ Important production values include:
 - public base URL
 - SMTP configuration
 - S3-compatible storage credentials
-- Docker image names
 
 ## Deployment
 
-Production deployment is handled with Docker Compose. The backend container is reachable only from the internal Docker network. Nginx serves the built frontend and proxies `/api/` requests to the backend.
+Production runs on a server managed by [Coolify](https://coolify.io/) using the Docker Compose build pack with `docker-compose.coolify.yml`. On every push to `main`, Coolify builds the backend and frontend images from source on the server and redeploys.
 
-The server runs a shared [Traefik](https://traefik.io/) reverse proxy (outside this repository, in `~/traefik` on the server) that terminates HTTPS and manages Let's Encrypt certificates for all applications on the host. This app's `nginx` service joins the external `web` Docker network and is routed to via Traefik labels in `docker-compose.yml` — it only needs to speak plain HTTP on port 80.
+- `postgres` stores data in a named volume.
+- `backend` builds the Spring Boot JAR with Gradle (`backend/art-collection-manager/Dockerfile`); Flyway runs migrations on startup. It is reachable only from the internal Docker network.
+- `nginx` builds the Vite bundle and serves it (`frontend/Dockerfile`, config in `frontend/nginx.conf`), proxying `/api/` requests to the backend.
 
-## CI/CD
-
-The GitLab CI/CD pipeline:
-
-- runs backend tests against PostgreSQL
-- type-checks the frontend
-- builds the backend JAR
-- builds the frontend production bundle
-- packages backend and nginx/frontend Docker images
-- deploys the application to the server over SSH
+Coolify's reverse proxy terminates HTTPS, manages Let's Encrypt certificates and routes the public domain to the `nginx` service on port 80.
